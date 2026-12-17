@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║      תבנית v2 — שאלון Java עם 3 סוגי שאלות                     ║
+  ║      multichoice / gapselect / cloze                             ║
+  ║                                                                  ║
+  ║  נתמך ע"י quiz_builder_tool.html — פלייסהולדרים:                ║
+  ║  02, #D4900A/LIGHT/DARK/BORDER,               ║
+  ║  Practice unit 4.4, Practice unit 4.4, questionsHe, questionsAr          ║
+  ║                                                                  ║
+  ║  מבנה שאלה multichoice:                                          ║
+  ║  { type:"multichoice", topic, text, code|[code,...]|null,        ║
+  ║    options:[ "טקסט" | {type:"code",text:"..."} ],               ║
+  ║    answer:0, explanation:[{type:"he"|"code",text}] }             ║
+  ║                                                                  ║
+  ║  מבנה שאלה gapselect:                                            ║
+  ║  { type:"gapselect", topic, text, output?, text2?,               ║
+  ║    codeLines:[ "שורת קוד עם [[1]]" ],                           ║
+  ║    gaps:[{id:1,options:[...],answer:"..."}], explanation }       ║
+  ║                                                                  ║
+  ║  מבנה שאלה cloze:                                                ║
+  ║  { type:"cloze", topic, text, output?, text2?,                   ║
+  ║    codeLines:[ {before, blank:{options,answer}|null, after} ],   ║
+  ║    explanation }                                                 ║
+  ║                                                                  ║
+  ║  כמה מחלקות — כל מחלקה במסגרת משלה:                              ║
+  ║  code: מערך של מחרוזות, מחרוזת לכל מחלקה.                        ║
+  ║  codeLines: איבר "---" פותח מסגרת חדשה (gapselect וגם cloze).    ║
+  ║  כשיש יותר ממסגרת אחת, מעל כל מסגרת מופיע שם הקובץ (Dog.java),   ║
+  ║  לפי "class X" הראשון בה.                                        ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice unit 4.4 — רמה 02</title>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    :root {
+      --color-main:   #D4900A;
+      --color-light:  #FFF3CD;
+      --color-dark:   #856404;
+      --color-border: #FAC775;
+    }
+
+    /* ── מסך פתיחה ── */
+    #screen-home {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 80vh; text-align: center;
+    }
+    .home-icon { font-size: 48px; margin-bottom: 1.2rem; }
+    .home-title-he { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; direction: rtl; }
+    .home-title-ar { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.5rem; direction: rtl; }
+    .home-sub { font-size: 13px; color: #888; margin-bottom: 1rem; line-height: 1.8; }
+    .home-sub .he { display: block; direction: rtl; }
+    .home-sub .ar { display: block; direction: rtl; }
+    .home-level-badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 3px 14px; border-radius: 20px;
+      background: var(--color-light); color: var(--color-dark);
+      border: 1px solid var(--color-border);
+      margin-top: 0.6rem; margin-bottom: 2.5rem;
+    }
+    .lang-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .lang-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 22px 36px; border: 2px solid #ddd; border-radius: 14px;
+      background: #fff; cursor: pointer; font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s; min-width: 160px;
+    }
+    .lang-btn:hover { border-color: var(--color-main); box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    .lang-btn .lang-name { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+    .lang-btn .lang-sub  { font-size: 11px; color: #aaa; }
+
+    /* ── מסכי שאלון ── */
+    #screen-he, #screen-ar { display: none; }
+    .quiz-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, var(--color-dark), var(--color-main)); color: #fff;
+      padding: 18px 24px; border-radius: 12px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .quiz-title { font-size: 18px; font-weight: 700; color: #fff; direction: rtl; }
+    .quiz-title .level-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 20px;
+      background: rgba(255,255,255,0.2); color: #fff;
+      margin-right: 8px; vertical-align: middle;
+    }
+    .back-btn {
+      font-size: 12px; color: #fff; background: none;
+      border: 1px solid rgba(255,255,255,0.4); border-radius: 6px;
+      padding: 4px 12px; cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.15); }
+
+    .progress-bar-bg { height: 4px; background: #ddd; border-radius: 2px; margin-bottom: 1.5rem; }
+    .progress-bar-fill { height: 4px; background: var(--color-main); border-radius: 2px; transition: width 0.4s; }
+
+    .q-card {
+      background: #fff; border: 1px solid #E2E4F3;
+      border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .q-num-badge { font-size: 12px; color: #888; }
+    .q-topic { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--color-main); color: #fff; font-weight: 500; }
+
+    .q-text { font-size: 15px; margin-bottom: 12px; line-height: 1.8; }
+    .q-text-line { display: block; direction: rtl; text-align: right; }
+
+    .code-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; white-space: pre; overflow-x: auto;
+      line-height: 1.7; direction: ltr; text-align: left;
+    }
+
+    /* בלוק פלט רצוי — LTR תמיד */
+    .output-block {
+      background: #fff; border: 1px dashed var(--color-border); border-radius: 8px;
+      padding: 10px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 12px; white-space: pre; overflow-x: auto;
+      line-height: 1.7; direction: ltr; text-align: left;
+      color: var(--color-dark);
+    }
+
+    /* ── אפשרויות multichoice ── */
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt {
+      display: flex; flex-direction: row; align-items: center; gap: 10px;
+      padding: 10px 14px; border: 1.5px solid #E2E4F3; border-radius: 9px;
+      cursor: pointer; font-size: 14px; background: transparent;
+      width: 100%; direction: rtl; text-align: right;
+      font-family: 'Courier New', monospace; color: #1a1a1a; transition: background 0.15s;
+    }
+    .opt:hover:not(.disabled) { background: #f8f8f8; }
+    .opt.correct { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+    .opt.wrong   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+    .opt.disabled { pointer-events: none; }
+    .opt-letter { font-size: 12px; font-weight: 700; min-width: 22px; color: var(--color-main); font-family: 'Segoe UI', Arial, sans-serif; flex-shrink: 0; }
+    .opt-text-he {
+      direction: rtl; text-align: right; flex: 1;
+      unicode-bidi: embed; font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .opt-code {
+      background-color: #f5f5f5; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Courier New', monospace; font-size: 13px;
+      white-space: pre-wrap; word-break: break-word;
+      direction: ltr; text-align: left; flex: 1;
+      display: inline-block; text-align: left; direction: ltr;
+    }
+
+    /* ── gapselect ── */
+    .gap-code-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; direction: ltr; text-align: left;
+      line-height: 2.2; overflow-x: auto;
+    }
+    .gap-code-block .code-line { display: block; white-space: pre; }
+    /* שם הקובץ מעל מסגרת, כשבשאלה יש כמה מחלקות */
+    .code-file {
+      font-family: 'Courier New', monospace; font-size: 12px; font-weight: 700;
+      color: var(--color-dark); direction: ltr; text-align: left; margin: 0 2px 3px;
+    }
+    .gap-select, .cloze-select {
+      font-family: 'Courier New', monospace; font-size: 13px;
+      padding: 1px 4px; border: 1px solid var(--color-border);
+      border-radius: 4px; background: var(--color-light);
+      color: var(--color-dark); cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .gap-select:focus, .cloze-select:focus { outline: none; border-color: var(--color-main); }
+    .gap-select.correct-gap, .cloze-select.correct-gap { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+    .gap-select.wrong-gap,   .cloze-select.wrong-gap   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+    .gap-select:disabled, .cloze-select:disabled { cursor: not-allowed; }
+
+    .gap-check-btn {
+      margin-top: 0.75rem; padding: 8px 20px;
+      border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 13px;
+      color: var(--color-dark); font-family: inherit;
+    }
+    .gap-check-btn:hover { background: var(--color-light); }
+    .gap-check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── cloze ── */
+    .cloze-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; direction: ltr; text-align: left;
+      line-height: 2.4; overflow-x: auto;
+    }
+    .cloze-line { display: block; white-space: pre; }
+
+    /* ── הסבר ── */
+    .explanation {
+      display: none; margin-top: 12px; padding: 10px 14px;
+      font-size: 13px; color: #555; line-height: 2;
+      border-right: 3px solid var(--color-main);
+      background: #f8f8f8; direction: rtl; text-align: right;
+    }
+    .explanation.show { display: block; }
+    .exp-line { display: block; direction: rtl; text-align: right; }
+    .exp-code {
+      display: block; direction: ltr; text-align: left;
+      font-family: 'Courier New', monospace; font-size: 12px;
+      background: #fff; padding: 3px 8px; border-radius: 4px; margin: 2px 0;
+      white-space: pre-wrap;
+    }
+
+    .next-btn {
+      display: none; margin-top: 1rem; padding: 10px 22px;
+      border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px;
+      color: var(--color-dark); font-family: inherit;
+    }
+    .next-btn:hover { background: var(--color-light); }
+    .next-btn.show  { display: inline-block; }
+
+    .score-box { text-align: center; padding: 3rem 1rem; }
+    .score-num { font-size: 56px; font-weight: 500; color: #1a1a1a; }
+    .score-label { font-size: 16px; color: #666; margin-top: 8px; }
+    .score-actions { display: flex; gap: 12px; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+    .restart-btn {
+      padding: 10px 28px; border: 1px solid #ccc; border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: #1a1a1a;
+    }
+    .restart-btn:hover { background: #f5f5f5; }
+    .home-return-btn {
+      padding: 10px 28px; border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: var(--color-dark);
+    }
+    .home-return-btn:hover { background: var(--color-light); }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- מסך פתיחה -->
+    <div id="screen-home">
+      <div class="home-icon">💻</div>
+      <div class="home-title-he">Practice unit 4.4</div>
+      <div class="home-title-ar"></div>
+      <div class="home-sub">
+        <span class="he">10 שאלות עם הסברים מפורטים</span>
+        <span class="ar">١٠ أسئلة مع شرح مفصّل</span>
+      </div>
+      <div class="home-level-badge">רמה 02 &nbsp;|&nbsp; المستوى 02</div>
+      <div class="lang-buttons">
+        <button class="lang-btn" onclick="startQuiz('he')">
+          <span class="lang-name">עברית</span>
+          <span class="lang-sub">Hebrew</span>
+        </button>
+        <button class="lang-btn" onclick="startQuiz('ar')">
+          <span class="lang-name">العربية</span>
+          <span class="lang-sub">Arabic</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- מסך עברית -->
+    <div id="screen-he" dir="rtl">
+      <div class="quiz-header">
+        <h1 class="quiz-title">
+          <span class="level-tag">רמה 02</span>
+          Practice unit 4.4
+        </h1>
+        <button class="back-btn" onclick="goHome()">חזור לתפריט</button>
+      </div>
+      <div id="app-he"></div>
+    </div>
+
+    <!-- מסך ערבית -->
+    <div id="screen-ar" dir="rtl">
+      <div class="quiz-header">
+        <h1 class="quiz-title">
+          <span class="level-tag">المستوى 02</span>
+          Practice unit 4.4
+        </h1>
+        <button class="back-btn" onclick="goHome()">العودة للقائمة</button>
+      </div>
+      <div id="app-ar"></div>
+    </div>
+
+  </div>
+
+  <script>
+
+    /* ══════════════════════════════════════════════════════════════
+       הכנס כאן את שאלות העברית
+    ══════════════════════════════════════════════════════════════ */
+    const questionsHe = [
+  {
+    "type": "multichoice",
+    "topic": "השלילה של ‏before",
+    "text": "לפניכם השיטות ‏before ו-‏equals של המחלקה ‏Time מהכיתה.\nמה יהיה הפלט של התוכנית הבאה?",
+    "code": [
+      "public class Time {\n    // attributes, constructor and toString from the lesson\n\n    public boolean before(Time t) {\n        return _hour < t._hour || (_hour == t._hour && _minute < t._minute);\n    }\n\n    public boolean equals(Time t) {\n        return _hour == t._hour && _minute == t._minute;\n    }\n}",
+      "public class TimeUser {\n    public static void main(String [] args) {\n        Time t1 = new Time(13, 0);\n        Time t2 = new Time(13, 0);\n        System.out.println(\"a = \" + !t1.before(t2));\n        System.out.println(\"b = \" + t2.before(t1));\n        System.out.println(\"c = \" + !(t1.before(t2) || t1.equals(t2)));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "a = true\nb = false\nc = false"
+      },
+      {
+        "type": "code",
+        "text": "a = false\nb = false\nc = false"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = true\nc = true"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = false\nc = true"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "כשהזמנים שווים, אף אחד מהם אינו לפני השני. לכן השלילה של ‏before מחזירה ‏true, אף ש-‏t1 אינו אחרי ‏t2."
+      },
+      {
+        "type": "code",
+        "text": "a: !false            // true  (equal, not after)\nb: false\nc: !(false || true)  // false"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "לפניכם השיטות ‏before ו-‏equals של המחלקה ‏Time מהכיתה.\nמה יהיה הפלט של התוכנית הבאה?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "‏this._km מול ‏‎_km",
+    "text": "לפניכם השיטה ‏shorter של המחלקה ‏Route.\nאיזו שורה יכולה להחליף את השורה המסומנת בהערה ‏line A, כך שהשיטה תחזיר תמיד את אותו ערך?",
+    "code": "public class Route {\n    private int _km;\n\n    public Route(int km) {\n        _km = km;\n    }\n\n    public boolean shorter(Route r) {\n        return _km < r._km;    // line A\n    }\n}",
+    "options": [
+      {
+        "type": "code",
+        "text": "return this._km < r._km;"
+      },
+      {
+        "type": "code",
+        "text": "return r._km < this._km;"
+      },
+      {
+        "type": "code",
+        "text": "return this._km < this._km;"
+      },
+      {
+        "type": "code",
+        "text": "return r.this._km < _km;"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏this מצביע על האובייקט הנוכחי, ולכן ‏this._km ו-‏‎_km הם אותה תכונה. ‏r._km היא התכונה של הפרמטר."
+      },
+      {
+        "type": "code",
+        "text": "this._km    // same as _km\nr._km       // the parameter"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "לפניכם השיטה ‏shorter של המחלקה ‏Route.\nאיזו שורה יכולה להחליף את השורה המסומנת בהערה ‏line A, כך שהשיטה תחזיר תמיד את אותו ערך?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "‏before שגויה",
+    "text": "בשיטה ‏before של המחלקה ‏Alarm יש טעות.\nמה יהיה הפלט של התוכנית הבאה?",
+    "code": [
+      "public class Alarm {\n    private int _hour;\n    private int _minute;\n\n    public Alarm(int hour, int minute) {\n        _hour = hour;\n        _minute = minute;\n    }\n\n    public boolean before(Alarm a) {\n        return _hour < a._hour && _minute < a._minute;\n    }\n}",
+      "public class AlarmUser {\n    public static void main(String [] args) {\n        Alarm a1 = new Alarm(9, 50);\n        Alarm a2 = new Alarm(10, 20);\n        Alarm a3 = new Alarm(8, 10);\n        System.out.println(\"a = \" + a1.before(a2));\n        System.out.println(\"b = \" + a3.before(a2));\n        System.out.println(\"c = \" + a2.before(a1));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "a = false\nb = true\nc = false"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = true\nc = false"
+      },
+      {
+        "type": "code",
+        "text": "a = false\nb = false\nc = false"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = false\nc = true"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "עם ‏&& השיטה דורשת שגם השעה וגם הדקה יהיו קטנות. לכן 09:50 אינו נחשב לפני 10:20, אף שהוא מוקדם יותר."
+      },
+      {
+        "type": "code",
+        "text": "a: 9 < 10 && 50 < 20    // false\nb: 8 < 10 && 10 < 20    // true"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "בשיטה ‏before של המחלקה ‏Alarm יש טעות.\nמה יהיה הפלט של התוכנית הבאה?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "יחס והצבעה כפולה",
+    "text": "לפניכם חלק מהמחלקה ‏Time מהכיתה.\nמה יהיה הפלט של התוכנית הבאה?",
+    "code": [
+      "public class Time {\n    // attributes, constructor and toString from the lesson\n\n    public void setMinute(int minute) {\n        if (minute >= 0 && minute <= 59) {\n            _minute = minute;\n        }\n    }\n\n    public boolean before(Time t) {\n        return _hour < t._hour || (_hour == t._hour && _minute < t._minute);\n    }\n\n    public boolean equals(Time t) {\n        return _hour == t._hour && _minute == t._minute;\n    }\n}",
+      "public class TimeUser {\n    public static void main(String [] args) {\n        Time t1 = new Time(10, 15);\n        Time t2 = new Time(10, 40);\n        Time t3 = t1;\n        t3.setMinute(50);\n        System.out.println(\"a = \" + t1.before(t3));\n        System.out.println(\"b = \" + t1.equals(t3));\n        System.out.println(\"c = \" + t3.before(t2));\n        System.out.println(\"d = \" + t2.before(t1));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "a = false\nb = true\nc = false\nd = true"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = false\nc = false\nd = false"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = true\nc = false\nd = true"
+      },
+      {
+        "type": "code",
+        "text": "a = false\nb = true\nc = true\nd = false"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏t1 ו-‏t3 מצביעים על אותו אובייקט, ולכן השינוי דרך ‏t3 משנה גם את ‏t1. אובייקט אף פעם אינו לפני עצמו."
+      },
+      {
+        "type": "code",
+        "text": "t1, t3 -> 10:50    t2 -> 10:40\na: 10:50 before 10:50   // false\nd: 10:40 before 10:50   // true"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "לפניכם חלק מהמחלקה ‏Time מהכיתה.\nמה יהיה הפלט של התוכנית הבאה?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "‏before של שתי תכונות",
+    "text": "הקפה קצרה מהקפה אחרת אם זמן הריצה שלה קצר יותר.\nהשלימו את השיטה ‏shorter כך שהתוכנית תדפיס את הפלט:",
+    "output": "a = false\nb = true\nc = true\nd = false",
+    "codeLines": [
+      "public class Lap {",
+      "    private int _minutes;",
+      "    private int _seconds;",
+      "",
+      "    public Lap(int minutes, int seconds) {",
+      "        _minutes = minutes;",
+      "        _seconds = seconds;",
+      "    }",
+      "",
+      "    public boolean shorter(Lap l) {",
+      "        return [[1]] (_minutes == l._minutes && [[2]]);",
+      "    }",
+      "}",
+      "---",
+      "public class LapUser {",
+      "    public static void main(String [] args) {",
+      "        Lap l1 = new Lap(2, 5);",
+      "        Lap l2 = new Lap(1, 58);",
+      "        Lap l3 = new Lap(2, 10);",
+      "        Lap l4 = new Lap(2, 5);",
+      "        System.out.println(\"a = \" + l1.shorter(l2));",
+      "        System.out.println(\"b = \" + l2.shorter(l1));",
+      "        System.out.println(\"c = \" + l1.shorter(l3));",
+      "        System.out.println(\"d = \" + l1.shorter(l4));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "_minutes < l._minutes ||",
+          "_minutes < l._minutes &&",
+          "_minutes <= l._minutes ||",
+          "_seconds < l._seconds ||"
+        ],
+        "answer": "_minutes < l._minutes ||"
+      },
+      {
+        "id": 2,
+        "options": [
+          "_seconds < l._seconds",
+          "_seconds <= l._seconds",
+          "l._seconds < _seconds",
+          "_minutes < l._minutes"
+        ],
+        "answer": "_seconds < l._seconds"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "מספיק שאחד המקרים יתקיים: פחות דקות, או אותן דקות ופחות שניות. לכן ‏||, והשוואה חזקה ‏< כדי שהקפות שוות יחזירו ‏false."
+      },
+      {
+        "type": "code",
+        "text": "c: 2 < 2 false || (2 == 2 && 5 < 10)   // true\nd: 2 < 2 false || (2 == 2 && 5 < 5)    // false"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "הקפה קצרה מהקפה אחרת אם זמן הריצה שלה קצר יותר.\nהשלימו את השיטה ‏shorter כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "שלילה של שיטה קיימת",
+    "text": "השיטה ‏atLeast מחזירה ‏true אם במכל הנוכחי יש לפחות אותה כמות כמו במכל הפרמטר. היא צריכה להשתמש רק בשיטה ‏bigger.\nהשלימו אותה כך שהתוכנית תדפיס את הפלט:",
+    "output": "a = true\nb = false\nc = true",
+    "codeLines": [
+      "public class Tank {",
+      "    private int _liters;",
+      "",
+      "    public Tank(int liters) {",
+      "        _liters = liters;",
+      "    }",
+      "",
+      "    public boolean bigger(Tank t) {",
+      "        return _liters > t._liters;",
+      "    }",
+      "",
+      "    public boolean atLeast(Tank t) {",
+      "        return [[1]];",
+      "    }",
+      "}",
+      "---",
+      "public class TankUser {",
+      "    public static void main(String [] args) {",
+      "        Tank t1 = new Tank(80);",
+      "        Tank t2 = new Tank(50);",
+      "        Tank t3 = new Tank(80);",
+      "        System.out.println(\"a = \" + t1.atLeast(t2));",
+      "        System.out.println(\"b = \" + t2.atLeast(t1));",
+      "        System.out.println(\"c = \" + t1.atLeast(t3));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "!t.bigger(this)",
+          "t.bigger(this)",
+          "!bigger(t)",
+          "bigger(t)",
+          "!this.bigger(t)",
+          "!t.bigger(t)"
+        ],
+        "answer": "!t.bigger(this)"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "במכל הנוכחי יש לפחות אותה כמות בדיוק כשמכל הפרמטר אינו גדול ממנו. בלי החלפת התפקידים, השלילה של ‏bigger(t)‎ אומרת את ההפך: קטן או שווה."
+      },
+      {
+        "type": "code",
+        "text": "c: !t3.bigger(t1)    // !(80 > 80) -> true\n!bigger(t)           // 80 <= 80 -> true, but a: 80 <= 50 -> false"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השיטה ‏atLeast מחזירה ‏true אם במכל הנוכחי יש לפחות אותה כמות כמו במכל הפרמטר. היא צריכה להשתמש רק בשיטה ‏bigger.\nהשלימו אותה כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "סידור כשיש שוויון",
+    "text": "התוכנית מדפיסה כל זוג מבקרים לפי שעת ההגעה (‏‎_arrival בדקות). כשהשעה שווה, המבקר שנוצר ראשון מודפס ראשון.\nהשלימו את התנאים כך שהתוכנית תדפיס את הפלט:",
+    "output": "Tal Ron\nMia Ben",
+    "codeLines": [
+      {
+        "before": "public class Visitor {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _name;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _arrival;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Visitor(String name, int arrival) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _name = name;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _arrival = arrival;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public boolean before(Visitor v) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _arrival < v._arrival;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public boolean after(Visitor v) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return v.before(this);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _name;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class VisitorUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Visitor v1 = new Visitor(\"Ron\", 30);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Visitor v2 = new Visitor(\"Tal\", 15);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Visitor v3 = new Visitor(\"Mia\", 45);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Visitor v4 = new Visitor(\"Ben\", 45);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        if (",
+        "blank": {
+          "options": [
+            "v1.after(v2)",
+            "v1.before(v2)",
+            "v2.after(v1)",
+            "v1.after(v1)"
+          ],
+          "answer": "v1.after(v2)"
+        },
+        "after": ") {"
+      },
+      {
+        "before": "            System.out.println(v2 + \" \" + v1);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        } else {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "            System.out.println(v1 + \" \" + v2);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        if (",
+        "blank": {
+          "options": [
+            "v3.after(v4)",
+            "!v3.before(v4)",
+            "!v4.before(v3)",
+            "!v3.after(v4)"
+          ],
+          "answer": "v3.after(v4)"
+        },
+        "after": ") {"
+      },
+      {
+        "before": "            System.out.println(v4 + \" \" + v3);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        } else {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "            System.out.println(v3 + \" \" + v4);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "מחליפים את הסדר רק כשהמבקר הראשון הגיע אחרי השני. כשהשעות שוות, השלילה של ‏before מחזירה ‏true ומחליפה בטעות את הסדר."
+      },
+      {
+        "type": "code",
+        "text": "v1.after(v2)     // 30 > 15 -> swap\nv3.after(v4)     // 45 > 45 false -> keep\n!v3.before(v4)   // true -> swap (wrong)"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "התוכנית מדפיסה כל זוג מבקרים לפי שעת ההגעה (‏‎_arrival בדקות). כשהשעה שווה, המבקר שנוצר ראשון מודפס ראשון.\nהשלימו את התנאים כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "יחס בשני כיוונים",
+    "text": "מחשב נייד טוב יותר ממחשב אחר אם יש בו יותר זיכרון, או אם הזיכרון שווה והמחיר נמוך יותר.\nהשלימו את השיטה ‏better כך שהתוכנית תדפיס את הפלט:",
+    "output": "a = true\nb = false\nc = true\nd = false",
+    "codeLines": [
+      "public class Laptop {",
+      "    private int _ram;",
+      "    private int _price;",
+      "",
+      "    public Laptop(int ram, int price) {",
+      "        _ram = ram;",
+      "        _price = price;",
+      "    }",
+      "",
+      "    public boolean better(Laptop l) {",
+      "        return _ram [[1]] l._ram || (_ram == l._ram && _price [[2]] l._price);",
+      "    }",
+      "}",
+      "---",
+      "public class LaptopUser {",
+      "    public static void main(String [] args) {",
+      "        Laptop l1 = new Laptop(16, 4000);",
+      "        Laptop l2 = new Laptop(8, 3000);",
+      "        Laptop l3 = new Laptop(16, 3500);",
+      "        Laptop l4 = new Laptop(16, 4000);",
+      "        System.out.println(\"a = \" + l1.better(l2));",
+      "        System.out.println(\"b = \" + l2.better(l1));",
+      "        System.out.println(\"c = \" + l3.better(l1));",
+      "        System.out.println(\"d = \" + l1.better(l4));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          ">",
+          "<",
+          ">=",
+          "<="
+        ],
+        "answer": ">"
+      },
+      {
+        "id": 2,
+        "options": [
+          "<",
+          ">",
+          "<=",
+          ">="
+        ],
+        "answer": "<"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "בזיכרון יותר זה טוב, ולכן ‏>. במחיר פחות זה טוב, ולכן ‏<. השוואות חזקות, כי מחשבים זהים אינם טובים זה מזה."
+      },
+      {
+        "type": "code",
+        "text": "c: 16 > 16 false || (16 == 16 && 3500 < 4000)   // true\nd: 16 > 16 false || (16 == 16 && 4000 < 4000)   // false"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "מחשב נייד טוב יותר ממחשב אחר אם יש בו יותר זיכרון, או אם הזיכרון שווה והמחיר נמוך יותר.\nהשלימו את השיטה ‏better כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "‏this כארגומנט",
+    "text": "השיטה ‏between מחזירה ‏true אם הטמפרטורה הנוכחית חמה מ-‏low וקרה מ-‏high. היא צריכה להשתמש רק בשיטה ‏colder.\nהשלימו אותה כך שהתוכנית תדפיס את הפלט:",
+    "output": "a = true\nb = false\nc = false\nd = false",
+    "codeLines": [
+      {
+        "before": "public class Temperature {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _degrees;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Temperature(int degrees) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _degrees = degrees;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public boolean colder(Temperature t) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _degrees < t._degrees;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public boolean between(Temperature low, Temperature high) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "low.colder(this)",
+            "this.colder(low)",
+            "low.colder(high)",
+            "colder(high)"
+          ],
+          "answer": "low.colder(this)"
+        },
+        "after": ""
+      },
+      {
+        "before": "            && ",
+        "blank": {
+          "options": [
+            "this.colder(high);",
+            "high.colder(this);",
+            "low.colder(high);",
+            "colder(this);"
+          ],
+          "answer": "this.colder(high);"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class TemperatureUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature low = new Temperature(10);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature high = new Temperature(25);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature t1 = new Temperature(18);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature t2 = new Temperature(30);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature t3 = new Temperature(10);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature t4 = new Temperature(5);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"a = \" + t1.between(low, high));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"b = \" + t2.between(low, high));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"c = \" + t3.between(low, high));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"d = \" + t4.between(low, high));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏low קרה מהטמפרטורה הנוכחית — לכן שואלים את ‏low ושולחים את ‏this. הנוכחית קרה מ-‏high — שואלים את ‏this."
+      },
+      {
+        "type": "code",
+        "text": "t1: low.colder(t1) && t1.colder(high)   // 10 < 18 && 18 < 25\nt3: low.colder(t3)                       // 10 < 10 -> false"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השיטה ‏between מחזירה ‏true אם הטמפרטורה הנוכחית חמה מ-‏low וקרה מ-‏high. היא צריכה להשתמש רק בשיטה ‏colder.\nהשלימו אותה כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "דה-מורגן",
+    "text": "השיטה ‏after מחזירה ‏true אם התור הנוכחי אינו לפני התור ‏s ואינו שווה לו.\nהשלימו אותה כך שהתוכנית תדפיס את הפלט:",
+    "output": "a = true\nb = false\nc = true\nd = false",
+    "codeLines": [
+      "public class Slot {",
+      "    private int _day;",
+      "    private int _hour;",
+      "",
+      "    public Slot(int day, int hour) {",
+      "        _day = day;",
+      "        _hour = hour;",
+      "    }",
+      "",
+      "    public boolean before(Slot s) {",
+      "        return _day < s._day || (_day == s._day && _hour < s._hour);",
+      "    }",
+      "",
+      "    public boolean equals(Slot s) {",
+      "        return _day == s._day && _hour == s._hour;",
+      "    }",
+      "",
+      "    public boolean after(Slot s) {",
+      "        return !([[1]] [[2]] [[3]]);",
+      "    }",
+      "}",
+      "---",
+      "public class SlotUser {",
+      "    public static void main(String [] args) {",
+      "        Slot s1 = new Slot(2, 10);",
+      "        Slot s2 = new Slot(2, 14);",
+      "        Slot s3 = new Slot(1, 20);",
+      "        Slot s4 = new Slot(2, 10);",
+      "        System.out.println(\"a = \" + s2.after(s1));",
+      "        System.out.println(\"b = \" + s1.after(s2));",
+      "        System.out.println(\"c = \" + s1.after(s3));",
+      "        System.out.println(\"d = \" + s1.after(s4));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "before(s)",
+          "s.before(this)",
+          "!before(s)",
+          "s.before(s)"
+        ],
+        "answer": "before(s)"
+      },
+      {
+        "id": 2,
+        "options": [
+          "||",
+          "&&",
+          "&& !"
+        ],
+        "answer": "||"
+      },
+      {
+        "id": 3,
+        "options": [
+          "equals(s)",
+          "!equals(s)",
+          "s.equals(s)",
+          "equals(this)"
+        ],
+        "answer": "equals(s)"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "\"לא לפני וגם לא שווה\" שקול ל\"לא (לפני או שווה)\". לכן בתוך הסוגריים ‏||, והשלילה חלה על שני החלקים יחד."
+      },
+      {
+        "type": "code",
+        "text": "!before(s) && !equals(s)   // same as\n!(before(s) || equals(s))"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השיטה ‏after מחזירה ‏true אם התור הנוכחי אינו לפני התור ‏s ואינו שווה לו.\nהשלימו אותה כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  }
+];
+
+    /* ══════════════════════════════════════════════════════════════
+       הכנס כאן את שאלות הערבית — אותו מבנה בדיוק
+    ══════════════════════════════════════════════════════════════ */
+    const questionsAr = [
+  {
+    "type": "multichoice",
+    "topic": "نفي before",
+    "text": "فيما يلي العمليتان before و-equals للفئة Time من الدرس.\nما هي مخرجات البرنامج التالي?",
+    "code": [
+      "public class Time {\n    // attributes, constructor and toString from the lesson\n\n    public boolean before(Time t) {\n        return _hour < t._hour || (_hour == t._hour && _minute < t._minute);\n    }\n\n    public boolean equals(Time t) {\n        return _hour == t._hour && _minute == t._minute;\n    }\n}",
+      "public class TimeUser {\n    public static void main(String [] args) {\n        Time t1 = new Time(13, 0);\n        Time t2 = new Time(13, 0);\n        System.out.println(\"a = \" + !t1.before(t2));\n        System.out.println(\"b = \" + t2.before(t1));\n        System.out.println(\"c = \" + !(t1.before(t2) || t1.equals(t2)));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "a = true\nb = false\nc = false"
+      },
+      {
+        "type": "code",
+        "text": "a = false\nb = false\nc = false"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = true\nc = true"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = false\nc = true"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "عندما يكون الوقتان متساويين، لا يسبق أيٌّ منهما الآخر. لذلك فإن نفي before يعيد true، رغم أن t1 ليس بعد t2."
+      },
+      {
+        "type": "code",
+        "text": "a: !false            // true  (equal, not after)\nb: false\nc: !(false || true)  // false"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "فيما يلي العمليتان before و-equals للفئة Time من الدرس.\nما هي مخرجات البرنامج التالي?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "‏this._km مقابل ‏‎_km",
+    "text": "أمامكم العملية ‏shorter من الفئة ‏Route.\nأي سطر يمكن أن يحل محل السطر المشار إليه بالتعليق ‏line A، بحيث تعيد العملية دائمًا القيمة نفسها?",
+    "code": "public class Route {\n    private int _km;\n\n    public Route(int km) {\n        _km = km;\n    }\n\n    public boolean shorter(Route r) {\n        return _km < r._km;    // line A\n    }\n}",
+    "options": [
+      {
+        "type": "code",
+        "text": "return this._km < r._km;"
+      },
+      {
+        "type": "code",
+        "text": "return r._km < this._km;"
+      },
+      {
+        "type": "code",
+        "text": "return this._km < this._km;"
+      },
+      {
+        "type": "code",
+        "text": "return r.this._km < _km;"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏this يشير إلى الكائن الحالي، ولذلك فإن ‏this._km و-‏‎_km هما الصفة نفسها. أما ‏r._km فهي صفة البرامتر."
+      },
+      {
+        "type": "code",
+        "text": "this._km    // same as _km\nr._km       // the parameter"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أمامكم العملية ‏shorter من الفئة ‏Route.\nأي سطر يمكن أن يحل محل السطر المشار إليه بالتعليق ‏line A، بحيث تعيد العملية دائمًا القيمة نفسها?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "العملية before الخاطئة",
+    "text": "توجد أخطاء في العملية before التابعة للفئة Alarm.\nما ستكون مخرجات البرنامج التالي?",
+    "code": [
+      "public class Alarm {\n    private int _hour;\n    private int _minute;\n\n    public Alarm(int hour, int minute) {\n        _hour = hour;\n        _minute = minute;\n    }\n\n    public boolean before(Alarm a) {\n        return _hour < a._hour && _minute < a._minute;\n    }\n}",
+      "public class AlarmUser {\n    public static void main(String [] args) {\n        Alarm a1 = new Alarm(9, 50);\n        Alarm a2 = new Alarm(10, 20);\n        Alarm a3 = new Alarm(8, 10);\n        System.out.println(\"a = \" + a1.before(a2));\n        System.out.println(\"b = \" + a3.before(a2));\n        System.out.println(\"c = \" + a2.before(a1));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "a = false\nb = true\nc = false"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = true\nc = false"
+      },
+      {
+        "type": "code",
+        "text": "a = false\nb = false\nc = false"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = false\nc = true"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "مع العامل &&، تتطلب العملية أن تكون الساعة والدقيقة كلتاهما أصغر. لذلك لا يُعتبر 09:50 قبل 10:20، رغم أنه وقت أبكر."
+      },
+      {
+        "type": "code",
+        "text": "a: 9 < 10 && 50 < 20    // false\nb: 8 < 10 && 10 < 20    // true"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "توجد أخطاء في العملية before التابعة للفئة Alarm.\nما ستكون مخرجات البرنامج التالي?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "الإسناد والتأشير المزدوج",
+    "text": "أمامكم جزء من الفئة ‏Time من الدرس.\nما ستكون مخرجات البرنامج التالي?",
+    "code": [
+      "public class Time {\n    // attributes, constructor and toString from the lesson\n\n    public void setMinute(int minute) {\n        if (minute >= 0 && minute <= 59) {\n            _minute = minute;\n        }\n    }\n\n    public boolean before(Time t) {\n        return _hour < t._hour || (_hour == t._hour && _minute < t._minute);\n    }\n\n    public boolean equals(Time t) {\n        return _hour == t._hour && _minute == t._minute;\n    }\n}",
+      "public class TimeUser {\n    public static void main(String [] args) {\n        Time t1 = new Time(10, 15);\n        Time t2 = new Time(10, 40);\n        Time t3 = t1;\n        t3.setMinute(50);\n        System.out.println(\"a = \" + t1.before(t3));\n        System.out.println(\"b = \" + t1.equals(t3));\n        System.out.println(\"c = \" + t3.before(t2));\n        System.out.println(\"d = \" + t2.before(t1));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "a = false\nb = true\nc = false\nd = true"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = false\nc = false\nd = false"
+      },
+      {
+        "type": "code",
+        "text": "a = true\nb = true\nc = false\nd = true"
+      },
+      {
+        "type": "code",
+        "text": "a = false\nb = true\nc = true\nd = false"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏t1 و‏t3 يشيران إلى الكائن نفسه، لذلك فإن التغيير عبر ‏t3 يغيّر أيضًا ‏t1. الكائن لا يسبق نفسه أبدًا."
+      },
+      {
+        "type": "code",
+        "text": "t1, t3 -> 10:50    t2 -> 10:40\na: 10:50 before 10:50   // false\nd: 10:40 before 10:50   // true"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أمامكم جزء من الفئة ‏Time من الدرس.\nما ستكون مخرجات البرنامج التالي?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "before لخاصيتين",
+    "text": "تكون اللفة أقصر من لفة أخرى إذا كان زمن تشغيلها أقصر.\nأكملوا العملية ‏shorter بحيث يطبع البرنامج المخرجات:",
+    "output": "a = false\nb = true\nc = true\nd = false",
+    "codeLines": [
+      "public class Lap {",
+      "    private int _minutes;",
+      "    private int _seconds;",
+      "",
+      "    public Lap(int minutes, int seconds) {",
+      "        _minutes = minutes;",
+      "        _seconds = seconds;",
+      "    }",
+      "",
+      "    public boolean shorter(Lap l) {",
+      "        return [[1]] (_minutes == l._minutes && [[2]]);",
+      "    }",
+      "}",
+      "---",
+      "public class LapUser {",
+      "    public static void main(String [] args) {",
+      "        Lap l1 = new Lap(2, 5);",
+      "        Lap l2 = new Lap(1, 58);",
+      "        Lap l3 = new Lap(2, 10);",
+      "        Lap l4 = new Lap(2, 5);",
+      "        System.out.println(\"a = \" + l1.shorter(l2));",
+      "        System.out.println(\"b = \" + l2.shorter(l1));",
+      "        System.out.println(\"c = \" + l1.shorter(l3));",
+      "        System.out.println(\"d = \" + l1.shorter(l4));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "_minutes < l._minutes ||",
+          "_minutes < l._minutes &&",
+          "_minutes <= l._minutes ||",
+          "_seconds < l._seconds ||"
+        ],
+        "answer": "_minutes < l._minutes ||"
+      },
+      {
+        "id": 2,
+        "options": [
+          "_seconds < l._seconds",
+          "_seconds <= l._seconds",
+          "l._seconds < _seconds",
+          "_minutes < l._minutes"
+        ],
+        "answer": "_seconds < l._seconds"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "يكفي أن تتحقق إحدى الحالتين: دقائق أقل، أو الدقائق نفسها وثوانٍ أقل. لذلك نستخدم ‏||، ومقارنة صارمة ‏< لكي تعيد اللفات المتساوية ‏false."
+      },
+      {
+        "type": "code",
+        "text": "c: 2 < 2 false || (2 == 2 && 5 < 10)   // true\nd: 2 < 2 false || (2 == 2 && 5 < 5)    // false"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "تكون اللفة أقصر من لفة أخرى إذا كان زمن تشغيلها أقصر.\nأكملوا العملية ‏shorter بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "نفي عملية موجودة",
+    "text": "تُرجع العملية ‏atLeast القيمة ‏true إذا كان في الخزان الحالي كمية لا تقل عن الكمية الموجودة في خزان البرامتر. يجب أن تستخدم فقط العملية ‏bigger.\nأكملوها بحيث يطبع البرنامج المخرجات:",
+    "output": "a = true\nb = false\nc = true",
+    "codeLines": [
+      "public class Tank {",
+      "    private int _liters;",
+      "",
+      "    public Tank(int liters) {",
+      "        _liters = liters;",
+      "    }",
+      "",
+      "    public boolean bigger(Tank t) {",
+      "        return _liters > t._liters;",
+      "    }",
+      "",
+      "    public boolean atLeast(Tank t) {",
+      "        return [[1]];",
+      "    }",
+      "}",
+      "---",
+      "public class TankUser {",
+      "    public static void main(String [] args) {",
+      "        Tank t1 = new Tank(80);",
+      "        Tank t2 = new Tank(50);",
+      "        Tank t3 = new Tank(80);",
+      "        System.out.println(\"a = \" + t1.atLeast(t2));",
+      "        System.out.println(\"b = \" + t2.atLeast(t1));",
+      "        System.out.println(\"c = \" + t1.atLeast(t3));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "!t.bigger(this)",
+          "t.bigger(this)",
+          "!bigger(t)",
+          "bigger(t)",
+          "!this.bigger(t)",
+          "!t.bigger(t)"
+        ],
+        "answer": "!t.bigger(this)"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تكون في الخزان الحالي كمية لا تقل عن الكمية فقط عندما لا يكون خزان البرامتر أكبر منه. من دون تبديل الأدوار، فإن نفي ‏bigger(t)‎ يعني العكس: أصغر أو يساوي."
+      },
+      {
+        "type": "code",
+        "text": "c: !t3.bigger(t1)    // !(80 > 80) -> true\n!bigger(t)           // 80 <= 80 -> true, but a: 80 <= 50 -> false"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "تُرجع العملية ‏atLeast القيمة ‏true إذا كان في الخزان الحالي كمية لا تقل عن الكمية الموجودة في خزان البرامتر. يجب أن تستخدم فقط العملية ‏bigger.\nأكملوها بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "الترتيب عند وجود مساواة",
+    "text": "يطبع البرنامج كل زوج من الزوار بحسب وقت الوصول (‏‎_arrival بالدقائق). عندما يكون الوقت متساويًا، يُطبع الزائر الذي أُنشئ أولًا أولًا.\nأكملوا الشروط لكي يطبع البرنامج المخرجات:",
+    "output": "Tal Ron\nMia Ben",
+    "codeLines": [
+      {
+        "before": "public class Visitor {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _name;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _arrival;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Visitor(String name, int arrival) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _name = name;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _arrival = arrival;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public boolean before(Visitor v) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _arrival < v._arrival;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public boolean after(Visitor v) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return v.before(this);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _name;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class VisitorUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Visitor v1 = new Visitor(\"Ron\", 30);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Visitor v2 = new Visitor(\"Tal\", 15);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Visitor v3 = new Visitor(\"Mia\", 45);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Visitor v4 = new Visitor(\"Ben\", 45);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        if (",
+        "blank": {
+          "options": [
+            "v1.after(v2)",
+            "v1.before(v2)",
+            "v2.after(v1)",
+            "v1.after(v1)"
+          ],
+          "answer": "v1.after(v2)"
+        },
+        "after": ") {"
+      },
+      {
+        "before": "            System.out.println(v2 + \" \" + v1);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        } else {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "            System.out.println(v1 + \" \" + v2);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        if (",
+        "blank": {
+          "options": [
+            "v3.after(v4)",
+            "!v3.before(v4)",
+            "!v4.before(v3)",
+            "!v3.after(v4)"
+          ],
+          "answer": "v3.after(v4)"
+        },
+        "after": ") {"
+      },
+      {
+        "before": "            System.out.println(v4 + \" \" + v3);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        } else {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "            System.out.println(v3 + \" \" + v4);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "نبدّل الترتيب فقط عندما يصل الزائر الأول بعد الزائر الثاني. عندما تكون الأوقات متساوية، فإن نفي before يعيد true ويبدّل الترتيب بالخطأ."
+      },
+      {
+        "type": "code",
+        "text": "v1.after(v2)     // 30 > 15 -> swap\nv3.after(v4)     // 45 > 45 false -> keep\n!v3.before(v4)   // true -> swap (wrong)"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "يطبع البرنامج كل زوج من الزوار بحسب وقت الوصول (‏‎_arrival بالدقائق). عندما يكون الوقت متساويًا، يُطبع الزائر الذي أُنشئ أولًا أولًا.\nأكملوا الشروط لكي يطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "مقارنة في اتجاهين",
+    "text": "يكون الحاسوب المحمول أفضل من حاسوب آخر إذا كانت لديه ذاكرة أكبر، أو إذا كانت الذاكرة متساوية وكان السعر أقل.\nأكملوا العملية better بحيث يطبع البرنامج المخرجات:",
+    "output": "a = true\nb = false\nc = true\nd = false",
+    "codeLines": [
+      "public class Laptop {",
+      "    private int _ram;",
+      "    private int _price;",
+      "",
+      "    public Laptop(int ram, int price) {",
+      "        _ram = ram;",
+      "        _price = price;",
+      "    }",
+      "",
+      "    public boolean better(Laptop l) {",
+      "        return _ram [[1]] l._ram || (_ram == l._ram && _price [[2]] l._price);",
+      "    }",
+      "}",
+      "---",
+      "public class LaptopUser {",
+      "    public static void main(String [] args) {",
+      "        Laptop l1 = new Laptop(16, 4000);",
+      "        Laptop l2 = new Laptop(8, 3000);",
+      "        Laptop l3 = new Laptop(16, 3500);",
+      "        Laptop l4 = new Laptop(16, 4000);",
+      "        System.out.println(\"a = \" + l1.better(l2));",
+      "        System.out.println(\"b = \" + l2.better(l1));",
+      "        System.out.println(\"c = \" + l3.better(l1));",
+      "        System.out.println(\"d = \" + l1.better(l4));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          ">",
+          "<",
+          ">=",
+          "<="
+        ],
+        "answer": ">"
+      },
+      {
+        "id": 2,
+        "options": [
+          "<",
+          ">",
+          "<=",
+          ">="
+        ],
+        "answer": "<"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "ذاكرة أكبر تعني أنه أفضل، ولذلك نستخدم >. وسعر أقل يعني أنه أفضل، ولذلك نستخدم <. المقارنتان صارمتان، لأن الحواسيب المتطابقة لا يكون أحدها أفضل من الآخر."
+      },
+      {
+        "type": "code",
+        "text": "c: 16 > 16 false || (16 == 16 && 3500 < 4000)   // true\nd: 16 > 16 false || (16 == 16 && 4000 < 4000)   // false"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "يكون الحاسوب المحمول أفضل من حاسوب آخر إذا كانت لديه ذاكرة أكبر، أو إذا كانت الذاكرة متساوية وكان السعر أقل.\nأكملوا العملية better بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "‏this كبرامتر",
+    "text": "العملية ‏between تُرجع ‏true إذا كانت درجة الحرارة الحالية أعلى من ‏low وأقل من ‏high. يجب أن تستخدم العملية ‏colder فقط.\nأكملوها بحيث يطبع البرنامج المخرجات:",
+    "output": "a = true\nb = false\nc = false\nd = false",
+    "codeLines": [
+      {
+        "before": "public class Temperature {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _degrees;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Temperature(int degrees) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _degrees = degrees;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public boolean colder(Temperature t) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _degrees < t._degrees;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public boolean between(Temperature low, Temperature high) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "low.colder(this)",
+            "this.colder(low)",
+            "low.colder(high)",
+            "colder(high)"
+          ],
+          "answer": "low.colder(this)"
+        },
+        "after": ""
+      },
+      {
+        "before": "            && ",
+        "blank": {
+          "options": [
+            "this.colder(high);",
+            "high.colder(this);",
+            "low.colder(high);",
+            "colder(this);"
+          ],
+          "answer": "this.colder(high);"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class TemperatureUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature low = new Temperature(10);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature high = new Temperature(25);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature t1 = new Temperature(18);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature t2 = new Temperature(30);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature t3 = new Temperature(10);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Temperature t4 = new Temperature(5);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"a = \" + t1.between(low, high));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"b = \" + t2.between(low, high));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"c = \" + t3.between(low, high));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"d = \" + t4.between(low, high));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏low أبرد من درجة الحرارة الحالية — لذلك نسأل ‏low ونرسل ‏this. درجة الحرارة الحالية أبرد من ‏high — لذلك نسأل ‏this."
+      },
+      {
+        "type": "code",
+        "text": "t1: low.colder(t1) && t1.colder(high)   // 10 < 18 && 18 < 25\nt3: low.colder(t3)                       // 10 < 10 -> false"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "العملية ‏between تُرجع ‏true إذا كانت درجة الحرارة الحالية أعلى من ‏low وأقل من ‏high. يجب أن تستخدم العملية ‏colder فقط.\nأكملوها بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "دي مورغان",
+    "text": "العملية ‏after تُرجع ‏true إذا كان الدور الحالي ليس قبل الدور ‏s وليس مساويًا له.\nأكملوها بحيث يطبع البرنامج المخرجات:",
+    "output": "a = true\nb = false\nc = true\nd = false",
+    "codeLines": [
+      "public class Slot {",
+      "    private int _day;",
+      "    private int _hour;",
+      "",
+      "    public Slot(int day, int hour) {",
+      "        _day = day;",
+      "        _hour = hour;",
+      "    }",
+      "",
+      "    public boolean before(Slot s) {",
+      "        return _day < s._day || (_day == s._day && _hour < s._hour);",
+      "    }",
+      "",
+      "    public boolean equals(Slot s) {",
+      "        return _day == s._day && _hour == s._hour;",
+      "    }",
+      "",
+      "    public boolean after(Slot s) {",
+      "        return !([[1]] [[2]] [[3]]);",
+      "    }",
+      "}",
+      "---",
+      "public class SlotUser {",
+      "    public static void main(String [] args) {",
+      "        Slot s1 = new Slot(2, 10);",
+      "        Slot s2 = new Slot(2, 14);",
+      "        Slot s3 = new Slot(1, 20);",
+      "        Slot s4 = new Slot(2, 10);",
+      "        System.out.println(\"a = \" + s2.after(s1));",
+      "        System.out.println(\"b = \" + s1.after(s2));",
+      "        System.out.println(\"c = \" + s1.after(s3));",
+      "        System.out.println(\"d = \" + s1.after(s4));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "before(s)",
+          "s.before(this)",
+          "!before(s)",
+          "s.before(s)"
+        ],
+        "answer": "before(s)"
+      },
+      {
+        "id": 2,
+        "options": [
+          "||",
+          "&&",
+          "&& !"
+        ],
+        "answer": "||"
+      },
+      {
+        "id": 3,
+        "options": [
+          "equals(s)",
+          "!equals(s)",
+          "s.equals(s)",
+          "equals(this)"
+        ],
+        "answer": "equals(s)"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "\"ليس قبل وليس مساويًا\" يكافئ \"ليس (قبل أو مساوٍ)\". لذلك نستخدم ‏|| داخل القوسين، والنفي ينطبق على الجزأين معًا."
+      },
+      {
+        "type": "code",
+        "text": "!before(s) && !equals(s)   // same as\n!(before(s) || equals(s))"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "العملية ‏after تُرجع ‏true إذا كان الدور الحالي ليس قبل الدور ‏s وليس مساويًا له.\nأكملوها بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  }
+];
+
+    /* ══════════════════════════════════════════════════════════════
+       לוגיקה — אין צורך לשנות כלום מכאן והלאה
+    ══════════════════════════════════════════════════════════════ */
+
+    const ui = {
+      he: {
+        next: (c, t) => c === t - 1 ? 'סיום וראה ציון' : 'לשאלה הבאה',
+        scoreLabel: s => s >= 8 ? 'מצוין!' : s >= 6 ? 'טוב מאוד!' : s >= 4 ? 'לא רע, כדאי לחזור על החומר' : 'כדאי לחזור על החומר',
+        restart: 'התחל מחדש',
+        home: 'חזור לתפריט',
+        qOf: (c, t) => `שאלה ${c} מתוך ${t}`,
+        check: 'בדוק תשובות',
+        mustAnswer: 'יש לבחור תשובה בכל התיבות'
+      },
+      ar: {
+        next: (c, t) => c === t - 1 ? 'إنهاء وعرض النتيجة' : 'السؤال التالي',
+        scoreLabel: s => s >= 8 ? 'ممتاز!' : s >= 6 ? 'جيد جداً!' : s >= 4 ? 'لا بأس، يُنصح بمراجعة المادة' : 'يُنصح بمراجعة المادة',
+        restart: 'ابدأ من جديد',
+        home: 'العودة للقائمة',
+        qOf: (c, t) => `سؤال ${c} من ${t}`,
+        check: 'تحقق من الإجابات',
+        mustAnswer: 'يجب اختيار إجابة في كل الخانات'
+      }
+    };
+
+    /* ── עזרים ── */
+
+    /* ── מסגרות קוד: כל מחלקה במסגרת משלה ── */
+    const FRAME_MARK = '---';
+
+    function frameTitle(raw) {
+      const m = /\bclass\s+([A-Za-z_]\w*)/.exec(raw);
+      return m ? m[1] + '.java' : '';
+    }
+
+    function codeFrame(cls, inner, raw, many) {
+      const t = many ? frameTitle(raw) : '';
+      return (t ? `<div class="code-file">${escHtml(t)}</div>` : '') + `<div class="${cls}">${inner}</div>`;
+    }
+
+    // items: codeLines; renderLine(line, index) -> html; rawOf(line) -> plain text
+    function renderFrames(items, renderLine, rawOf, cls) {
+      const frames = [[]], raws = [[]];
+      items.forEach((line, i) => {
+        if (line === FRAME_MARK) { frames.push([]); raws.push([]); return; }
+        frames[frames.length - 1].push(renderLine(line, i));
+        raws[raws.length - 1].push(rawOf(line));
+      });
+      const many = frames.length > 1;
+      return frames.map((f, k) => codeFrame(cls, f.join(''), raws[k].join('\n'), many)).join('');
+    }
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* ── הכנת שאלות: סדר קבוע, ערבוב אפשרויות בלבד ── */
+
+    function prepMultichoice(q) {
+      const idxs = shuffleArr(q.options.map((_, i) => i));
+      return {
+        ...q,
+        options: idxs.map(i => q.options[i]),
+        answer:  idxs.indexOf(q.answer)
+      };
+    }
+
+    function prepGapselect(q) {
+      return {
+        ...q,
+        gaps: q.gaps.map(g => ({ ...g, options: shuffleArr(g.options) }))
+      };
+    }
+
+    function prepCloze(q) {
+      return {
+        ...q,
+        codeLines: q.codeLines.map(line =>
+          line.blank
+            ? { ...line, blank: { ...line.blank, options: shuffleArr(line.blank.options) } }
+            : line
+        )
+      };
+    }
+
+    function prepareQuiz(questions) {
+      return questions.map(q => {
+        if (q.type === 'gapselect') return prepGapselect(q);
+        if (q.type === 'cloze')     return prepCloze(q);
+        // ברירת מחדל: multichoice (גם שאלות ישנות ללא שדה type)
+        if (q.options) return prepMultichoice(q);
+        return q;
+      });
+    }
+
+    /* ── מצב ── */
+
+    const quiz  = { he: [], ar: [] };
+    const state = { he: { current: 0, score: 0 }, ar: { current: 0, score: 0 } };
+
+    function startQuiz(lang) {
+      const src = lang === 'he' ? questionsHe : questionsAr;
+      quiz[lang] = prepareQuiz(src);
+      state[lang] = { current: 0, score: 0 };
+      document.getElementById('screen-home').style.display = 'none';
+      document.getElementById(`screen-${lang}`).style.display = 'block';
+      render(lang);
+    }
+
+    function goHome() {
+      document.getElementById('screen-he').style.display = 'none';
+      document.getElementById('screen-ar').style.display = 'none';
+      document.getElementById('screen-home').style.display = 'flex';
+    }
+
+    function restartQuiz(lang) {
+      const src = lang === 'he' ? questionsHe : questionsAr;
+      quiz[lang] = prepareQuiz(src);
+      state[lang] = { current: 0, score: 0 };
+      render(lang);
+    }
+
+    function nextQ(lang) { state[lang].current++; render(lang); }
+
+    /* ── בניית טקסטים ── */
+
+    function buildText(text) {
+      if (!text) return '';
+      return String(text).split('\n').map(line =>
+        `<span class="q-text-line">${escHtml(line)}</span>`
+      ).join('');
+    }
+
+    function buildExplanation(lines) {
+      return (lines || []).map(l =>
+        l.type === 'code'
+          ? `<span class="exp-code">${escHtml(l.text)}</span>`
+          : `<span class="exp-line">${escHtml(l.text)}</span>`
+      ).join('');
+    }
+
+    function buildOption(o) {
+      // אפשרות מסוג קוד — תומכת בירידות שורה ורווחים
+      if (typeof o === 'object' && o !== null && o.type === 'code') {
+        return `<span class="opt-code">${escHtml(o.text).replace(/\n/g, '<br>')}</span>`;
+      }
+      const text = typeof o === 'string' ? o : String(o);
+      const clean = text.replace(/\u200f/g, '').trim();
+      // עברית או ערבית — RTL
+      const isRtl = /^[\u0590-\u05FF\u0600-\u06FF\uFB1D-\uFB4F]/.test(clean);
+      if (isRtl) {
+        return `<span class="opt-text-he">${escHtml(text)}</span>`;
+      }
+      // קוד / אנגלית — LTR
+      return `<span class="opt-code" style="background:none;padding:0;">${escHtml(text)}</span>`;
+    }
+
+    /* ── רינדור ראשי ── */
+
+    function render(lang) {
+      const questions = quiz[lang];
+      const s = state[lang], t = ui[lang], total = questions.length;
+      const app = document.getElementById(`app-${lang}`);
+
+      if (s.current >= total) {
+        app.innerHTML = `<div class="score-box">
+          <div class="score-num">${s.score}/${total}</div>
+          <div class="score-label">${t.scoreLabel(s.score)}</div>
+          <div class="score-actions">
+            <button class="restart-btn" onclick="restartQuiz('${lang}')">${t.restart}</button>
+            <button class="home-return-btn" onclick="goHome()">${t.home}</button>
+          </div>
+        </div>`;
+        return;
+      }
+
+      const q   = questions[s.current];
+      const pct = (s.current / total * 100).toFixed(0);
+
+      let bodyHTML = '';
+      if      (q.type === 'gapselect') bodyHTML = renderGapselect(q, lang);
+      else if (q.type === 'cloze')     bodyHTML = renderCloze(q, lang);
+      else                             bodyHTML = renderMultichoice(q, lang);
+
+      const outputBlock = q.output
+        ? `<div class="output-block">${escHtml(q.output)}</div>`
+        : '';
+      const text2Block = q.text2
+        ? `<div class="q-text">${buildText(q.text2)}</div>`
+        : '';
+
+      app.innerHTML = `
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div class="q-card">
+          <div class="q-meta">
+            <span class="q-num-badge">${t.qOf(s.current + 1, total)}</span>
+            <span class="q-topic">${escHtml(q.topic || '')}</span>
+          </div>
+          <div class="q-text">${buildText(q.text)}</div>
+          ${outputBlock}
+          ${text2Block}
+          ${bodyHTML}
+          <div class="explanation" id="exp-${lang}">${buildExplanation(q.explanation)}</div>
+          <button class="next-btn" id="nxt-${lang}" onclick="nextQ('${lang}')">${t.next(s.current, total)}</button>
+        </div>`;
+    }
+
+    function showExplanation(lang, correct) {
+      document.getElementById(`exp-${lang}`).classList.add('show');
+      document.getElementById(`nxt-${lang}`).classList.add('show');
+      if (correct) state[lang].score++;
+    }
+
+    /* ── multichoice ── */
+
+    function renderMultichoice(q, lang) {
+      const letters = lang === 'he' ? ['א', 'ב', 'ג', 'ד', 'ה'] : ['أ', 'ب', 'ج', 'د', 'هـ'];
+      const frames = Array.isArray(q.code) ? q.code : (q.code ? [q.code] : []);
+      const codeBlock = frames
+        .map(c => codeFrame('code-block', escHtml(c), c, frames.length > 1)).join('');
+      const opts = q.options.map((o, i) =>
+        `<button class="opt" onclick="chooseOpt('${lang}',${i})">
+           <span class="opt-letter">${letters[i]}.</span>${buildOption(o)}
+         </button>`
+      ).join('');
+      return `${codeBlock}<div class="options" id="opts-${lang}">${opts}</div>`;
+    }
+
+    function chooseOpt(lang, idx) {
+      const q    = quiz[lang][state[lang].current];
+      const opts = document.querySelectorAll(`#opts-${lang} .opt`);
+      opts.forEach(o => o.classList.add('disabled'));
+      const correct = (idx === q.answer);
+      opts[idx].classList.add(correct ? 'correct' : 'wrong');
+      if (!correct) opts[q.answer].classList.add('correct');
+      showExplanation(lang, correct);
+    }
+
+    /* ── gapselect ── */
+
+    function renderGapselect(q, lang) {
+      const gapMap = {};
+      q.gaps.forEach(g => { gapMap[g.id] = g; });
+
+      const lines = renderFrames(q.codeLines, line => {
+        const replaced = escHtml(line).replace(/\[\[(\d+)\]\]/g, (_, id) => {
+          const gap = gapMap[parseInt(id)];
+          const opts = ['<option value="" selected disabled>?</option>']
+            .concat(gap.options.map(o => `<option value="${escHtml(o)}">${escHtml(o)}</option>`))
+            .join('');
+          return `<select class="gap-select" id="gap-${lang}-${id}">${opts}</select>`;
+        });
+        return `<span class="code-line">${replaced}</span>`;
+      }, line => line, 'gap-code-block');
+
+      return `
+        ${lines}
+        <button class="gap-check-btn" id="gap-check-${lang}" onclick="checkGaps('${lang}')">${ui[lang].check}</button>`;
+    }
+
+    function checkGaps(lang) {
+      const q = quiz[lang][state[lang].current];
+      const unanswered = q.gaps.some(gap => {
+        const sel = document.getElementById(`gap-${lang}-${gap.id}`);
+        return sel && sel.value === '';
+      });
+      if (unanswered) { alert(ui[lang].mustAnswer); return; }
+
+      let allCorrect = true;
+      q.gaps.forEach(gap => {
+        const sel = document.getElementById(`gap-${lang}-${gap.id}`);
+        if (!sel) return;
+        sel.disabled = true;
+        if (sel.value === gap.answer) {
+          sel.classList.add('correct-gap');
+        } else {
+          sel.classList.add('wrong-gap');
+          allCorrect = false;
+        }
+      });
+      document.getElementById(`gap-check-${lang}`).disabled = true;
+      showExplanation(lang, allCorrect);
+    }
+
+    /* ── cloze ── */
+
+    function renderCloze(q, lang) {
+      const lines = renderFrames(q.codeLines, (line, li) => {
+        if (!line.blank) {
+          return `<span class="cloze-line">${escHtml(line.before)}${escHtml(line.after)}</span>`;
+        }
+        const id = `cloze-${lang}-${li}`;
+        const opts = ['<option value="" selected disabled>?</option>']
+          .concat(line.blank.options.map(o =>
+            `<option value="${escHtml(o)}">${escHtml(o)}</option>`
+          )).join('');
+        return `<span class="cloze-line">${escHtml(line.before)}<select class="cloze-select" id="${id}">${opts}</select>${escHtml(line.after)}</span>`;
+      }, line => (line.before || '') + (line.after || ''), 'cloze-block');
+
+      return `
+        ${lines}
+        <button class="gap-check-btn" id="cloze-check-${lang}" onclick="checkCloze('${lang}')">${ui[lang].check}</button>`;
+    }
+
+    function checkCloze(lang) {
+      const q = quiz[lang][state[lang].current];
+      const blanks = q.codeLines
+        .map((line, li) => ({ line, li }))
+        .filter(x => x.line.blank);
+
+      const unanswered = blanks.some(x => {
+        const sel = document.getElementById(`cloze-${lang}-${x.li}`);
+        return sel && sel.value === '';
+      });
+      if (unanswered) { alert(ui[lang].mustAnswer); return; }
+
+      let allCorrect = true;
+      blanks.forEach(x => {
+        const sel = document.getElementById(`cloze-${lang}-${x.li}`);
+        if (!sel) return;
+        sel.disabled = true;
+        if (sel.value === x.line.blank.answer) {
+          sel.classList.add('correct-gap');
+        } else {
+          sel.classList.add('wrong-gap');
+          allCorrect = false;
+        }
+      });
+      document.getElementById(`cloze-check-${lang}`).disabled = true;
+      showExplanation(lang, allCorrect);
+    }
+
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║      תבנית v2 — שאלון Java עם 3 סוגי שאלות                     ║
+  ║      multichoice / gapselect / cloze                             ║
+  ║                                                                  ║
+  ║  נתמך ע"י quiz_builder_tool.html — פלייסהולדרים:                ║
+  ║  01, #7F77DD/LIGHT/DARK/BORDER,               ║
+  ║  Practice unit 4.7, Practice unit 4.7, questionsHe, questionsAr          ║
+  ║                                                                  ║
+  ║  מבנה שאלה multichoice:                                          ║
+  ║  { type:"multichoice", topic, text, code|[code,...]|null,        ║
+  ║    options:[ "טקסט" | {type:"code",text:"..."} ],               ║
+  ║    answer:0, explanation:[{type:"he"|"code",text}] }             ║
+  ║                                                                  ║
+  ║  מבנה שאלה gapselect:                                            ║
+  ║  { type:"gapselect", topic, text, output?, text2?,               ║
+  ║    codeLines:[ "שורת קוד עם [[1]]" ],                           ║
+  ║    gaps:[{id:1,options:[...],answer:"..."}], explanation }       ║
+  ║                                                                  ║
+  ║  מבנה שאלה cloze:                                                ║
+  ║  { type:"cloze", topic, text, output?, text2?,                   ║
+  ║    codeLines:[ {before, blank:{options,answer}|null, after} ],   ║
+  ║    explanation }                                                 ║
+  ║                                                                  ║
+  ║  כמה מחלקות — כל מחלקה במסגרת משלה:                              ║
+  ║  code: מערך של מחרוזות, מחרוזת לכל מחלקה.                        ║
+  ║  codeLines: איבר "---" פותח מסגרת חדשה (gapselect וגם cloze).    ║
+  ║  כשיש יותר ממסגרת אחת, מעל כל מסגרת מופיע שם הקובץ (Dog.java),   ║
+  ║  לפי "class X" הראשון בה.                                        ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice unit 4.7 — רמה 01</title>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    :root {
+      --color-main:   #7F77DD;
+      --color-light:  #EEEDFE;
+      --color-dark:   #3C3489;
+      --color-border: #CECBF6;
+    }
+
+    /* ── מסך פתיחה ── */
+    #screen-home {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 80vh; text-align: center;
+    }
+    .home-icon { font-size: 48px; margin-bottom: 1.2rem; }
+    .home-title-he { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; direction: rtl; }
+    .home-title-ar { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.5rem; direction: rtl; }
+    .home-sub { font-size: 13px; color: #888; margin-bottom: 1rem; line-height: 1.8; }
+    .home-sub .he { display: block; direction: rtl; }
+    .home-sub .ar { display: block; direction: rtl; }
+    .home-level-badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 3px 14px; border-radius: 20px;
+      background: var(--color-light); color: var(--color-dark);
+      border: 1px solid var(--color-border);
+      margin-top: 0.6rem; margin-bottom: 2.5rem;
+    }
+    .lang-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .lang-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 22px 36px; border: 2px solid #ddd; border-radius: 14px;
+      background: #fff; cursor: pointer; font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s; min-width: 160px;
+    }
+    .lang-btn:hover { border-color: var(--color-main); box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    .lang-btn .lang-name { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+    .lang-btn .lang-sub  { font-size: 11px; color: #aaa; }
+
+    /* ── מסכי שאלון ── */
+    #screen-he, #screen-ar { display: none; }
+    .quiz-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, var(--color-dark), var(--color-main)); color: #fff;
+      padding: 18px 24px; border-radius: 12px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .quiz-title { font-size: 18px; font-weight: 700; color: #fff; direction: rtl; }
+    .quiz-title .level-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 20px;
+      background: rgba(255,255,255,0.2); color: #fff;
+      margin-right: 8px; vertical-align: middle;
+    }
+    .back-btn {
+      font-size: 12px; color: #fff; background: none;
+      border: 1px solid rgba(255,255,255,0.4); border-radius: 6px;
+      padding: 4px 12px; cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.15); }
+
+    .progress-bar-bg { height: 4px; background: #ddd; border-radius: 2px; margin-bottom: 1.5rem; }
+    .progress-bar-fill { height: 4px; background: var(--color-main); border-radius: 2px; transition: width 0.4s; }
+
+    .q-card {
+      background: #fff; border: 1px solid #E2E4F3;
+      border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .q-num-badge { font-size: 12px; color: #888; }
+    .q-topic { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--color-main); color: #fff; font-weight: 500; }
+
+    .q-text { font-size: 15px; margin-bottom: 12px; line-height: 1.8; }
+    .q-text-line { display: block; direction: rtl; text-align: right; }
+
+    .code-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; white-space: pre; overflow-x: auto;
+      line-height: 1.7; direction: ltr; text-align: left;
+    }
+
+    /* בלוק פלט רצוי — LTR תמיד */
+    .output-block {
+      background: #fff; border: 1px dashed var(--color-border); border-radius: 8px;
+      padding: 10px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 12px; white-space: pre; overflow-x: auto;
+      line-height: 1.7; direction: ltr; text-align: left;
+      color: var(--color-dark);
+    }
+
+    /* ── אפשרויות multichoice ── */
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt {
+      display: flex; flex-direction: row; align-items: center; gap: 10px;
+      padding: 10px 14px; border: 1.5px solid #E2E4F3; border-radius: 9px;
+      cursor: pointer; font-size: 14px; background: transparent;
+      width: 100%; direction: rtl; text-align: right;
+      font-family: 'Courier New', monospace; color: #1a1a1a; transition: background 0.15s;
+    }
+    .opt:hover:not(.disabled) { background: #f8f8f8; }
+    .opt.correct { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+    .opt.wrong   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+    .opt.disabled { pointer-events: none; }
+    .opt-letter { font-size: 12px; font-weight: 700; min-width: 22px; color: var(--color-main); font-family: 'Segoe UI', Arial, sans-serif; flex-shrink: 0; }
+    .opt-text-he {
+      direction: rtl; text-align: right; flex: 1;
+      unicode-bidi: embed; font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .opt-code {
+      background-color: #f5f5f5; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Courier New', monospace; font-size: 13px;
+      white-space: pre-wrap; word-break: break-word;
+      direction: ltr; text-align: left; flex: 1;
+      display: inline-block; text-align: left; direction: ltr;
+    }
+
+    /* ── gapselect ── */
+    .gap-code-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; direction: ltr; text-align: left;
+      line-height: 2.2; overflow-x: auto;
+    }
+    .gap-code-block .code-line { display: block; white-space: pre; }
+    /* שם הקובץ מעל מסגרת, כשבשאלה יש כמה מחלקות */
+    .code-file {
+      font-family: 'Courier New', monospace; font-size: 12px; font-weight: 700;
+      color: var(--color-dark); direction: ltr; text-align: left; margin: 0 2px 3px;
+    }
+    .gap-select, .cloze-select {
+      font-family: 'Courier New', monospace; font-size: 13px;
+      padding: 1px 4px; border: 1px solid var(--color-border);
+      border-radius: 4px; background: var(--color-light);
+      color: var(--color-dark); cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .gap-select:focus, .cloze-select:focus { outline: none; border-color: var(--color-main); }
+    .gap-select.correct-gap, .cloze-select.correct-gap { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+    .gap-select.wrong-gap,   .cloze-select.wrong-gap   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+    .gap-select:disabled, .cloze-select:disabled { cursor: not-allowed; }
+
+    .gap-check-btn {
+      margin-top: 0.75rem; padding: 8px 20px;
+      border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 13px;
+      color: var(--color-dark); font-family: inherit;
+    }
+    .gap-check-btn:hover { background: var(--color-light); }
+    .gap-check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── cloze ── */
+    .cloze-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; direction: ltr; text-align: left;
+      line-height: 2.4; overflow-x: auto;
+    }
+    .cloze-line { display: block; white-space: pre; }
+
+    /* ── הסבר ── */
+    .explanation {
+      display: none; margin-top: 12px; padding: 10px 14px;
+      font-size: 13px; color: #555; line-height: 2;
+      border-right: 3px solid var(--color-main);
+      background: #f8f8f8; direction: rtl; text-align: right;
+    }
+    .explanation.show { display: block; }
+    .exp-line { display: block; direction: rtl; text-align: right; }
+    .exp-code {
+      display: block; direction: ltr; text-align: left;
+      font-family: 'Courier New', monospace; font-size: 12px;
+      background: #fff; padding: 3px 8px; border-radius: 4px; margin: 2px 0;
+      white-space: pre-wrap;
+    }
+
+    .next-btn {
+      display: none; margin-top: 1rem; padding: 10px 22px;
+      border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px;
+      color: var(--color-dark); font-family: inherit;
+    }
+    .next-btn:hover { background: var(--color-light); }
+    .next-btn.show  { display: inline-block; }
+
+    .score-box { text-align: center; padding: 3rem 1rem; }
+    .score-num { font-size: 56px; font-weight: 500; color: #1a1a1a; }
+    .score-label { font-size: 16px; color: #666; margin-top: 8px; }
+    .score-actions { display: flex; gap: 12px; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+    .restart-btn {
+      padding: 10px 28px; border: 1px solid #ccc; border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: #1a1a1a;
+    }
+    .restart-btn:hover { background: #f5f5f5; }
+    .home-return-btn {
+      padding: 10px 28px; border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: var(--color-dark);
+    }
+    .home-return-btn:hover { background: var(--color-light); }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- מסך פתיחה -->
+    <div id="screen-home">
+      <div class="home-icon">💻</div>
+      <div class="home-title-he">Practice unit 4.7</div>
+      <div class="home-title-ar"></div>
+      <div class="home-sub">
+        <span class="he">10 שאלות עם הסברים מפורטים</span>
+        <span class="ar">١٠ أسئلة مع شرح مفصّل</span>
+      </div>
+      <div class="home-level-badge">רמה 01 &nbsp;|&nbsp; المستوى 01</div>
+      <div class="lang-buttons">
+        <button class="lang-btn" onclick="startQuiz('he')">
+          <span class="lang-name">עברית</span>
+          <span class="lang-sub">Hebrew</span>
+        </button>
+        <button class="lang-btn" onclick="startQuiz('ar')">
+          <span class="lang-name">العربية</span>
+          <span class="lang-sub">Arabic</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- מסך עברית -->
+    <div id="screen-he" dir="rtl">
+      <div class="quiz-header">
+        <h1 class="quiz-title">
+          <span class="level-tag">רמה 01</span>
+          Practice unit 4.7
+        </h1>
+        <button class="back-btn" onclick="goHome()">חזור לתפריט</button>
+      </div>
+      <div id="app-he"></div>
+    </div>
+
+    <!-- מסך ערבית -->
+    <div id="screen-ar" dir="rtl">
+      <div class="quiz-header">
+        <h1 class="quiz-title">
+          <span class="level-tag">المستوى 01</span>
+          Practice unit 4.7
+        </h1>
+        <button class="back-btn" onclick="goHome()">العودة للقائمة</button>
+      </div>
+      <div id="app-ar"></div>
+    </div>
+
+  </div>
+
+  <script>
+
+    /* ══════════════════════════════════════════════════════════════
+       הכנס כאן את שאלות העברית
+    ══════════════════════════════════════════════════════════════ */
+    const questionsHe = [
+  {
+    "type": "multichoice",
+    "topic": "מהי מחלקה מורכבת",
+    "text": "המחלקה ‏DayClock נכתבה בפרויקט, והמחלקה ‏Festival משתמשת בה.\nאיזו מהתכונות הופכת את ‏Festival למחלקה מורכבת?",
+    "code": "public class Festival {\n    private String _band;\n    private DayClock _start;\n    private int _tickets;\n    private double _price;\n\n    public Festival(String band, int hour, int minute, int tickets, double price) {\n        _band = band;\n        _start = new DayClock(hour, minute);\n        _tickets = tickets;\n        _price = price;\n    }\n}",
+    "options": [
+      {
+        "type": "code",
+        "text": "private DayClock _start;"
+      },
+      {
+        "type": "code",
+        "text": "private double _price;"
+      },
+      {
+        "type": "code",
+        "text": "private int _tickets;"
+      },
+      "אף אחת — כל התכונות בסיסיות"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "מחלקה מורכבת היא מחלקה שלפחות תכונה אחת שלה היא אובייקט. התכונה ‏‎_start היא אובייקט של המחלקה ‏DayClock."
+      },
+      {
+        "type": "code",
+        "text": "private DayClock _start;    // an object\nprivate int _tickets;      // a primitive value"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "המחלקה ‏DayClock נכתבה בפרויקט, והמחלקה ‏Festival משתמשת בה.\nאיזו מהתכונות הופכת את ‏Festival למחלקה מורכבת?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "הצהרת תכונה שהיא אובייקט",
+    "text": "המחלקה ‏Cruise משתמשת במחלקה ‏DayClock.\nאיזו הצהרה, אם תיכתב במקום ההערה, תאפשר למחלקה ‏Cruise להתקמפל?",
+    "code": "public class Cruise {\n    private String _port;\n    // the declaration of _departure is written here\n\n    public Cruise(String port, int hour, int minute) {\n        _port = port;\n        _departure = new DayClock(hour, minute);\n    }\n\n    public String toString() {\n        return \"Cruise from \" + _port + \" at \" + _departure;\n    }\n}",
+    "options": [
+      {
+        "type": "code",
+        "text": "private DayClock _departure;"
+      },
+      {
+        "type": "code",
+        "text": "private int _departure;"
+      },
+      {
+        "type": "code",
+        "text": "private String _departure;"
+      },
+      {
+        "type": "code",
+        "text": "private DayClock(hour, minute) _departure;"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "סוג התכונה הוא שם המחלקה של האובייקט שנשמר בה. לתכונה מסוג ‏int או ‏String אי אפשר להציב אובייקט ‏DayClock."
+      },
+      {
+        "type": "code",
+        "text": "private DayClock _departure;\n_departure = new DayClock(hour, minute);"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "המחלקה ‏Cruise משתמשת במחלקה ‏DayClock.\nאיזו הצהרה, אם תיכתב במקום ההערה, תאפשר למחלקה ‏Cruise להתקמפל?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "גישה לתכונה של האובייקט הפנימי",
+    "text": "המחלקה ‏Match משתמשת במחלקה ‏Score.\nאיזו מהשורות הבאות תיצור שגיאת קומפילציה אם תיכתב במקום ההערה ‏new line here?",
+    "code": [
+      "public class Score {\n    private int _home;\n    private int _away;\n\n    public Score(int home, int away) {\n        _home = home;\n        _away = away;\n    }\n\n    public String toString() {\n        return _home + \"-\" + _away;\n    }\n}",
+      "public class Match {\n    private String _team;\n    private Score _score;\n\n    public Match(String team, int home, int away) {\n        _team = team;\n        _score = new Score(home, away);\n    }\n\n    public String toString() {\n        // new line here\n        return _team + \" \" + _score;\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "int h = _score._home;"
+      },
+      {
+        "type": "code",
+        "text": "String s = _score.toString();"
+      },
+      {
+        "type": "code",
+        "text": "Score s = new Score(2, 1);"
+      },
+      {
+        "type": "code",
+        "text": "String t = _team;"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "התכונה ‏‎_home היא ‏private במחלקה ‏Score, ולכן גם המחלקה ‏Match אינה ניגשת אליה. היא מבקשת מהאובייקט להציג את עצמו."
+      },
+      {
+        "type": "code",
+        "text": "_home has private access in Score"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "המחלקה ‏Match משתמשת במחלקה ‏Score.\nאיזו מהשורות הבאות תיצור שגיאת קומפילציה אם תיכתב במקום ההערה ‏new line here?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "‏toString של תכונה שהיא אובייקט",
+    "text": "מה יהיה הפלט של התוכנית הבאה?",
+    "code": [
+      "public class DayClock {\n    private int _hour;\n    private int _minute;\n\n    public DayClock(int hour, int minute) {\n        _hour = hour;\n        _minute = minute;\n    }\n\n    public String toString() {\n        return (_hour < 10 ? \"0\" : \"\") + _hour + \":\" + (_minute < 10 ? \"0\" : \"\") + _minute;\n    }\n}",
+      "public class Symposium {\n    private String _course;\n    private DayClock _start;\n    private int _room;\n\n    public Symposium(String course, int hour, int minute, int room) {\n        _course = course;\n        _start = new DayClock(hour, minute);\n        _room = room;\n    }\n\n    public String toString() {\n        return \"Symposium \" + _course + \" at \" + _start + \" in room \" + _room;\n    }\n}",
+      "public class SymposiumUser {\n    public static void main(String [] args) {\n        Symposium lec = new Symposium(\"Java\", 9, 5, 12);\n        System.out.println(lec);\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "Symposium Java at 09:05 in room 12"
+      },
+      {
+        "type": "code",
+        "text": "Symposium Java at 9:5 in room 12"
+      },
+      {
+        "type": "code",
+        "text": "Symposium Java at DayClock@1b6d3586 in room 12    (the numbers can be different)"
+      },
+      "אין פלט — התוכנית לא מתקמפלת"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "בשרשור של ‏‎_start מופעלת אוטומטית ‏toString של ‏DayClock. היא זו שמוסיפה את האפס המוביל, לא המחלקה ‏Symposium."
+      },
+      {
+        "type": "code",
+        "text": "_start  ->  _start.toString()  ->  \"09:05\""
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "מה יהיה הפלט של התוכנית הבאה?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "יצירת האובייקט הפנימי בבנאי",
+    "text": "השלימו את המחלקה כך שהתוכנית תדפיס את הפלט:",
+    "output": "Poster Lion, 40 x 60 cm",
+    "codeLines": [
+      "public class Size {",
+      "    private int _width;",
+      "    private int _height;",
+      "",
+      "    public Size(int width, int height) {",
+      "        _width = width;",
+      "        _height = height;",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _width + \" x \" + _height;",
+      "    }",
+      "}",
+      "---",
+      "public class Poster {",
+      "    private String _title;",
+      "    private Size _size;",
+      "",
+      "    public Poster(String title, [[1]]) {",
+      "        _title = title;",
+      "        _size = [[2]];",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return \"Poster \" + _title + \", \" + [[3]] + \" cm\";",
+      "    }",
+      "}",
+      "---",
+      "public class PosterUser {",
+      "    public static void main(String [] args) {",
+      "        Poster p = new Poster(\"Lion\", 40, 60);",
+      "        System.out.println(p);",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "int width, int height",
+          "int width, height",
+          "Size size",
+          "width, height"
+        ],
+        "answer": "int width, int height"
+      },
+      {
+        "id": 2,
+        "options": [
+          "new Size(width, height)",
+          "Size(width, height)",
+          "new Size(height, width)",
+          "new Size()"
+        ],
+        "answer": "new Size(width, height)"
+      },
+      {
+        "id": 3,
+        "options": [
+          "_size",
+          "size",
+          "\"_size\"",
+          "_title"
+        ],
+        "answer": "_size"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "הבנאי מקבל ערכים בסיסיים ויוצר מהם את התכונה בעזרת ‏new. סדר הארגומנטים הוא הסדר של הבנאי של ‏Size."
+      },
+      {
+        "type": "code",
+        "text": "_size = new Size(width, height);   // 40 x 60"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את המחלקה כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "כמה אובייקטים נוצרים",
+    "text": "כמה אובייקטים בסך הכול נוצרים במהלך ריצת התוכנית?",
+    "code": [
+      "public class DayClock {\n    private int _hour;\n    private int _minute;\n\n    public DayClock(int hour, int minute) {\n        _hour = hour;\n        _minute = minute;\n    }\n\n    public String toString() {\n        return (_hour < 10 ? \"0\" : \"\") + _hour + \":\" + (_minute < 10 ? \"0\" : \"\") + _minute;\n    }\n}",
+      "public class Briefing {\n    private String _subject;\n    private DayClock _start;\n\n    public Briefing(String subject, int hour, int minute) {\n        _subject = subject;\n        _start = new DayClock(hour, minute);\n    }\n\n    public String toString() {\n        return _subject + \" at \" + _start;\n    }\n}",
+      "public class BriefingUser {\n    public static void main(String [] args) {\n        Briefing m1 = new Briefing(\"Budget\", 10, 30);\n        Briefing m2 = new Briefing(\"Design\", 14, 0);\n        System.out.println(m1);\n        System.out.println(m2);\n    }\n}"
+    ],
+    "options": [
+      "4",
+      "2",
+      "3",
+      "1"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "כל זימון של הבנאי של ‏Briefing יוצר בתוכו אובייקט ‏DayClock חדש. לכן לכל פגישה יש שעת התחלה משלה."
+      },
+      {
+        "type": "code",
+        "text": "new Briefing(...)   // + new DayClock(10, 30)\nnew Briefing(...)   // + new DayClock(14, 0)\n2 Briefing + 2 DayClock = 4 objects"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "כמה אובייקטים בסך הכול נוצרים במהלך ריצת התוכנית?"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "השלמת הבנאי ו-‏toString",
+    "text": "השלימו את המחלקה כך שהתוכנית תדפיס את הפלט:",
+    "output": "Shuttle to Airport at 06:45, 14 seats",
+    "codeLines": [
+      {
+        "before": "public class DayClock {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public DayClock(int hour, int minute) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _hour = hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _minute = minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return (_hour < 10 ? \"0\" : \"\") + _hour + \":\" + (_minute < 10 ? \"0\" : \"\") + _minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class Shuttle {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _stop;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private DayClock _dep;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _seats;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Shuttle(String stop, int hour, int minute, int seats) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _stop = stop;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _dep = ",
+        "blank": {
+          "options": [
+            "new DayClock(hour, minute);",
+            "new DayClock(minute, hour);",
+            "new DayClock(hour, seats);",
+            "DayClock(hour, minute);"
+          ],
+          "answer": "new DayClock(hour, minute);"
+        },
+        "after": ""
+      },
+      {
+        "before": "        _seats = seats;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        String s = \"Shuttle to \" + _stop + \" at \" + ",
+        "blank": {
+          "options": [
+            "_dep;",
+            "dep;",
+            "\"_dep\";",
+            "DayClock;"
+          ],
+          "answer": "_dep;"
+        },
+        "after": ""
+      },
+      {
+        "before": "        return s + \", \" + ",
+        "blank": {
+          "options": [
+            "_seats + \" seats\";",
+            "\"_seats seats\";",
+            "seats + \" seats\";",
+            "_seats + seats;"
+          ],
+          "answer": "_seats + \" seats\";"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class ShuttleUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Shuttle sh = new Shuttle(\"Airport\", 6, 45, 14);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(sh);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "התכונה ‏‎_dep משורשרת כמו כל תכונה, ו-‏toString שלה מופעלת אוטומטית. הפרמטרים של הבנאי אינם מוכרים בתוך ‏toString."
+      },
+      {
+        "type": "code",
+        "text": "\"Shuttle to Airport at \" + _dep   // _dep.toString() = \"06:45\""
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את המחלקה כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "שימוש במחלקה מורכבת",
+    "text": "השלימו את התוכנית כך שתדפיס את הפלט:",
+    "output": "Sunset (50 x 70)",
+    "codeLines": [
+      "public class Size {",
+      "    private int _width;",
+      "    private int _height;",
+      "",
+      "    public Size(int width, int height) {",
+      "        _width = width;",
+      "        _height = height;",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _width + \" x \" + _height;",
+      "    }",
+      "}",
+      "---",
+      "public class Painting {",
+      "    private String _name;",
+      "    private Size _size;",
+      "",
+      "    public Painting(String name, int width, int height) {",
+      "        _name = name;",
+      "        _size = new Size(width, height);",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _name + \" (\" + _size + \")\";",
+      "    }",
+      "}",
+      "---",
+      "public class PaintingUser {",
+      "    public static void main(String [] args) {",
+      "        [[1]] p = [[2]];",
+      "        System.out.println([[3]]);",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "Painting",
+          "Size",
+          "String",
+          "painting"
+        ],
+        "answer": "Painting"
+      },
+      {
+        "id": 2,
+        "options": [
+          "new Painting(\"Sunset\", 50, 70)",
+          "new Painting(\"Sunset\", 70, 50)",
+          "Painting(\"Sunset\", 50, 70)",
+          "new Painting(50, 70, \"Sunset\")"
+        ],
+        "answer": "new Painting(\"Sunset\", 50, 70)"
+      },
+      {
+        "id": 3,
+        "options": [
+          "p",
+          "\"p\"",
+          "p._size",
+          "p.Size"
+        ],
+        "answer": "p"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "המשתמש מעביר לבנאי ערכים בסיסיים לפי סדר הפרמטרים, ואינו יוצר בעצמו את ‏Size. הדפסת ‏p מפעילה את ‏toString של ‏Painting."
+      },
+      {
+        "type": "code",
+        "text": "Painting p = new Painting(\"Sunset\", 50, 70);"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את התוכנית כך שתדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "השלמת מחלקה מורכבת ומשתמש",
+    "text": "השלימו את המחלקה ואת התוכנית כך שתדפיס את הפלט:",
+    "output": "Derby in Haifa: 2-1",
+    "codeLines": [
+      "public class Score {",
+      "    private int _home;",
+      "    private int _away;",
+      "",
+      "    public Score(int home, int away) {",
+      "        _home = home;",
+      "        _away = away;",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _home + \"-\" + _away;",
+      "    }",
+      "}",
+      "---",
+      "public class Derby {",
+      "    private String _city;",
+      "    private Score _result;",
+      "",
+      "    public Derby(String city, int home, int away) {",
+      "        _city = city;",
+      "        _result = [[1]];",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return \"Derby in \" + _city + \": \" + [[2]];",
+      "    }",
+      "}",
+      "---",
+      "public class DerbyUser {",
+      "    public static void main(String [] args) {",
+      "        Derby d = new Derby([[3]]);",
+      "        System.out.println(d);",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "new Score(home, away)",
+          "new Score(away, home)",
+          "new Score()",
+          "Score(home, away)"
+        ],
+        "answer": "new Score(home, away)"
+      },
+      {
+        "id": 2,
+        "options": [
+          "_result",
+          "_city",
+          "home + \"-\" + away",
+          "result"
+        ],
+        "answer": "_result"
+      },
+      {
+        "id": 3,
+        "options": [
+          "\"Haifa\", 2, 1",
+          "2, 1, \"Haifa\"",
+          "\"Haifa\", \"2-1\"",
+          "\"Haifa: 2-1\""
+        ],
+        "answer": "\"Haifa\", 2, 1"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "המשתמש שולח שני מספרים, והבנאי של ‏Derby יוצר מהם את ‏Score. ב-‏toString משרשרים את התכונה ‏‎_result, כי הפרמטרים אינם מוכרים שם."
+      },
+      {
+        "type": "code",
+        "text": "new Derby(\"Haifa\", 2, 1)   // _result = new Score(2, 1)  ->  \"2-1\""
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את המחלקה ואת התוכנית כך שתדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "השלמת מחלקה מורכבת",
+    "text": "השלימו את המחלקה כך שהתוכנית תדפיס את הפלט:",
+    "output": "Pottery at 10:15 (3 hours)",
+    "codeLines": [
+      {
+        "before": "public class DayClock {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public DayClock(int hour, int minute) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _hour = hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _minute = minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return (_hour < 10 ? \"0\" : \"\") + _hour + \":\" + (_minute < 10 ? \"0\" : \"\") + _minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class Masterclass {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _topic;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private ",
+        "blank": {
+          "options": [
+            "DayClock _start;",
+            "int _start;",
+            "String _start;",
+            "DayClock(hour, minute) _start;"
+          ],
+          "answer": "DayClock _start;"
+        },
+        "after": ""
+      },
+      {
+        "before": "    private int _hours;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Masterclass(String topic, int hour, int minute, int hours) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _topic = topic;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        ",
+        "blank": {
+          "options": [
+            "_start = new DayClock(hour, minute);",
+            "_start = new DayClock(minute, hour);",
+            "_start = DayClock(hour, minute);",
+            "_start = new DayClock();"
+          ],
+          "answer": "_start = new DayClock(hour, minute);"
+        },
+        "after": ""
+      },
+      {
+        "before": "        _hours = hours;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "_topic + \" at \" + _start + \" (\" + _hours + \" hours)\";",
+            "_topic + \" at \" + \"_start\" + \" (\" + _hours + \" hours)\";",
+            "_topic + \" at \" + hour + \":\" + minute + \" (\" + _hours + \" hours)\";",
+            "_topic + \" at \" + _start.toString + \" (\" + _hours + \" hours)\";"
+          ],
+          "answer": "_topic + \" at \" + _start + \" (\" + _hours + \" hours)\";"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class MasterclassUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Masterclass w = new Masterclass(\"Pottery\", 10, 15, 3);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(w);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "התכונה מוגדרת מסוג ‏DayClock, הבנאי יוצר אותה בעזרת ‏new מהשעה והדקה בסדר הנכון, ו-‏toString משרשרת אותה."
+      },
+      {
+        "type": "code",
+        "text": "private DayClock _start;\n_start = new DayClock(hour, minute);   // 10:15"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את המחלקה כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  }
+];
+
+    /* ══════════════════════════════════════════════════════════════
+       הכנס כאן את שאלות הערבית — אותו מבנה בדיוק
+    ══════════════════════════════════════════════════════════════ */
+    const questionsAr = [
+  {
+    "type": "multichoice",
+    "topic": "ما هي الفئة المركّبة",
+    "text": "كُتبت الفئة ‏DayClock في المشروع، وتستخدمها الفئة ‏Festival.\nأيّ من الصفات تجعل ‏Festival فئة مركّبة?",
+    "code": "public class Festival {\n    private String _band;\n    private DayClock _start;\n    private int _tickets;\n    private double _price;\n\n    public Festival(String band, int hour, int minute, int tickets, double price) {\n        _band = band;\n        _start = new DayClock(hour, minute);\n        _tickets = tickets;\n        _price = price;\n    }\n}",
+    "options": [
+      {
+        "type": "code",
+        "text": "private DayClock _start;"
+      },
+      {
+        "type": "code",
+        "text": "private double _price;"
+      },
+      {
+        "type": "code",
+        "text": "private int _tickets;"
+      },
+      "لا واحدة منها — جميع الصفات أساسية"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "الفئة المركّبة هي فئة تكون فيها صفة واحدة على الأقل كائنًا. الصفة ‏‎_start هي كائن من الفئة ‏DayClock."
+      },
+      {
+        "type": "code",
+        "text": "private DayClock _start;    // an object\nprivate int _tickets;      // a primitive value"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "كُتبت الفئة ‏DayClock في المشروع، وتستخدمها الفئة ‏Festival.\nأيّ من الصفات تجعل ‏Festival فئة مركّبة?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "تعريف صفة من نوع كائن",
+    "text": "تستخدم الفئة Cruise الفئة DayClock.\nأي تعريف، إذا كُتب مكان التعليق، سيسمح للفئة Cruise بأن تُترجم?",
+    "code": "public class Cruise {\n    private String _port;\n    // the declaration of _departure is written here\n\n    public Cruise(String port, int hour, int minute) {\n        _port = port;\n        _departure = new DayClock(hour, minute);\n    }\n\n    public String toString() {\n        return \"Cruise from \" + _port + \" at \" + _departure;\n    }\n}",
+    "options": [
+      {
+        "type": "code",
+        "text": "private DayClock _departure;"
+      },
+      {
+        "type": "code",
+        "text": "private int _departure;"
+      },
+      {
+        "type": "code",
+        "text": "private String _departure;"
+      },
+      {
+        "type": "code",
+        "text": "private DayClock(hour, minute) _departure;"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "نوع الصفة هو اسم الفئة للكائن المخزَّن فيها. لا يمكن تعويض كائن من نوع DayClock لصفة من نوع int أو String."
+      },
+      {
+        "type": "code",
+        "text": "private DayClock _departure;\n_departure = new DayClock(hour, minute);"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "تستخدم الفئة Cruise الفئة DayClock.\nأي تعريف، إذا كُتب مكان التعليق، سيسمح للفئة Cruise بأن تُترجم?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "الوصول إلى صفة الكائن الداخلي",
+    "text": "تستخدم الفئة ‏Match الفئة ‏Score.\nأيّ من الأسطر التالية سيؤدي إلى خطأ في الترجمة إذا كُتب بدلاً من التعليق ‏new line here?",
+    "code": [
+      "public class Score {\n    private int _home;\n    private int _away;\n\n    public Score(int home, int away) {\n        _home = home;\n        _away = away;\n    }\n\n    public String toString() {\n        return _home + \"-\" + _away;\n    }\n}",
+      "public class Match {\n    private String _team;\n    private Score _score;\n\n    public Match(String team, int home, int away) {\n        _team = team;\n        _score = new Score(home, away);\n    }\n\n    public String toString() {\n        // new line here\n        return _team + \" \" + _score;\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "int h = _score._home;"
+      },
+      {
+        "type": "code",
+        "text": "String s = _score.toString();"
+      },
+      {
+        "type": "code",
+        "text": "Score s = new Score(2, 1);"
+      },
+      {
+        "type": "code",
+        "text": "String t = _team;"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "الصفة ‏‎_home هي ‏private في الفئة ‏Score، ولذلك لا تستطيع الفئة ‏Match الوصول إليها أيضًا. بل تطلب من الكائن أن يعرض نفسه."
+      },
+      {
+        "type": "code",
+        "text": "_home has private access in Score"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "تستخدم الفئة ‏Match الفئة ‏Score.\nأيّ من الأسطر التالية سيؤدي إلى خطأ في الترجمة إذا كُتب بدلاً من التعليق ‏new line here?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "toString لصفة من نوع كائن",
+    "text": "ما هي مخرجات البرنامج التالي?",
+    "code": [
+      "public class DayClock {\n    private int _hour;\n    private int _minute;\n\n    public DayClock(int hour, int minute) {\n        _hour = hour;\n        _minute = minute;\n    }\n\n    public String toString() {\n        return (_hour < 10 ? \"0\" : \"\") + _hour + \":\" + (_minute < 10 ? \"0\" : \"\") + _minute;\n    }\n}",
+      "public class Symposium {\n    private String _course;\n    private DayClock _start;\n    private int _room;\n\n    public Symposium(String course, int hour, int minute, int room) {\n        _course = course;\n        _start = new DayClock(hour, minute);\n        _room = room;\n    }\n\n    public String toString() {\n        return \"Symposium \" + _course + \" at \" + _start + \" in room \" + _room;\n    }\n}",
+      "public class SymposiumUser {\n    public static void main(String [] args) {\n        Symposium lec = new Symposium(\"Java\", 9, 5, 12);\n        System.out.println(lec);\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "Symposium Java at 09:05 in room 12"
+      },
+      {
+        "type": "code",
+        "text": "Symposium Java at 9:5 in room 12"
+      },
+      {
+        "type": "code",
+        "text": "Symposium Java at DayClock@1b6d3586 in room 12    (the numbers can be different)"
+      },
+      "لا توجد مخرجات — لا يتم ترجمة البرنامج"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "عند ربط ‎_start يتم تشغيل toString الخاص بـ DayClock تلقائيًا. وهذه العملية هي التي تضيف الصفر في البداية، وليس الفئة Symposium."
+      },
+      {
+        "type": "code",
+        "text": "_start  ->  _start.toString()  ->  \"09:05\""
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "ما هي مخرجات البرنامج التالي?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "إنشاء الكائن الداخلي في العملية البنائية",
+    "text": "أكملوا الفئة بحيث يطبع البرنامج المخرجات:",
+    "output": "Poster Lion, 40 x 60 cm",
+    "codeLines": [
+      "public class Size {",
+      "    private int _width;",
+      "    private int _height;",
+      "",
+      "    public Size(int width, int height) {",
+      "        _width = width;",
+      "        _height = height;",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _width + \" x \" + _height;",
+      "    }",
+      "}",
+      "---",
+      "public class Poster {",
+      "    private String _title;",
+      "    private Size _size;",
+      "",
+      "    public Poster(String title, [[1]]) {",
+      "        _title = title;",
+      "        _size = [[2]];",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return \"Poster \" + _title + \", \" + [[3]] + \" cm\";",
+      "    }",
+      "}",
+      "---",
+      "public class PosterUser {",
+      "    public static void main(String [] args) {",
+      "        Poster p = new Poster(\"Lion\", 40, 60);",
+      "        System.out.println(p);",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "int width, int height",
+          "int width, height",
+          "Size size",
+          "width, height"
+        ],
+        "answer": "int width, int height"
+      },
+      {
+        "id": 2,
+        "options": [
+          "new Size(width, height)",
+          "Size(width, height)",
+          "new Size(height, width)",
+          "new Size()"
+        ],
+        "answer": "new Size(width, height)"
+      },
+      {
+        "id": 3,
+        "options": [
+          "_size",
+          "size",
+          "\"_size\"",
+          "_title"
+        ],
+        "answer": "_size"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تتلقى العملية البنائية قيماً أساسية وتنشئ منها الصفة باستخدام ‎new. ترتيب البرامترات هو ترتيب العملية البنائية للفئة ‎Size."
+      },
+      {
+        "type": "code",
+        "text": "_size = new Size(width, height);   // 40 x 60"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا الفئة بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "كم كائنًا يتم إنشاؤه",
+    "text": "كم كائنًا يُنشأ إجمالًا أثناء تشغيل البرنامج?",
+    "code": [
+      "public class DayClock {\n    private int _hour;\n    private int _minute;\n\n    public DayClock(int hour, int minute) {\n        _hour = hour;\n        _minute = minute;\n    }\n\n    public String toString() {\n        return (_hour < 10 ? \"0\" : \"\") + _hour + \":\" + (_minute < 10 ? \"0\" : \"\") + _minute;\n    }\n}",
+      "public class Briefing {\n    private String _subject;\n    private DayClock _start;\n\n    public Briefing(String subject, int hour, int minute) {\n        _subject = subject;\n        _start = new DayClock(hour, minute);\n    }\n\n    public String toString() {\n        return _subject + \" at \" + _start;\n    }\n}",
+      "public class BriefingUser {\n    public static void main(String [] args) {\n        Briefing m1 = new Briefing(\"Budget\", 10, 30);\n        Briefing m2 = new Briefing(\"Design\", 14, 0);\n        System.out.println(m1);\n        System.out.println(m2);\n    }\n}"
+    ],
+    "options": [
+      "4",
+      "2",
+      "3",
+      "1"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "كل استدعاء للعملية البنائية لفئة Briefing ينشئ بداخله كائن DayClock جديدًا. لذلك لكل اجتماع وقت بداية خاص به."
+      },
+      {
+        "type": "code",
+        "text": "new Briefing(...)   // + new DayClock(10, 30)\nnew Briefing(...)   // + new DayClock(14, 0)\n2 Briefing + 2 DayClock = 4 objects"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "كم كائنًا يُنشأ إجمالًا أثناء تشغيل البرنامج?"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "إكمال العملية البنائية و-‏toString",
+    "text": "أكملوا الفئة بحيث يطبع البرنامج المخرجات:",
+    "output": "Shuttle to Airport at 06:45, 14 seats",
+    "codeLines": [
+      {
+        "before": "public class DayClock {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public DayClock(int hour, int minute) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _hour = hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _minute = minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return (_hour < 10 ? \"0\" : \"\") + _hour + \":\" + (_minute < 10 ? \"0\" : \"\") + _minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class Shuttle {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _stop;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private DayClock _dep;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _seats;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Shuttle(String stop, int hour, int minute, int seats) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _stop = stop;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _dep = ",
+        "blank": {
+          "options": [
+            "new DayClock(hour, minute);",
+            "new DayClock(minute, hour);",
+            "new DayClock(hour, seats);",
+            "DayClock(hour, minute);"
+          ],
+          "answer": "new DayClock(hour, minute);"
+        },
+        "after": ""
+      },
+      {
+        "before": "        _seats = seats;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        String s = \"Shuttle to \" + _stop + \" at \" + ",
+        "blank": {
+          "options": [
+            "_dep;",
+            "dep;",
+            "\"_dep\";",
+            "DayClock;"
+          ],
+          "answer": "_dep;"
+        },
+        "after": ""
+      },
+      {
+        "before": "        return s + \", \" + ",
+        "blank": {
+          "options": [
+            "_seats + \" seats\";",
+            "\"_seats seats\";",
+            "seats + \" seats\";",
+            "_seats + seats;"
+          ],
+          "answer": "_seats + \" seats\";"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class ShuttleUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Shuttle sh = new Shuttle(\"Airport\", 6, 45, 14);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(sh);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تُدمج الصفة ‏‎_dep كما تُدمج كل صفة، وتُشغَّل عملية ‏toString الخاصة بها تلقائيًا. برامترات العملية البنائية غير معروفة داخل ‏toString."
+      },
+      {
+        "type": "code",
+        "text": "\"Shuttle to Airport at \" + _dep   // _dep.toString() = \"06:45\""
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا الفئة بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "استخدام فئة مركّبة",
+    "text": "أكملوا البرنامج بحيث يطبع المخرجات:",
+    "output": "Sunset (50 x 70)",
+    "codeLines": [
+      "public class Size {",
+      "    private int _width;",
+      "    private int _height;",
+      "",
+      "    public Size(int width, int height) {",
+      "        _width = width;",
+      "        _height = height;",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _width + \" x \" + _height;",
+      "    }",
+      "}",
+      "---",
+      "public class Painting {",
+      "    private String _name;",
+      "    private Size _size;",
+      "",
+      "    public Painting(String name, int width, int height) {",
+      "        _name = name;",
+      "        _size = new Size(width, height);",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _name + \" (\" + _size + \")\";",
+      "    }",
+      "}",
+      "---",
+      "public class PaintingUser {",
+      "    public static void main(String [] args) {",
+      "        [[1]] p = [[2]];",
+      "        System.out.println([[3]]);",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "Painting",
+          "Size",
+          "String",
+          "painting"
+        ],
+        "answer": "Painting"
+      },
+      {
+        "id": 2,
+        "options": [
+          "new Painting(\"Sunset\", 50, 70)",
+          "new Painting(\"Sunset\", 70, 50)",
+          "Painting(\"Sunset\", 50, 70)",
+          "new Painting(50, 70, \"Sunset\")"
+        ],
+        "answer": "new Painting(\"Sunset\", 50, 70)"
+      },
+      {
+        "id": 3,
+        "options": [
+          "p",
+          "\"p\"",
+          "p._size",
+          "p.Size"
+        ],
+        "answer": "p"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "يمرّر المستخدم إلى العملية البنائية قيماً أساسية بحسب ترتيب البرامترات، ولا ينشئ بنفسه الكائن Size. طباعة p تستدعي العملية toString الخاصة بـ Painting."
+      },
+      {
+        "type": "code",
+        "text": "Painting p = new Painting(\"Sunset\", 50, 70);"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا البرنامج بحيث يطبع المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "إكمال فئة مركّبة ومستخدم",
+    "text": "أكملوا الفئة والبرنامج بحيث يطبع المخرجات:",
+    "output": "Derby in Haifa: 2-1",
+    "codeLines": [
+      "public class Score {",
+      "    private int _home;",
+      "    private int _away;",
+      "",
+      "    public Score(int home, int away) {",
+      "        _home = home;",
+      "        _away = away;",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _home + \"-\" + _away;",
+      "    }",
+      "}",
+      "---",
+      "public class Derby {",
+      "    private String _city;",
+      "    private Score _result;",
+      "",
+      "    public Derby(String city, int home, int away) {",
+      "        _city = city;",
+      "        _result = [[1]];",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return \"Derby in \" + _city + \": \" + [[2]];",
+      "    }",
+      "}",
+      "---",
+      "public class DerbyUser {",
+      "    public static void main(String [] args) {",
+      "        Derby d = new Derby([[3]]);",
+      "        System.out.println(d);",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "new Score(home, away)",
+          "new Score(away, home)",
+          "new Score()",
+          "Score(home, away)"
+        ],
+        "answer": "new Score(home, away)"
+      },
+      {
+        "id": 2,
+        "options": [
+          "_result",
+          "_city",
+          "home + \"-\" + away",
+          "result"
+        ],
+        "answer": "_result"
+      },
+      {
+        "id": 3,
+        "options": [
+          "\"Haifa\", 2, 1",
+          "2, 1, \"Haifa\"",
+          "\"Haifa\", \"2-1\"",
+          "\"Haifa: 2-1\""
+        ],
+        "answer": "\"Haifa\", 2, 1"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "يرسل المستخدم عددين، وتُنشئ العملية البنائية في Derby منهما الكائن Score. في toString نصل الصفة _result، لأن البرامترات غير معروفة هناك."
+      },
+      {
+        "type": "code",
+        "text": "new Derby(\"Haifa\", 2, 1)   // _result = new Score(2, 1)  ->  \"2-1\""
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا الفئة والبرنامج بحيث يطبع المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "إكمال فئة مركّبة",
+    "text": "أكملوا الفئة بحيث يطبع البرنامج المخرجات:",
+    "output": "Pottery at 10:15 (3 hours)",
+    "codeLines": [
+      {
+        "before": "public class DayClock {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public DayClock(int hour, int minute) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _hour = hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _minute = minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return (_hour < 10 ? \"0\" : \"\") + _hour + \":\" + (_minute < 10 ? \"0\" : \"\") + _minute;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class Masterclass {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _topic;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private ",
+        "blank": {
+          "options": [
+            "DayClock _start;",
+            "int _start;",
+            "String _start;",
+            "DayClock(hour, minute) _start;"
+          ],
+          "answer": "DayClock _start;"
+        },
+        "after": ""
+      },
+      {
+        "before": "    private int _hours;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Masterclass(String topic, int hour, int minute, int hours) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _topic = topic;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        ",
+        "blank": {
+          "options": [
+            "_start = new DayClock(hour, minute);",
+            "_start = new DayClock(minute, hour);",
+            "_start = DayClock(hour, minute);",
+            "_start = new DayClock();"
+          ],
+          "answer": "_start = new DayClock(hour, minute);"
+        },
+        "after": ""
+      },
+      {
+        "before": "        _hours = hours;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "_topic + \" at \" + _start + \" (\" + _hours + \" hours)\";",
+            "_topic + \" at \" + \"_start\" + \" (\" + _hours + \" hours)\";",
+            "_topic + \" at \" + hour + \":\" + minute + \" (\" + _hours + \" hours)\";",
+            "_topic + \" at \" + _start.toString + \" (\" + _hours + \" hours)\";"
+          ],
+          "answer": "_topic + \" at \" + _start + \" (\" + _hours + \" hours)\";"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class MasterclassUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Masterclass w = new Masterclass(\"Pottery\", 10, 15, 3);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(w);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تُعرَّف الصفة من النوع DayClock، وتنشئها العملية البنائية باستخدام new من الساعة والدقيقة بالترتيب الصحيح، وتقوم toString بربطها."
+      },
+      {
+        "type": "code",
+        "text": "private DayClock _start;\n_start = new DayClock(hour, minute);   // 10:15"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا الفئة بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  }
+];
+
+    /* ══════════════════════════════════════════════════════════════
+       לוגיקה — אין צורך לשנות כלום מכאן והלאה
+    ══════════════════════════════════════════════════════════════ */
+
+    const ui = {
+      he: {
+        next: (c, t) => c === t - 1 ? 'סיום וראה ציון' : 'לשאלה הבאה',
+        scoreLabel: s => s >= 8 ? 'מצוין!' : s >= 6 ? 'טוב מאוד!' : s >= 4 ? 'לא רע, כדאי לחזור על החומר' : 'כדאי לחזור על החומר',
+        restart: 'התחל מחדש',
+        home: 'חזור לתפריט',
+        qOf: (c, t) => `שאלה ${c} מתוך ${t}`,
+        check: 'בדוק תשובות',
+        mustAnswer: 'יש לבחור תשובה בכל התיבות'
+      },
+      ar: {
+        next: (c, t) => c === t - 1 ? 'إنهاء وعرض النتيجة' : 'السؤال التالي',
+        scoreLabel: s => s >= 8 ? 'ممتاز!' : s >= 6 ? 'جيد جداً!' : s >= 4 ? 'لا بأس، يُنصح بمراجعة المادة' : 'يُنصح بمراجعة المادة',
+        restart: 'ابدأ من جديد',
+        home: 'العودة للقائمة',
+        qOf: (c, t) => `سؤال ${c} من ${t}`,
+        check: 'تحقق من الإجابات',
+        mustAnswer: 'يجب اختيار إجابة في كل الخانات'
+      }
+    };
+
+    /* ── עזרים ── */
+
+    /* ── מסגרות קוד: כל מחלקה במסגרת משלה ── */
+    const FRAME_MARK = '---';
+
+    function frameTitle(raw) {
+      const m = /\bclass\s+([A-Za-z_]\w*)/.exec(raw);
+      return m ? m[1] + '.java' : '';
+    }
+
+    function codeFrame(cls, inner, raw, many) {
+      const t = many ? frameTitle(raw) : '';
+      return (t ? `<div class="code-file">${escHtml(t)}</div>` : '') + `<div class="${cls}">${inner}</div>`;
+    }
+
+    // items: codeLines; renderLine(line, index) -> html; rawOf(line) -> plain text
+    function renderFrames(items, renderLine, rawOf, cls) {
+      const frames = [[]], raws = [[]];
+      items.forEach((line, i) => {
+        if (line === FRAME_MARK) { frames.push([]); raws.push([]); return; }
+        frames[frames.length - 1].push(renderLine(line, i));
+        raws[raws.length - 1].push(rawOf(line));
+      });
+      const many = frames.length > 1;
+      return frames.map((f, k) => codeFrame(cls, f.join(''), raws[k].join('\n'), many)).join('');
+    }
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* ── הכנת שאלות: סדר קבוע, ערבוב אפשרויות בלבד ── */
+
+    function prepMultichoice(q) {
+      const idxs = shuffleArr(q.options.map((_, i) => i));
+      return {
+        ...q,
+        options: idxs.map(i => q.options[i]),
+        answer:  idxs.indexOf(q.answer)
+      };
+    }
+
+    function prepGapselect(q) {
+      return {
+        ...q,
+        gaps: q.gaps.map(g => ({ ...g, options: shuffleArr(g.options) }))
+      };
+    }
+
+    function prepCloze(q) {
+      return {
+        ...q,
+        codeLines: q.codeLines.map(line =>
+          line.blank
+            ? { ...line, blank: { ...line.blank, options: shuffleArr(line.blank.options) } }
+            : line
+        )
+      };
+    }
+
+    function prepareQuiz(questions) {
+      return questions.map(q => {
+        if (q.type === 'gapselect') return prepGapselect(q);
+        if (q.type === 'cloze')     return prepCloze(q);
+        // ברירת מחדל: multichoice (גם שאלות ישנות ללא שדה type)
+        if (q.options) return prepMultichoice(q);
+        return q;
+      });
+    }
+
+    /* ── מצב ── */
+
+    const quiz  = { he: [], ar: [] };
+    const state = { he: { current: 0, score: 0 }, ar: { current: 0, score: 0 } };
+
+    function startQuiz(lang) {
+      const src = lang === 'he' ? questionsHe : questionsAr;
+      quiz[lang] = prepareQuiz(src);
+      state[lang] = { current: 0, score: 0 };
+      document.getElementById('screen-home').style.display = 'none';
+      document.getElementById(`screen-${lang}`).style.display = 'block';
+      render(lang);
+    }
+
+    function goHome() {
+      document.getElementById('screen-he').style.display = 'none';
+      document.getElementById('screen-ar').style.display = 'none';
+      document.getElementById('screen-home').style.display = 'flex';
+    }
+
+    function restartQuiz(lang) {
+      const src = lang === 'he' ? questionsHe : questionsAr;
+      quiz[lang] = prepareQuiz(src);
+      state[lang] = { current: 0, score: 0 };
+      render(lang);
+    }
+
+    function nextQ(lang) { state[lang].current++; render(lang); }
+
+    /* ── בניית טקסטים ── */
+
+    function buildText(text) {
+      if (!text) return '';
+      return String(text).split('\n').map(line =>
+        `<span class="q-text-line">${escHtml(line)}</span>`
+      ).join('');
+    }
+
+    function buildExplanation(lines) {
+      return (lines || []).map(l =>
+        l.type === 'code'
+          ? `<span class="exp-code">${escHtml(l.text)}</span>`
+          : `<span class="exp-line">${escHtml(l.text)}</span>`
+      ).join('');
+    }
+
+    function buildOption(o) {
+      // אפשרות מסוג קוד — תומכת בירידות שורה ורווחים
+      if (typeof o === 'object' && o !== null && o.type === 'code') {
+        return `<span class="opt-code">${escHtml(o.text).replace(/\n/g, '<br>')}</span>`;
+      }
+      const text = typeof o === 'string' ? o : String(o);
+      const clean = text.replace(/\u200f/g, '').trim();
+      // עברית או ערבית — RTL
+      const isRtl = /^[\u0590-\u05FF\u0600-\u06FF\uFB1D-\uFB4F]/.test(clean);
+      if (isRtl) {
+        return `<span class="opt-text-he">${escHtml(text)}</span>`;
+      }
+      // קוד / אנגלית — LTR
+      return `<span class="opt-code" style="background:none;padding:0;">${escHtml(text)}</span>`;
+    }
+
+    /* ── רינדור ראשי ── */
+
+    function render(lang) {
+      const questions = quiz[lang];
+      const s = state[lang], t = ui[lang], total = questions.length;
+      const app = document.getElementById(`app-${lang}`);
+
+      if (s.current >= total) {
+        app.innerHTML = `<div class="score-box">
+          <div class="score-num">${s.score}/${total}</div>
+          <div class="score-label">${t.scoreLabel(s.score)}</div>
+          <div class="score-actions">
+            <button class="restart-btn" onclick="restartQuiz('${lang}')">${t.restart}</button>
+            <button class="home-return-btn" onclick="goHome()">${t.home}</button>
+          </div>
+        </div>`;
+        return;
+      }
+
+      const q   = questions[s.current];
+      const pct = (s.current / total * 100).toFixed(0);
+
+      let bodyHTML = '';
+      if      (q.type === 'gapselect') bodyHTML = renderGapselect(q, lang);
+      else if (q.type === 'cloze')     bodyHTML = renderCloze(q, lang);
+      else                             bodyHTML = renderMultichoice(q, lang);
+
+      const outputBlock = q.output
+        ? `<div class="output-block">${escHtml(q.output)}</div>`
+        : '';
+      const text2Block = q.text2
+        ? `<div class="q-text">${buildText(q.text2)}</div>`
+        : '';
+
+      app.innerHTML = `
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div class="q-card">
+          <div class="q-meta">
+            <span class="q-num-badge">${t.qOf(s.current + 1, total)}</span>
+            <span class="q-topic">${escHtml(q.topic || '')}</span>
+          </div>
+          <div class="q-text">${buildText(q.text)}</div>
+          ${outputBlock}
+          ${text2Block}
+          ${bodyHTML}
+          <div class="explanation" id="exp-${lang}">${buildExplanation(q.explanation)}</div>
+          <button class="next-btn" id="nxt-${lang}" onclick="nextQ('${lang}')">${t.next(s.current, total)}</button>
+        </div>`;
+    }
+
+    function showExplanation(lang, correct) {
+      document.getElementById(`exp-${lang}`).classList.add('show');
+      document.getElementById(`nxt-${lang}`).classList.add('show');
+      if (correct) state[lang].score++;
+    }
+
+    /* ── multichoice ── */
+
+    function renderMultichoice(q, lang) {
+      const letters = lang === 'he' ? ['א', 'ב', 'ג', 'ד', 'ה'] : ['أ', 'ب', 'ج', 'د', 'هـ'];
+      const frames = Array.isArray(q.code) ? q.code : (q.code ? [q.code] : []);
+      const codeBlock = frames
+        .map(c => codeFrame('code-block', escHtml(c), c, frames.length > 1)).join('');
+      const opts = q.options.map((o, i) =>
+        `<button class="opt" onclick="chooseOpt('${lang}',${i})">
+           <span class="opt-letter">${letters[i]}.</span>${buildOption(o)}
+         </button>`
+      ).join('');
+      return `${codeBlock}<div class="options" id="opts-${lang}">${opts}</div>`;
+    }
+
+    function chooseOpt(lang, idx) {
+      const q    = quiz[lang][state[lang].current];
+      const opts = document.querySelectorAll(`#opts-${lang} .opt`);
+      opts.forEach(o => o.classList.add('disabled'));
+      const correct = (idx === q.answer);
+      opts[idx].classList.add(correct ? 'correct' : 'wrong');
+      if (!correct) opts[q.answer].classList.add('correct');
+      showExplanation(lang, correct);
+    }
+
+    /* ── gapselect ── */
+
+    function renderGapselect(q, lang) {
+      const gapMap = {};
+      q.gaps.forEach(g => { gapMap[g.id] = g; });
+
+      const lines = renderFrames(q.codeLines, line => {
+        const replaced = escHtml(line).replace(/\[\[(\d+)\]\]/g, (_, id) => {
+          const gap = gapMap[parseInt(id)];
+          const opts = ['<option value="" selected disabled>?</option>']
+            .concat(gap.options.map(o => `<option value="${escHtml(o)}">${escHtml(o)}</option>`))
+            .join('');
+          return `<select class="gap-select" id="gap-${lang}-${id}">${opts}</select>`;
+        });
+        return `<span class="code-line">${replaced}</span>`;
+      }, line => line, 'gap-code-block');
+
+      return `
+        ${lines}
+        <button class="gap-check-btn" id="gap-check-${lang}" onclick="checkGaps('${lang}')">${ui[lang].check}</button>`;
+    }
+
+    function checkGaps(lang) {
+      const q = quiz[lang][state[lang].current];
+      const unanswered = q.gaps.some(gap => {
+        const sel = document.getElementById(`gap-${lang}-${gap.id}`);
+        return sel && sel.value === '';
+      });
+      if (unanswered) { alert(ui[lang].mustAnswer); return; }
+
+      let allCorrect = true;
+      q.gaps.forEach(gap => {
+        const sel = document.getElementById(`gap-${lang}-${gap.id}`);
+        if (!sel) return;
+        sel.disabled = true;
+        if (sel.value === gap.answer) {
+          sel.classList.add('correct-gap');
+        } else {
+          sel.classList.add('wrong-gap');
+          allCorrect = false;
+        }
+      });
+      document.getElementById(`gap-check-${lang}`).disabled = true;
+      showExplanation(lang, allCorrect);
+    }
+
+    /* ── cloze ── */
+
+    function renderCloze(q, lang) {
+      const lines = renderFrames(q.codeLines, (line, li) => {
+        if (!line.blank) {
+          return `<span class="cloze-line">${escHtml(line.before)}${escHtml(line.after)}</span>`;
+        }
+        const id = `cloze-${lang}-${li}`;
+        const opts = ['<option value="" selected disabled>?</option>']
+          .concat(line.blank.options.map(o =>
+            `<option value="${escHtml(o)}">${escHtml(o)}</option>`
+          )).join('');
+        return `<span class="cloze-line">${escHtml(line.before)}<select class="cloze-select" id="${id}">${opts}</select>${escHtml(line.after)}</span>`;
+      }, line => (line.before || '') + (line.after || ''), 'cloze-block');
+
+      return `
+        ${lines}
+        <button class="gap-check-btn" id="cloze-check-${lang}" onclick="checkCloze('${lang}')">${ui[lang].check}</button>`;
+    }
+
+    function checkCloze(lang) {
+      const q = quiz[lang][state[lang].current];
+      const blanks = q.codeLines
+        .map((line, li) => ({ line, li }))
+        .filter(x => x.line.blank);
+
+      const unanswered = blanks.some(x => {
+        const sel = document.getElementById(`cloze-${lang}-${x.li}`);
+        return sel && sel.value === '';
+      });
+      if (unanswered) { alert(ui[lang].mustAnswer); return; }
+
+      let allCorrect = true;
+      blanks.forEach(x => {
+        const sel = document.getElementById(`cloze-${lang}-${x.li}`);
+        if (!sel) return;
+        sel.disabled = true;
+        if (sel.value === x.line.blank.answer) {
+          sel.classList.add('correct-gap');
+        } else {
+          sel.classList.add('wrong-gap');
+          allCorrect = false;
+        }
+      });
+      document.getElementById(`cloze-check-${lang}`).disabled = true;
+      showExplanation(lang, allCorrect);
+    }
+
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║      תבנית v2 — שאלון Java עם 3 סוגי שאלות                     ║
+  ║      multichoice / gapselect / cloze                             ║
+  ║                                                                  ║
+  ║  נתמך ע"י quiz_builder_tool.html — פלייסהולדרים:                ║
+  ║  03, #C0392B/LIGHT/DARK/BORDER,               ║
+  ║  Practice unit 4.5, Practice unit 4.5, questionsHe, questionsAr          ║
+  ║                                                                  ║
+  ║  מבנה שאלה multichoice:                                          ║
+  ║  { type:"multichoice", topic, text, code|[code,...]|null,        ║
+  ║    options:[ "טקסט" | {type:"code",text:"..."} ],               ║
+  ║    answer:0, explanation:[{type:"he"|"code",text}] }             ║
+  ║                                                                  ║
+  ║  מבנה שאלה gapselect:                                            ║
+  ║  { type:"gapselect", topic, text, output?, text2?,               ║
+  ║    codeLines:[ "שורת קוד עם [[1]]" ],                           ║
+  ║    gaps:[{id:1,options:[...],answer:"..."}], explanation }       ║
+  ║                                                                  ║
+  ║  מבנה שאלה cloze:                                                ║
+  ║  { type:"cloze", topic, text, output?, text2?,                   ║
+  ║    codeLines:[ {before, blank:{options,answer}|null, after} ],   ║
+  ║    explanation }                                                 ║
+  ║                                                                  ║
+  ║  כמה מחלקות — כל מחלקה במסגרת משלה:                              ║
+  ║  code: מערך של מחרוזות, מחרוזת לכל מחלקה.                        ║
+  ║  codeLines: איבר "---" פותח מסגרת חדשה (gapselect וגם cloze).    ║
+  ║  כשיש יותר ממסגרת אחת, מעל כל מסגרת מופיע שם הקובץ (Dog.java),   ║
+  ║  לפי "class X" הראשון בה.                                        ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice unit 4.5 — רמה 03</title>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    :root {
+      --color-main:   #C0392B;
+      --color-light:  #FCE8E8;
+      --color-dark:   #8B1A1A;
+      --color-border: #F5C0C0;
+    }
+
+    /* ── מסך פתיחה ── */
+    #screen-home {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 80vh; text-align: center;
+    }
+    .home-icon { font-size: 48px; margin-bottom: 1.2rem; }
+    .home-title-he { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; direction: rtl; }
+    .home-title-ar { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.5rem; direction: rtl; }
+    .home-sub { font-size: 13px; color: #888; margin-bottom: 1rem; line-height: 1.8; }
+    .home-sub .he { display: block; direction: rtl; }
+    .home-sub .ar { display: block; direction: rtl; }
+    .home-level-badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 3px 14px; border-radius: 20px;
+      background: var(--color-light); color: var(--color-dark);
+      border: 1px solid var(--color-border);
+      margin-top: 0.6rem; margin-bottom: 2.5rem;
+    }
+    .lang-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .lang-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 22px 36px; border: 2px solid #ddd; border-radius: 14px;
+      background: #fff; cursor: pointer; font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s; min-width: 160px;
+    }
+    .lang-btn:hover { border-color: var(--color-main); box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    .lang-btn .lang-name { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+    .lang-btn .lang-sub  { font-size: 11px; color: #aaa; }
+
+    /* ── מסכי שאלון ── */
+    #screen-he, #screen-ar { display: none; }
+    .quiz-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, var(--color-dark), var(--color-main)); color: #fff;
+      padding: 18px 24px; border-radius: 12px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .quiz-title { font-size: 18px; font-weight: 700; color: #fff; direction: rtl; }
+    .quiz-title .level-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 20px;
+      background: rgba(255,255,255,0.2); color: #fff;
+      margin-right: 8px; vertical-align: middle;
+    }
+    .back-btn {
+      font-size: 12px; color: #fff; background: none;
+      border: 1px solid rgba(255,255,255,0.4); border-radius: 6px;
+      padding: 4px 12px; cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.15); }
+
+    .progress-bar-bg { height: 4px; background: #ddd; border-radius: 2px; margin-bottom: 1.5rem; }
+    .progress-bar-fill { height: 4px; background: var(--color-main); border-radius: 2px; transition: width 0.4s; }
+
+    .q-card {
+      background: #fff; border: 1px solid #E2E4F3;
+      border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .q-num-badge { font-size: 12px; color: #888; }
+    .q-topic { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--color-main); color: #fff; font-weight: 500; }
+
+    .q-text { font-size: 15px; margin-bottom: 12px; line-height: 1.8; }
+    .q-text-line { display: block; direction: rtl; text-align: right; }
+
+    .code-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; white-space: pre; overflow-x: auto;
+      line-height: 1.7; direction: ltr; text-align: left;
+    }
+
+    /* בלוק פלט רצוי — LTR תמיד */
+    .output-block {
+      background: #fff; border: 1px dashed var(--color-border); border-radius: 8px;
+      padding: 10px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 12px; white-space: pre; overflow-x: auto;
+      line-height: 1.7; direction: ltr; text-align: left;
+      color: var(--color-dark);
+    }
+
+    /* ── אפשרויות multichoice ── */
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt {
+      display: flex; flex-direction: row; align-items: center; gap: 10px;
+      padding: 10px 14px; border: 1.5px solid #E2E4F3; border-radius: 9px;
+      cursor: pointer; font-size: 14px; background: transparent;
+      width: 100%; direction: rtl; text-align: right;
+      font-family: 'Courier New', monospace; color: #1a1a1a; transition: background 0.15s;
+    }
+    .opt:hover:not(.disabled) { background: #f8f8f8; }
+    .opt.correct { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+    .opt.wrong   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+    .opt.disabled { pointer-events: none; }
+    .opt-letter { font-size: 12px; font-weight: 700; min-width: 22px; color: var(--color-main); font-family: 'Segoe UI', Arial, sans-serif; flex-shrink: 0; }
+    .opt-text-he {
+      direction: rtl; text-align: right; flex: 1;
+      unicode-bidi: embed; font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .opt-code {
+      background-color: #f5f5f5; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Courier New', monospace; font-size: 13px;
+      white-space: pre-wrap; word-break: break-word;
+      direction: ltr; text-align: left; flex: 1;
+      display: inline-block; text-align: left; direction: ltr;
+    }
+
+    /* ── gapselect ── */
+    .gap-code-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; direction: ltr; text-align: left;
+      line-height: 2.2; overflow-x: auto;
+    }
+    .gap-code-block .code-line { display: block; white-space: pre; }
+    /* שם הקובץ מעל מסגרת, כשבשאלה יש כמה מחלקות */
+    .code-file {
+      font-family: 'Courier New', monospace; font-size: 12px; font-weight: 700;
+      color: var(--color-dark); direction: ltr; text-align: left; margin: 0 2px 3px;
+    }
+    .gap-select, .cloze-select {
+      font-family: 'Courier New', monospace; font-size: 13px;
+      padding: 1px 4px; border: 1px solid var(--color-border);
+      border-radius: 4px; background: var(--color-light);
+      color: var(--color-dark); cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .gap-select:focus, .cloze-select:focus { outline: none; border-color: var(--color-main); }
+    .gap-select.correct-gap, .cloze-select.correct-gap { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+    .gap-select.wrong-gap,   .cloze-select.wrong-gap   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+    .gap-select:disabled, .cloze-select:disabled { cursor: not-allowed; }
+
+    .gap-check-btn {
+      margin-top: 0.75rem; padding: 8px 20px;
+      border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 13px;
+      color: var(--color-dark); font-family: inherit;
+    }
+    .gap-check-btn:hover { background: var(--color-light); }
+    .gap-check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── cloze ── */
+    .cloze-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; direction: ltr; text-align: left;
+      line-height: 2.4; overflow-x: auto;
+    }
+    .cloze-line { display: block; white-space: pre; }
+
+    /* ── הסבר ── */
+    .explanation {
+      display: none; margin-top: 12px; padding: 10px 14px;
+      font-size: 13px; color: #555; line-height: 2;
+      border-right: 3px solid var(--color-main);
+      background: #f8f8f8; direction: rtl; text-align: right;
+    }
+    .explanation.show { display: block; }
+    .exp-line { display: block; direction: rtl; text-align: right; }
+    .exp-code {
+      display: block; direction: ltr; text-align: left;
+      font-family: 'Courier New', monospace; font-size: 12px;
+      background: #fff; padding: 3px 8px; border-radius: 4px; margin: 2px 0;
+      white-space: pre-wrap;
+    }
+
+    .next-btn {
+      display: none; margin-top: 1rem; padding: 10px 22px;
+      border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px;
+      color: var(--color-dark); font-family: inherit;
+    }
+    .next-btn:hover { background: var(--color-light); }
+    .next-btn.show  { display: inline-block; }
+
+    .score-box { text-align: center; padding: 3rem 1rem; }
+    .score-num { font-size: 56px; font-weight: 500; color: #1a1a1a; }
+    .score-label { font-size: 16px; color: #666; margin-top: 8px; }
+    .score-actions { display: flex; gap: 12px; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+    .restart-btn {
+      padding: 10px 28px; border: 1px solid #ccc; border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: #1a1a1a;
+    }
+    .restart-btn:hover { background: #f5f5f5; }
+    .home-return-btn {
+      padding: 10px 28px; border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: var(--color-dark);
+    }
+    .home-return-btn:hover { background: var(--color-light); }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- מסך פתיחה -->
+    <div id="screen-home">
+      <div class="home-icon">💻</div>
+      <div class="home-title-he">Practice unit 4.5</div>
+      <div class="home-title-ar"></div>
+      <div class="home-sub">
+        <span class="he">10 שאלות עם הסברים מפורטים</span>
+        <span class="ar">١٠ أسئلة مع شرح مفصّل</span>
+      </div>
+      <div class="home-level-badge">רמה 03 &nbsp;|&nbsp; المستوى 03</div>
+      <div class="lang-buttons">
+        <button class="lang-btn" onclick="startQuiz('he')">
+          <span class="lang-name">עברית</span>
+          <span class="lang-sub">Hebrew</span>
+        </button>
+        <button class="lang-btn" onclick="startQuiz('ar')">
+          <span class="lang-name">العربية</span>
+          <span class="lang-sub">Arabic</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- מסך עברית -->
+    <div id="screen-he" dir="rtl">
+      <div class="quiz-header">
+        <h1 class="quiz-title">
+          <span class="level-tag">רמה 03</span>
+          Practice unit 4.5
+        </h1>
+        <button class="back-btn" onclick="goHome()">חזור לתפריט</button>
+      </div>
+      <div id="app-he"></div>
+    </div>
+
+    <!-- מסך ערבית -->
+    <div id="screen-ar" dir="rtl">
+      <div class="quiz-header">
+        <h1 class="quiz-title">
+          <span class="level-tag">المستوى 03</span>
+          Practice unit 4.5
+        </h1>
+        <button class="back-btn" onclick="goHome()">العودة للقائمة</button>
+      </div>
+      <div id="app-ar"></div>
+    </div>
+
+  </div>
+
+  <script>
+
+    /* ══════════════════════════════════════════════════════════════
+       הכנס כאן את שאלות העברית
+    ══════════════════════════════════════════════════════════════ */
+    const questionsHe = [
+  {
+    "type": "cloze",
+    "topic": "השלמת ‏getNext עם פרמטר",
+    "text": "השלימו את השיטה כך שתחזיר את הזמן אחרי מספר השעות שבפרמטר, והתוכנית תדפיס את הפלט:",
+    "output": "day 1, 6:00\nday 7, 23:00",
+    "codeLines": [
+      {
+        "before": "public class WeekTime {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static final int HOURS_IN_DAY = 24;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static final int DAYS_IN_WEEK = 7;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _day;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public WeekTime(int day, int hour) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _day = day;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _hour = hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public WeekTime getNext(int hours) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        int total = ",
+        "blank": {
+          "options": [
+            "(_day - 1) * HOURS_IN_DAY + _hour + hours;",
+            "_day * HOURS_IN_DAY + _hour + hours;",
+            "(_day - 1) * HOURS_IN_DAY + _hour;",
+            "_hour + hours;"
+          ],
+          "answer": "(_day - 1) * HOURS_IN_DAY + _hour + hours;"
+        },
+        "after": ""
+      },
+      {
+        "before": "        int hour = ",
+        "blank": {
+          "options": [
+            "total % HOURS_IN_DAY;",
+            "total / HOURS_IN_DAY;",
+            "total;",
+            "total % DAYS_IN_WEEK;"
+          ],
+          "answer": "total % HOURS_IN_DAY;"
+        },
+        "after": ""
+      },
+      {
+        "before": "        int day = ",
+        "blank": {
+          "options": [
+            "total / HOURS_IN_DAY % DAYS_IN_WEEK + 1;",
+            "total / HOURS_IN_DAY % DAYS_IN_WEEK;",
+            "total / HOURS_IN_DAY + 1;",
+            "total % DAYS_IN_WEEK + 1;"
+          ],
+          "answer": "total / HOURS_IN_DAY % DAYS_IN_WEEK + 1;"
+        },
+        "after": ""
+      },
+      {
+        "before": "        ",
+        "blank": {
+          "options": [
+            "return new WeekTime(day, hour);",
+            "return new WeekTime(hour, day);",
+            "return this;",
+            "new WeekTime(day, hour);"
+          ],
+          "answer": "return new WeekTime(day, hour);"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return \"day \" + _day + \", \" + _hour + \":00\";",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class WeekTimeUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        WeekTime w = new WeekTime(7, 20);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(w.getNext(10));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(w.getNext(3));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "סופרים שעות מתחילת השבוע ומוסיפים את הפרמטר. השארית היא השעה, והמנה במחזור של 7 היא היום. מוסיפים 1 כי הימים מתחילים ב-1."
+      },
+      {
+        "type": "code",
+        "text": "total = 6 * 24 + 20 + 10 = 174\nhour = 174 % 24 = 6\nday = 174 / 24 % 7 + 1 = 1"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את השיטה כך שתחזיר את הזמן אחרי מספר השעות שבפרמטר, והתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "העמסה שנעזרת בגרסה אחרת",
+    "text": "השלימו את הגרסה השנייה של ‏getNext כך שתיעזר בגרסה הראשונה, והתוכנית תדפיס את הפלט:",
+    "output": "2 m 5 cm\n4 m 15 cm",
+    "codeLines": [
+      "public class Height {",
+      "    private int _meters;",
+      "    private int _cm;",
+      "",
+      "    public Height(int meters, int cm) {",
+      "        _meters = meters;",
+      "        _cm = cm;",
+      "    }",
+      "",
+      "    public Height getNext(int cm) {",
+      "        int total = _meters * 100 + _cm + cm;",
+      "        return new Height(total / 100, total % 100);",
+      "    }",
+      "",
+      "    public [[1]] getNext(int meters, int cm) {",
+      "        return [[2]];",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _meters + \" m \" + _cm + \" cm\";",
+      "    }",
+      "}",
+      "---",
+      "public class HeightUser {",
+      "    public static void main(String [] args) {",
+      "        Height h = new Height(1, 75);",
+      "        System.out.println(h.getNext(30));",
+      "        System.out.println(h.getNext(2, 40));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "Height",
+          "void",
+          "int",
+          "double"
+        ],
+        "answer": "Height"
+      },
+      {
+        "id": 2,
+        "options": [
+          "getNext(meters * 100 + cm)",
+          "getNext(meters + cm * 100)",
+          "new Height(meters, cm)",
+          "getNext(cm)",
+          "new Height(_meters + meters, _cm + cm)",
+          "getNext(meters * 100) + cm"
+        ],
+        "answer": "getNext(meters * 100 + cm)"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "הגרסה השנייה ממירה את הכול לסנטימטרים ומזמנת את הראשונה, שכבר יודעת לעבור למטר הבא. חיבור ישיר של התכונות משאיר 115 סנטימטרים."
+      },
+      {
+        "type": "code",
+        "text": "getNext(2, 40)  ->  getNext(2 * 100 + 40)  ->  getNext(240)\n175 + 240 = 415    // 4 m 15 cm"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את הגרסה השנייה של ‏getNext כך שתיעזר בגרסה הראשונה, והתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "ערך שלילי בפרמטר",
+    "text": "מה יהיה הפלט של התוכנית הבאה?",
+    "code": [
+      "public class Compass {\n    public static final int FULL_CIRCLE = 360;\n    public static final int DEF_DEGREES = 0;\n\n    private int _degrees;\n\n    public Compass(int degrees) {\n        if (degrees >= 0 && degrees < FULL_CIRCLE) {\n            _degrees = degrees;\n        } else {\n            _degrees = DEF_DEGREES;\n        }\n    }\n\n    public Compass getNext(int turn) {\n        return new Compass((_degrees + turn) % FULL_CIRCLE);\n    }\n\n    public String toString() {\n        return \"heading \" + _degrees;\n    }\n}",
+      "public class CompassUser {\n    public static void main(String [] args) {\n        Compass c = new Compass(30);\n        System.out.println(c.getNext(-90));\n    }\n}"
+    ],
+    "options": [
+      "heading 0",
+      "heading 300",
+      "heading -60",
+      "heading 60"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "ב-‏Java השארית של מספר שלילי היא שלילית, ולכן מתקבל מינוס 60. הבנאי מקבל ערך לא חוקי ובוחר את ברירת המחדל."
+      },
+      {
+        "type": "code",
+        "text": "(30 + -90) % 360 = -60    // not valid -> DEF_DEGREES = 0"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "מה יהיה הפלט של התוכנית הבאה?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "תיקון לערך שלילי",
+    "text": "השלימו את ‏getNext כך שתטפל גם בפנייה שלילית, עד סיבוב שלם, והתוכנית תדפיס את הפלט:",
+    "output": "heading 300\nheading 75",
+    "codeLines": [
+      "public class Compass {",
+      "    public static final int FULL_CIRCLE = 360;",
+      "    public static final int DEF_DEGREES = 0;",
+      "",
+      "    private int _degrees;",
+      "",
+      "    public Compass(int degrees) {",
+      "        if (degrees >= 0 && degrees < FULL_CIRCLE) {",
+      "            _degrees = degrees;",
+      "        } else {",
+      "            _degrees = DEF_DEGREES;",
+      "        }",
+      "    }",
+      "",
+      "    public Compass getNext(int turn) {",
+      "        return new Compass((_degrees + turn + [[1]]) [[2]] FULL_CIRCLE);",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return \"heading \" + _degrees;",
+      "    }",
+      "}",
+      "---",
+      "public class CompassUser {",
+      "    public static void main(String [] args) {",
+      "        Compass c = new Compass(30);",
+      "        System.out.println(c.getNext(-90));",
+      "        System.out.println(c.getNext(45));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "FULL_CIRCLE",
+          "180",
+          "-FULL_CIRCLE",
+          "0"
+        ],
+        "answer": "FULL_CIRCLE"
+      },
+      {
+        "id": 2,
+        "options": [
+          "%",
+          "/",
+          "-",
+          "*"
+        ],
+        "answer": "%"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "הוספה של סיבוב שלם אינה משנה את הכיוון, אבל הופכת את הסכום לחיובי לפני השארית. כך מינוס 60 הופך ל-300."
+      },
+      {
+        "type": "code",
+        "text": "(30 - 90 + 360) % 360 = 300    // turn -90\n(30 + 45 + 360) % 360 = 75     // turn 45"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את ‏getNext כך שתטפל גם בפנייה שלילית, עד סיבוב שלם, והתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "איזו גרסה מופעלת",
+    "text": "איזו מהשורות הבאות, אם תיכתב במקום ההערה ‏new line here, תדפיס את הפלט?",
+    "output": "4 min 30 sec",
+    "code": [
+      "public class Video {\n    private int _minutes;\n    private int _seconds;\n\n    public Video(int minutes, int seconds) {\n        _minutes = minutes;\n        _seconds = seconds;\n    }\n\n    public Video getNext() {\n        return getNext(1);\n    }\n\n    public Video getNext(int seconds) {\n        int total = _minutes * 60 + _seconds + seconds;\n        return new Video(total / 60, total % 60);\n    }\n\n    public Video getNext(int minutes, int seconds) {\n        return getNext(minutes * 60 + seconds);\n    }\n\n    public String toString() {\n        return _minutes + \" min \" + _seconds + \" sec\";\n    }\n}",
+      "public class VideoUser {\n    public static void main(String [] args) {\n        Video v = new Video(3, 50);\n        // new line here\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "System.out.println(v.getNext(40));"
+      },
+      {
+        "type": "code",
+        "text": "System.out.println(v.getNext(1, 40));"
+      },
+      {
+        "type": "code",
+        "text": "System.out.println(v.getNext(4, 30));"
+      },
+      {
+        "type": "code",
+        "text": "System.out.println(v.getNext(40, 0));"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "ארגומנט אחד מפעיל את הגרסה של השניות: 230 ועוד 40 הן 270 שניות. בזימון עם שני ארגומנטים הראשון הוא דקות."
+      },
+      {
+        "type": "code",
+        "text": "v.getNext(40)       // 3:50 + 0:40 -> 4 min 30 sec\nv.getNext(1, 40)    // 3:50 + 1:40 -> 5 min 30 sec\nv.getNext(4, 30)    // 3:50 + 4:30 -> 8 min 20 sec"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "איזו מהשורות הבאות, אם תיכתב במקום ההערה ‏new line here, תדפיס את הפלט?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "איתור תקלה",
+    "text": "התוכנית אינה מדפיסה את הפלט הרצוי.\nבאילו שורות צריך להחליף את גוף השיטה ‏getNext כדי שתדפיס אותו?",
+    "output": "q1 = number 17\nq2 = number 18",
+    "code": [
+      "public class QueueNumber {\n    private int _number;\n\n    public QueueNumber(int number) {\n        _number = number;\n    }\n\n    public QueueNumber getNext() {\n        _number = _number + 1;\n        return new QueueNumber(_number);\n    }\n\n    public String toString() {\n        return \"number \" + _number;\n    }\n}",
+      "public class QueueNumberUser {\n    public static void main(String [] args) {\n        QueueNumber q1 = new QueueNumber(17);\n        QueueNumber q2 = q1.getNext();\n        System.out.println(\"q1 = \" + q1);\n        System.out.println(\"q2 = \" + q2);\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "return new QueueNumber(_number + 1);"
+      },
+      {
+        "type": "code",
+        "text": "return this;"
+      },
+      {
+        "type": "code",
+        "text": "_number++;\nreturn this;"
+      },
+      {
+        "type": "code",
+        "text": "return new QueueNumber(_number++);"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏getNext צריכה ליצור אובייקט חדש בלי לשנות את האובייקט הנשאל. בקוד המקורי ההשמה לתכונה משנה גם את ‏q1."
+      },
+      {
+        "type": "code",
+        "text": "_number = _number + 1;                  // q1 changes too\nreturn new QueueNumber(_number + 1);    // q1 unchanged"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "התוכנית אינה מדפיסה את הפלט הרצוי.\nבאילו שורות צריך להחליף את גוף השיטה ‏getNext כדי שתדפיס אותו?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "העמסה וסדר הסוגים",
+    "text": "השלימו את התוכנית כך שתדפיס את הפלט:",
+    "output": "total 35.0\ntotal 24.0",
+    "codeLines": [
+      "public class Delivery {",
+      "    private double _fee;",
+      "",
+      "    public Delivery(double fee) {",
+      "        _fee = fee;",
+      "    }",
+      "",
+      "    public double charge(int count, double each) {",
+      "        return count * each + _fee;",
+      "    }",
+      "",
+      "    public double charge(double kg, int perKg) {",
+      "        return kg * perKg;",
+      "    }",
+      "}",
+      "---",
+      "public class DeliveryUser {",
+      "    public static void main(String [] args) {",
+      "        Delivery d = new Delivery(5.0);",
+      "        System.out.println(\"total \" + d.charge([[1]]));",
+      "        System.out.println(\"total \" + d.charge([[2]]));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "3, 10.0",
+          "3.0, 10",
+          "3, 10",
+          "3.0, 10.0"
+        ],
+        "answer": "3, 10.0"
+      },
+      {
+        "id": 2,
+        "options": [
+          "1.5, 16",
+          "1, 16.0",
+          "1.5, 16.0",
+          "16, 1.5"
+        ],
+        "answer": "1.5, 16"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "הגרסה נבחרת לפי סדר הסוגים: שלם ואז ממשי, או ממשי ואז שלם. בשני שלמים שתי הגרסאות מתאימות, והזימון אינו מתקמפל."
+      },
+      {
+        "type": "code",
+        "text": "charge(3, 10.0)    // (int, double): 3 * 10.0 + 5.0 = 35.0\ncharge(1.5, 16)    // (double, int): 1.5 * 16 = 24.0\ncharge(3, 10)      // ambiguous - error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את התוכנית כך שתדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "מעקב משולב",
+    "text": "מה יהיה הפלט של התוכנית הבאה?",
+    "code": [
+      "public class Slot {\n    public static final int DAYS = 5;\n    public static final int SLOTS = 8;\n\n    private int _day;\n    private int _slot;\n\n    public Slot(int day, int slot) {\n        _day = day;\n        _slot = slot;\n    }\n\n    public void moveToNext() {\n        if (_slot < SLOTS) {\n            _slot++;\n        } else {\n            _slot = 1;\n            _day = _day % DAYS + 1;\n        }\n    }\n\n    public Slot getNext() {\n        Slot s = new Slot(_day, _slot);\n        s.moveToNext();\n        return s;\n    }\n\n    public boolean equals(Slot other) {\n        return _day == other._day && _slot == other._slot;\n    }\n\n    public boolean before(Slot other) {\n        return _day < other._day || (_day == other._day && _slot < other._slot);\n    }\n\n    public String toString() {\n        return \"day \" + _day + \" slot \" + _slot;\n    }\n}",
+      "public class SlotUser {\n    public static void main(String [] args) {\n        Slot s1 = new Slot(2, 8);\n        Slot s2 = s1.getNext();\n        Slot s3 = s2;\n        s1.moveToNext();\n        s2.moveToNext();\n        System.out.println(s1);\n        System.out.println(s3);\n        System.out.println(s1.equals(s2) + \" \" + s1.before(s3));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "day 3 slot 1\nday 3 slot 2\nfalse true"
+      },
+      {
+        "type": "code",
+        "text": "day 3 slot 1\nday 3 slot 1\ntrue false"
+      },
+      {
+        "type": "code",
+        "text": "day 3 slot 1\nday 3 slot 2\ntrue false"
+      },
+      {
+        "type": "code",
+        "text": "day 2 slot 8\nday 3 slot 2\nfalse true"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏getNext מקדמת עותק חדש, ולכן ‏s2 מתחיל ביום 3 משבצת 1. ‏s3 מצביע על אותו אובייקט כמו ‏s2, ולכן רואה את הקידום."
+      },
+      {
+        "type": "code",
+        "text": "s2 = s1.getNext();    // new: day 3 slot 1\ns1.moveToNext();      // s1: day 3 slot 1\ns2.moveToNext();      // s2 and s3: day 3 slot 2"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "מה יהיה הפלט של התוכנית הבאה?"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "מחלקה לפי פלט",
+    "text": "השלימו את המחלקה כך שהתוכנית תדפיס את הפלט:",
+    "output": "difference 21\n5 boxes 1 units",
+    "codeLines": [
+      {
+        "before": "public class Inventory {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static final int UNITS_PER_BOX = 12;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _boxes;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _units;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Inventory(int boxes, int units) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _boxes = boxes;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _units = units;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public int toUnits() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "_boxes * UNITS_PER_BOX + _units;",
+            "_units * UNITS_PER_BOX + _boxes;",
+            "_boxes + _units;",
+            "_boxes * UNITS_PER_BOX;"
+          ],
+          "answer": "_boxes * UNITS_PER_BOX + _units;"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public int difference(Inventory other) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "Math.abs(toUnits() - other.toUnits());",
+            "toUnits() - other.toUnits();",
+            "Math.abs(_units - other._units);",
+            "Math.abs(toUnits() - toUnits());"
+          ],
+          "answer": "Math.abs(toUnits() - other.toUnits());"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Inventory getNext(int units) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        int total = toUnits() + units;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "new Inventory(total / UNITS_PER_BOX, total % UNITS_PER_BOX);",
+            "new Inventory(total % UNITS_PER_BOX, total / UNITS_PER_BOX);",
+            "new Inventory(_boxes, _units + units);",
+            "this;"
+          ],
+          "answer": "new Inventory(total / UNITS_PER_BOX, total % UNITS_PER_BOX);"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _boxes + \" boxes \" + _units + \" units\";",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class InventoryUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Inventory a = new Inventory(3, 5);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Inventory b = new Inventory(5, 2);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"difference \" + a.difference(b));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(a.getNext(20));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "שתי השיטות נשענות על ‏toUnits: ההפרש נלקח בערך מוחלט, והמלאי החדש מפורק בחזרה לארגזים וליחידות בעזרת חילוק ושארית."
+      },
+      {
+        "type": "code",
+        "text": "a: 3 * 12 + 5 = 41, b: 5 * 12 + 2 = 62    // difference 21\n41 + 20 = 61    // 61 / 12 = 5 boxes, 61 % 12 = 1 units"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את המחלקה כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "התאמת קלט לפלט",
+    "text": "התוכנית קולטת שני מספרים בשורה אחת. בכמה מהקלטים ‏A עד ‏D, שבראש התוכנית, יודפס הפלט?",
+    "output": "lap 7:05",
+    "code": [
+      "public class Lap {\n    private int _minutes;\n    private int _seconds;\n\n    public Lap(int minutes, int seconds) {\n        _minutes = minutes;\n        _seconds = seconds;\n    }\n\n    public Lap getNext(int seconds) {\n        int total = _minutes * 60 + _seconds + seconds;\n        return new Lap(total / 60, total % 60);\n    }\n\n    public String toString() {\n        return \"lap \" + _minutes + \":\" + (_seconds < 10 ? \"0\" : \"\") + _seconds;\n    }\n}",
+      "import java.util.Scanner;\n\n// input A:  1 15\n// input B:  0 75\n// input C:  75 0\n// input D:  2 -45\npublic class LapUser {\n    public static void main(String [] args) {\n        Scanner in = new Scanner(System.in);\n        Lap lap = new Lap(5, 50);\n        int minutes = in.nextInt();\n        int seconds = in.nextInt();\n        System.out.println(lap.getNext(minutes * 60 + seconds));\n    }\n}"
+    ],
+    "options": [
+      "3",
+      "1",
+      "2",
+      "4"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "השיטה מקבלת רק את הסכום בשניות. בשלושה קלטים הסכום הוא 75 שניות, ובקלט ‏C הוא 75 דקות."
+      },
+      {
+        "type": "code",
+        "text": "1 * 60 + 15 = 75      // input A\n0 * 60 + 75 = 75      // input B\n75 * 60 + 0 = 4500    // input C\n2 * 60 - 45 = 75      // input D"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "התוכנית קולטת שני מספרים בשורה אחת. בכמה מהקלטים ‏A עד ‏D, שבראש התוכנית, יודפס הפלט?"
+      }
+    ]
+  }
+];
+
+    /* ══════════════════════════════════════════════════════════════
+       הכנס כאן את שאלות הערבית — אותו מבנה בדיוק
+    ══════════════════════════════════════════════════════════════ */
+    const questionsAr = [
+  {
+    "type": "cloze",
+    "topic": "إكمال ‎getNext مع برامتر",
+    "text": "أكملوا العملية بحيث تُرجع الوقت بعد عدد الساعات الموجود في البرامتر، ويطبع البرنامج المخرجات:",
+    "output": "day 1, 6:00\nday 7, 23:00",
+    "codeLines": [
+      {
+        "before": "public class WeekTime {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static final int HOURS_IN_DAY = 24;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static final int DAYS_IN_WEEK = 7;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _day;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public WeekTime(int day, int hour) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _day = day;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _hour = hour;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public WeekTime getNext(int hours) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        int total = ",
+        "blank": {
+          "options": [
+            "(_day - 1) * HOURS_IN_DAY + _hour + hours;",
+            "_day * HOURS_IN_DAY + _hour + hours;",
+            "(_day - 1) * HOURS_IN_DAY + _hour;",
+            "_hour + hours;"
+          ],
+          "answer": "(_day - 1) * HOURS_IN_DAY + _hour + hours;"
+        },
+        "after": ""
+      },
+      {
+        "before": "        int hour = ",
+        "blank": {
+          "options": [
+            "total % HOURS_IN_DAY;",
+            "total / HOURS_IN_DAY;",
+            "total;",
+            "total % DAYS_IN_WEEK;"
+          ],
+          "answer": "total % HOURS_IN_DAY;"
+        },
+        "after": ""
+      },
+      {
+        "before": "        int day = ",
+        "blank": {
+          "options": [
+            "total / HOURS_IN_DAY % DAYS_IN_WEEK + 1;",
+            "total / HOURS_IN_DAY % DAYS_IN_WEEK;",
+            "total / HOURS_IN_DAY + 1;",
+            "total % DAYS_IN_WEEK + 1;"
+          ],
+          "answer": "total / HOURS_IN_DAY % DAYS_IN_WEEK + 1;"
+        },
+        "after": ""
+      },
+      {
+        "before": "        ",
+        "blank": {
+          "options": [
+            "return new WeekTime(day, hour);",
+            "return new WeekTime(hour, day);",
+            "return this;",
+            "new WeekTime(day, hour);"
+          ],
+          "answer": "return new WeekTime(day, hour);"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return \"day \" + _day + \", \" + _hour + \":00\";",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class WeekTimeUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        WeekTime w = new WeekTime(7, 20);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(w.getNext(10));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(w.getNext(3));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "نعدّ الساعات منذ بداية الأسبوع ونضيف البرامتر. الباقي هو الساعة، والناتج ضمن دورة من 7 هو اليوم. نضيف 1 لأن الأيام تبدأ من 1."
+      },
+      {
+        "type": "code",
+        "text": "total = 6 * 24 + 20 + 10 = 174\nhour = 174 % 24 = 6\nday = 174 / 24 % 7 + 1 = 1"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا العملية بحيث تُرجع الوقت بعد عدد الساعات الموجود في البرامتر، ويطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "التحميل الزائد الذي يستعين بنسخة أخرى",
+    "text": "أكملوا النسخة الثانية من ‏getNext بحيث تستعين بالنسخة الأولى، ويطبع البرنامج المخرجات:",
+    "output": "2 m 5 cm\n4 m 15 cm",
+    "codeLines": [
+      "public class Height {",
+      "    private int _meters;",
+      "    private int _cm;",
+      "",
+      "    public Height(int meters, int cm) {",
+      "        _meters = meters;",
+      "        _cm = cm;",
+      "    }",
+      "",
+      "    public Height getNext(int cm) {",
+      "        int total = _meters * 100 + _cm + cm;",
+      "        return new Height(total / 100, total % 100);",
+      "    }",
+      "",
+      "    public [[1]] getNext(int meters, int cm) {",
+      "        return [[2]];",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _meters + \" m \" + _cm + \" cm\";",
+      "    }",
+      "}",
+      "---",
+      "public class HeightUser {",
+      "    public static void main(String [] args) {",
+      "        Height h = new Height(1, 75);",
+      "        System.out.println(h.getNext(30));",
+      "        System.out.println(h.getNext(2, 40));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "Height",
+          "void",
+          "int",
+          "double"
+        ],
+        "answer": "Height"
+      },
+      {
+        "id": 2,
+        "options": [
+          "getNext(meters * 100 + cm)",
+          "getNext(meters + cm * 100)",
+          "new Height(meters, cm)",
+          "getNext(cm)",
+          "new Height(_meters + meters, _cm + cm)",
+          "getNext(meters * 100) + cm"
+        ],
+        "answer": "getNext(meters * 100 + cm)"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تحوّل النسخة الثانية كل شيء إلى سنتيمترات وتستدعي الأولى، التي تعرف مسبقًا كيف تنتقل إلى المتر التالي. الجمع المباشر للخصائص يترك 115 سنتيمترًا."
+      },
+      {
+        "type": "code",
+        "text": "getNext(2, 40)  ->  getNext(2 * 100 + 40)  ->  getNext(240)\n175 + 240 = 415    // 4 m 15 cm"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا النسخة الثانية من ‏getNext بحيث تستعين بالنسخة الأولى، ويطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "قيمة سالبة في برامتر",
+    "text": "ما هي مخرجات البرنامج التالي?",
+    "code": [
+      "public class Compass {\n    public static final int FULL_CIRCLE = 360;\n    public static final int DEF_DEGREES = 0;\n\n    private int _degrees;\n\n    public Compass(int degrees) {\n        if (degrees >= 0 && degrees < FULL_CIRCLE) {\n            _degrees = degrees;\n        } else {\n            _degrees = DEF_DEGREES;\n        }\n    }\n\n    public Compass getNext(int turn) {\n        return new Compass((_degrees + turn) % FULL_CIRCLE);\n    }\n\n    public String toString() {\n        return \"heading \" + _degrees;\n    }\n}",
+      "public class CompassUser {\n    public static void main(String [] args) {\n        Compass c = new Compass(30);\n        System.out.println(c.getNext(-90));\n    }\n}"
+    ],
+    "options": [
+      "heading 0",
+      "heading 300",
+      "heading -60",
+      "heading 60"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "في Java، الباقي لعدد سالب يكون سالبًا، ولذلك نحصل على سالب 60. تتلقى العملية البنائية قيمة غير صالحة وتختار القيمة الافتراضية."
+      },
+      {
+        "type": "code",
+        "text": "(30 + -90) % 360 = -60    // not valid -> DEF_DEGREES = 0"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "ما هي مخرجات البرنامج التالي?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "تصحيح إلى قيمة سالبة",
+    "text": "أكملوا ‏getNext بحيث تتعامل أيضًا مع انعطاف سلبي، حتى دورة كاملة، ويطبع البرنامج المخرجات:",
+    "output": "heading 300\nheading 75",
+    "codeLines": [
+      "public class Compass {",
+      "    public static final int FULL_CIRCLE = 360;",
+      "    public static final int DEF_DEGREES = 0;",
+      "",
+      "    private int _degrees;",
+      "",
+      "    public Compass(int degrees) {",
+      "        if (degrees >= 0 && degrees < FULL_CIRCLE) {",
+      "            _degrees = degrees;",
+      "        } else {",
+      "            _degrees = DEF_DEGREES;",
+      "        }",
+      "    }",
+      "",
+      "    public Compass getNext(int turn) {",
+      "        return new Compass((_degrees + turn + [[1]]) [[2]] FULL_CIRCLE);",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return \"heading \" + _degrees;",
+      "    }",
+      "}",
+      "---",
+      "public class CompassUser {",
+      "    public static void main(String [] args) {",
+      "        Compass c = new Compass(30);",
+      "        System.out.println(c.getNext(-90));",
+      "        System.out.println(c.getNext(45));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "FULL_CIRCLE",
+          "180",
+          "-FULL_CIRCLE",
+          "0"
+        ],
+        "answer": "FULL_CIRCLE"
+      },
+      {
+        "id": 2,
+        "options": [
+          "%",
+          "/",
+          "-",
+          "*"
+        ],
+        "answer": "%"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "إضافة دورة كاملة لا تغيّر الاتجاه، لكنها تجعل المجموع موجبًا قبل حساب الباقي. وهكذا يتحول سالب 60 إلى 300."
+      },
+      {
+        "type": "code",
+        "text": "(30 - 90 + 360) % 360 = 300    // turn -90\n(30 + 45 + 360) % 360 = 75     // turn 45"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا ‏getNext بحيث تتعامل أيضًا مع انعطاف سلبي، حتى دورة كاملة، ويطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "أي نسخة يتم تشغيلها",
+    "text": "أيّ من السطور التالية، إذا كُتب مكان التعليق ‏new line here، سيطبع المخرجات?",
+    "output": "4 min 30 sec",
+    "code": [
+      "public class Video {\n    private int _minutes;\n    private int _seconds;\n\n    public Video(int minutes, int seconds) {\n        _minutes = minutes;\n        _seconds = seconds;\n    }\n\n    public Video getNext() {\n        return getNext(1);\n    }\n\n    public Video getNext(int seconds) {\n        int total = _minutes * 60 + _seconds + seconds;\n        return new Video(total / 60, total % 60);\n    }\n\n    public Video getNext(int minutes, int seconds) {\n        return getNext(minutes * 60 + seconds);\n    }\n\n    public String toString() {\n        return _minutes + \" min \" + _seconds + \" sec\";\n    }\n}",
+      "public class VideoUser {\n    public static void main(String [] args) {\n        Video v = new Video(3, 50);\n        // new line here\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "System.out.println(v.getNext(40));"
+      },
+      {
+        "type": "code",
+        "text": "System.out.println(v.getNext(1, 40));"
+      },
+      {
+        "type": "code",
+        "text": "System.out.println(v.getNext(4, 30));"
+      },
+      {
+        "type": "code",
+        "text": "System.out.println(v.getNext(40, 0));"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "برامتر واحد يشغّل النسخة الخاصة بالثواني: 230 زائد 40 يساوي 270 ثانية. عند الاستدعاء ببرامترين، الأول هو الدقائق."
+      },
+      {
+        "type": "code",
+        "text": "v.getNext(40)       // 3:50 + 0:40 -> 4 min 30 sec\nv.getNext(1, 40)    // 3:50 + 1:40 -> 5 min 30 sec\nv.getNext(4, 30)    // 3:50 + 4:30 -> 8 min 20 sec"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أيّ من السطور التالية، إذا كُتب مكان التعليق ‏new line here، سيطبع المخرجات?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "اكتشاف خطأ",
+    "text": "لا يطبع البرنامج المخرجات المطلوبة.\nفي أي أسطر يجب استبدال جسم العملية ‏getNext لكي يطبعها?",
+    "output": "q1 = number 17\nq2 = number 18",
+    "code": [
+      "public class QueueNumber {\n    private int _number;\n\n    public QueueNumber(int number) {\n        _number = number;\n    }\n\n    public QueueNumber getNext() {\n        _number = _number + 1;\n        return new QueueNumber(_number);\n    }\n\n    public String toString() {\n        return \"number \" + _number;\n    }\n}",
+      "public class QueueNumberUser {\n    public static void main(String [] args) {\n        QueueNumber q1 = new QueueNumber(17);\n        QueueNumber q2 = q1.getNext();\n        System.out.println(\"q1 = \" + q1);\n        System.out.println(\"q2 = \" + q2);\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "return new QueueNumber(_number + 1);"
+      },
+      {
+        "type": "code",
+        "text": "return this;"
+      },
+      {
+        "type": "code",
+        "text": "_number++;\nreturn this;"
+      },
+      {
+        "type": "code",
+        "text": "return new QueueNumber(_number++);"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "يجب أن تنشئ ‏getNext كائنًا جديدًا من دون تغيير الكائن المُستعلَم عنه. في الشفرة الأصلية، التعويض للصفة يغيّر أيضًا ‏q1."
+      },
+      {
+        "type": "code",
+        "text": "_number = _number + 1;                  // q1 changes too\nreturn new QueueNumber(_number + 1);    // q1 unchanged"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "لا يطبع البرنامج المخرجات المطلوبة.\nفي أي أسطر يجب استبدال جسم العملية ‏getNext لكي يطبعها?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "التحميل الزائد وترتيب الأنواع",
+    "text": "أكملوا البرنامج بحيث يطبع المخرجات:",
+    "output": "total 35.0\ntotal 24.0",
+    "codeLines": [
+      "public class Delivery {",
+      "    private double _fee;",
+      "",
+      "    public Delivery(double fee) {",
+      "        _fee = fee;",
+      "    }",
+      "",
+      "    public double charge(int count, double each) {",
+      "        return count * each + _fee;",
+      "    }",
+      "",
+      "    public double charge(double kg, int perKg) {",
+      "        return kg * perKg;",
+      "    }",
+      "}",
+      "---",
+      "public class DeliveryUser {",
+      "    public static void main(String [] args) {",
+      "        Delivery d = new Delivery(5.0);",
+      "        System.out.println(\"total \" + d.charge([[1]]));",
+      "        System.out.println(\"total \" + d.charge([[2]]));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "3, 10.0",
+          "3.0, 10",
+          "3, 10",
+          "3.0, 10.0"
+        ],
+        "answer": "3, 10.0"
+      },
+      {
+        "id": 2,
+        "options": [
+          "1.5, 16",
+          "1, 16.0",
+          "1.5, 16.0",
+          "16, 1.5"
+        ],
+        "answer": "1.5, 16"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تُختار النسخة وفق ترتيب الأنواع: عدد صحيح ثم عدد حقيقي، أو عدد حقيقي ثم عدد صحيح. عند وجود عددين صحيحين، تكون النسختان ملائمتين، ولا يتم تجميع الاستدعاء."
+      },
+      {
+        "type": "code",
+        "text": "charge(3, 10.0)    // (int, double): 3 * 10.0 + 5.0 = 35.0\ncharge(1.5, 16)    // (double, int): 1.5 * 16 = 24.0\ncharge(3, 10)      // ambiguous - error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا البرنامج بحيث يطبع المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "تتبّع مدمج",
+    "text": "ما هي مخرجات البرنامج التالي?",
+    "code": [
+      "public class Slot {\n    public static final int DAYS = 5;\n    public static final int SLOTS = 8;\n\n    private int _day;\n    private int _slot;\n\n    public Slot(int day, int slot) {\n        _day = day;\n        _slot = slot;\n    }\n\n    public void moveToNext() {\n        if (_slot < SLOTS) {\n            _slot++;\n        } else {\n            _slot = 1;\n            _day = _day % DAYS + 1;\n        }\n    }\n\n    public Slot getNext() {\n        Slot s = new Slot(_day, _slot);\n        s.moveToNext();\n        return s;\n    }\n\n    public boolean equals(Slot other) {\n        return _day == other._day && _slot == other._slot;\n    }\n\n    public boolean before(Slot other) {\n        return _day < other._day || (_day == other._day && _slot < other._slot);\n    }\n\n    public String toString() {\n        return \"day \" + _day + \" slot \" + _slot;\n    }\n}",
+      "public class SlotUser {\n    public static void main(String [] args) {\n        Slot s1 = new Slot(2, 8);\n        Slot s2 = s1.getNext();\n        Slot s3 = s2;\n        s1.moveToNext();\n        s2.moveToNext();\n        System.out.println(s1);\n        System.out.println(s3);\n        System.out.println(s1.equals(s2) + \" \" + s1.before(s3));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "day 3 slot 1\nday 3 slot 2\nfalse true"
+      },
+      {
+        "type": "code",
+        "text": "day 3 slot 1\nday 3 slot 1\ntrue false"
+      },
+      {
+        "type": "code",
+        "text": "day 3 slot 1\nday 3 slot 2\ntrue false"
+      },
+      {
+        "type": "code",
+        "text": "day 2 slot 8\nday 3 slot 2\nfalse true"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تُقدِّم العملية getNext نسخة جديدة، لذلك يبدأ s2 في اليوم 3 والحصة 1. يشير s3 إلى الكائن نفسه الذي يشير إليه s2، ولذلك يرى التقدّم."
+      },
+      {
+        "type": "code",
+        "text": "s2 = s1.getNext();    // new: day 3 slot 1\ns1.moveToNext();      // s1: day 3 slot 1\ns2.moveToNext();      // s2 and s3: day 3 slot 2"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "ما هي مخرجات البرنامج التالي?"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "فئة وفقًا للمخرجات",
+    "text": "أكملوا الفئة بحيث يطبع البرنامج المخرجات:",
+    "output": "difference 21\n5 boxes 1 units",
+    "codeLines": [
+      {
+        "before": "public class Inventory {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static final int UNITS_PER_BOX = 12;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _boxes;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _units;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Inventory(int boxes, int units) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _boxes = boxes;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _units = units;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public int toUnits() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "_boxes * UNITS_PER_BOX + _units;",
+            "_units * UNITS_PER_BOX + _boxes;",
+            "_boxes + _units;",
+            "_boxes * UNITS_PER_BOX;"
+          ],
+          "answer": "_boxes * UNITS_PER_BOX + _units;"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public int difference(Inventory other) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "Math.abs(toUnits() - other.toUnits());",
+            "toUnits() - other.toUnits();",
+            "Math.abs(_units - other._units);",
+            "Math.abs(toUnits() - toUnits());"
+          ],
+          "answer": "Math.abs(toUnits() - other.toUnits());"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Inventory getNext(int units) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        int total = toUnits() + units;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "new Inventory(total / UNITS_PER_BOX, total % UNITS_PER_BOX);",
+            "new Inventory(total % UNITS_PER_BOX, total / UNITS_PER_BOX);",
+            "new Inventory(_boxes, _units + units);",
+            "this;"
+          ],
+          "answer": "new Inventory(total / UNITS_PER_BOX, total % UNITS_PER_BOX);"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _boxes + \" boxes \" + _units + \" units\";",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class InventoryUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Inventory a = new Inventory(3, 5);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Inventory b = new Inventory(5, 2);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"difference \" + a.difference(b));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(a.getNext(20));",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تعتمد العمليتان على ‏toUnits: يُؤخذ الفرق بالقيمة المطلقة، ويُفكَّك المخزون الجديد مجددًا إلى صناديق ووحدات باستخدام القسمة والباقي."
+      },
+      {
+        "type": "code",
+        "text": "a: 3 * 12 + 5 = 41, b: 5 * 12 + 2 = 62    // difference 21\n41 + 20 = 61    // 61 / 12 = 5 boxes, 61 % 12 = 1 units"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا الفئة بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "مطابقة المدخلات بالمخرجات",
+    "text": "يستقبل البرنامج عددين في سطر واحد. في كم من المدخلات A حتى D، الموجودة في بداية البرنامج، ستتم طباعة المخرجات?",
+    "output": "lap 7:05",
+    "code": [
+      "public class Lap {\n    private int _minutes;\n    private int _seconds;\n\n    public Lap(int minutes, int seconds) {\n        _minutes = minutes;\n        _seconds = seconds;\n    }\n\n    public Lap getNext(int seconds) {\n        int total = _minutes * 60 + _seconds + seconds;\n        return new Lap(total / 60, total % 60);\n    }\n\n    public String toString() {\n        return \"lap \" + _minutes + \":\" + (_seconds < 10 ? \"0\" : \"\") + _seconds;\n    }\n}",
+      "import java.util.Scanner;\n\n// input A:  1 15\n// input B:  0 75\n// input C:  75 0\n// input D:  2 -45\npublic class LapUser {\n    public static void main(String [] args) {\n        Scanner in = new Scanner(System.in);\n        Lap lap = new Lap(5, 50);\n        int minutes = in.nextInt();\n        int seconds = in.nextInt();\n        System.out.println(lap.getNext(minutes * 60 + seconds));\n    }\n}"
+    ],
+    "options": [
+      "3",
+      "1",
+      "2",
+      "4"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تستقبل العملية المجموع بالثواني فقط. في ثلاثة مدخلات يكون المجموع 75 ثانية، أما في المدخل C فهو 75 دقيقة."
+      },
+      {
+        "type": "code",
+        "text": "1 * 60 + 15 = 75      // input A\n0 * 60 + 75 = 75      // input B\n75 * 60 + 0 = 4500    // input C\n2 * 60 - 45 = 75      // input D"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "يستقبل البرنامج عددين في سطر واحد. في كم من المدخلات A حتى D، الموجودة في بداية البرنامج، ستتم طباعة المخرجات?"
+      }
+    ]
+  }
+];
+
+    /* ══════════════════════════════════════════════════════════════
+       לוגיקה — אין צורך לשנות כלום מכאן והלאה
+    ══════════════════════════════════════════════════════════════ */
+
+    const ui = {
+      he: {
+        next: (c, t) => c === t - 1 ? 'סיום וראה ציון' : 'לשאלה הבאה',
+        scoreLabel: s => s >= 8 ? 'מצוין!' : s >= 6 ? 'טוב מאוד!' : s >= 4 ? 'לא רע, כדאי לחזור על החומר' : 'כדאי לחזור על החומר',
+        restart: 'התחל מחדש',
+        home: 'חזור לתפריט',
+        qOf: (c, t) => `שאלה ${c} מתוך ${t}`,
+        check: 'בדוק תשובות',
+        mustAnswer: 'יש לבחור תשובה בכל התיבות'
+      },
+      ar: {
+        next: (c, t) => c === t - 1 ? 'إنهاء وعرض النتيجة' : 'السؤال التالي',
+        scoreLabel: s => s >= 8 ? 'ممتاز!' : s >= 6 ? 'جيد جداً!' : s >= 4 ? 'لا بأس، يُنصح بمراجعة المادة' : 'يُنصح بمراجعة المادة',
+        restart: 'ابدأ من جديد',
+        home: 'العودة للقائمة',
+        qOf: (c, t) => `سؤال ${c} من ${t}`,
+        check: 'تحقق من الإجابات',
+        mustAnswer: 'يجب اختيار إجابة في كل الخانات'
+      }
+    };
+
+    /* ── עזרים ── */
+
+    /* ── מסגרות קוד: כל מחלקה במסגרת משלה ── */
+    const FRAME_MARK = '---';
+
+    function frameTitle(raw) {
+      const m = /\bclass\s+([A-Za-z_]\w*)/.exec(raw);
+      return m ? m[1] + '.java' : '';
+    }
+
+    function codeFrame(cls, inner, raw, many) {
+      const t = many ? frameTitle(raw) : '';
+      return (t ? `<div class="code-file">${escHtml(t)}</div>` : '') + `<div class="${cls}">${inner}</div>`;
+    }
+
+    // items: codeLines; renderLine(line, index) -> html; rawOf(line) -> plain text
+    function renderFrames(items, renderLine, rawOf, cls) {
+      const frames = [[]], raws = [[]];
+      items.forEach((line, i) => {
+        if (line === FRAME_MARK) { frames.push([]); raws.push([]); return; }
+        frames[frames.length - 1].push(renderLine(line, i));
+        raws[raws.length - 1].push(rawOf(line));
+      });
+      const many = frames.length > 1;
+      return frames.map((f, k) => codeFrame(cls, f.join(''), raws[k].join('\n'), many)).join('');
+    }
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* ── הכנת שאלות: סדר קבוע, ערבוב אפשרויות בלבד ── */
+
+    function prepMultichoice(q) {
+      const idxs = shuffleArr(q.options.map((_, i) => i));
+      return {
+        ...q,
+        options: idxs.map(i => q.options[i]),
+        answer:  idxs.indexOf(q.answer)
+      };
+    }
+
+    function prepGapselect(q) {
+      return {
+        ...q,
+        gaps: q.gaps.map(g => ({ ...g, options: shuffleArr(g.options) }))
+      };
+    }
+
+    function prepCloze(q) {
+      return {
+        ...q,
+        codeLines: q.codeLines.map(line =>
+          line.blank
+            ? { ...line, blank: { ...line.blank, options: shuffleArr(line.blank.options) } }
+            : line
+        )
+      };
+    }
+
+    function prepareQuiz(questions) {
+      return questions.map(q => {
+        if (q.type === 'gapselect') return prepGapselect(q);
+        if (q.type === 'cloze')     return prepCloze(q);
+        // ברירת מחדל: multichoice (גם שאלות ישנות ללא שדה type)
+        if (q.options) return prepMultichoice(q);
+        return q;
+      });
+    }
+
+    /* ── מצב ── */
+
+    const quiz  = { he: [], ar: [] };
+    const state = { he: { current: 0, score: 0 }, ar: { current: 0, score: 0 } };
+
+    function startQuiz(lang) {
+      const src = lang === 'he' ? questionsHe : questionsAr;
+      quiz[lang] = prepareQuiz(src);
+      state[lang] = { current: 0, score: 0 };
+      document.getElementById('screen-home').style.display = 'none';
+      document.getElementById(`screen-${lang}`).style.display = 'block';
+      render(lang);
+    }
+
+    function goHome() {
+      document.getElementById('screen-he').style.display = 'none';
+      document.getElementById('screen-ar').style.display = 'none';
+      document.getElementById('screen-home').style.display = 'flex';
+    }
+
+    function restartQuiz(lang) {
+      const src = lang === 'he' ? questionsHe : questionsAr;
+      quiz[lang] = prepareQuiz(src);
+      state[lang] = { current: 0, score: 0 };
+      render(lang);
+    }
+
+    function nextQ(lang) { state[lang].current++; render(lang); }
+
+    /* ── בניית טקסטים ── */
+
+    function buildText(text) {
+      if (!text) return '';
+      return String(text).split('\n').map(line =>
+        `<span class="q-text-line">${escHtml(line)}</span>`
+      ).join('');
+    }
+
+    function buildExplanation(lines) {
+      return (lines || []).map(l =>
+        l.type === 'code'
+          ? `<span class="exp-code">${escHtml(l.text)}</span>`
+          : `<span class="exp-line">${escHtml(l.text)}</span>`
+      ).join('');
+    }
+
+    function buildOption(o) {
+      // אפשרות מסוג קוד — תומכת בירידות שורה ורווחים
+      if (typeof o === 'object' && o !== null && o.type === 'code') {
+        return `<span class="opt-code">${escHtml(o.text).replace(/\n/g, '<br>')}</span>`;
+      }
+      const text = typeof o === 'string' ? o : String(o);
+      const clean = text.replace(/\u200f/g, '').trim();
+      // עברית או ערבית — RTL
+      const isRtl = /^[\u0590-\u05FF\u0600-\u06FF\uFB1D-\uFB4F]/.test(clean);
+      if (isRtl) {
+        return `<span class="opt-text-he">${escHtml(text)}</span>`;
+      }
+      // קוד / אנגלית — LTR
+      return `<span class="opt-code" style="background:none;padding:0;">${escHtml(text)}</span>`;
+    }
+
+    /* ── רינדור ראשי ── */
+
+    function render(lang) {
+      const questions = quiz[lang];
+      const s = state[lang], t = ui[lang], total = questions.length;
+      const app = document.getElementById(`app-${lang}`);
+
+      if (s.current >= total) {
+        app.innerHTML = `<div class="score-box">
+          <div class="score-num">${s.score}/${total}</div>
+          <div class="score-label">${t.scoreLabel(s.score)}</div>
+          <div class="score-actions">
+            <button class="restart-btn" onclick="restartQuiz('${lang}')">${t.restart}</button>
+            <button class="home-return-btn" onclick="goHome()">${t.home}</button>
+          </div>
+        </div>`;
+        return;
+      }
+
+      const q   = questions[s.current];
+      const pct = (s.current / total * 100).toFixed(0);
+
+      let bodyHTML = '';
+      if      (q.type === 'gapselect') bodyHTML = renderGapselect(q, lang);
+      else if (q.type === 'cloze')     bodyHTML = renderCloze(q, lang);
+      else                             bodyHTML = renderMultichoice(q, lang);
+
+      const outputBlock = q.output
+        ? `<div class="output-block">${escHtml(q.output)}</div>`
+        : '';
+      const text2Block = q.text2
+        ? `<div class="q-text">${buildText(q.text2)}</div>`
+        : '';
+
+      app.innerHTML = `
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div class="q-card">
+          <div class="q-meta">
+            <span class="q-num-badge">${t.qOf(s.current + 1, total)}</span>
+            <span class="q-topic">${escHtml(q.topic || '')}</span>
+          </div>
+          <div class="q-text">${buildText(q.text)}</div>
+          ${outputBlock}
+          ${text2Block}
+          ${bodyHTML}
+          <div class="explanation" id="exp-${lang}">${buildExplanation(q.explanation)}</div>
+          <button class="next-btn" id="nxt-${lang}" onclick="nextQ('${lang}')">${t.next(s.current, total)}</button>
+        </div>`;
+    }
+
+    function showExplanation(lang, correct) {
+      document.getElementById(`exp-${lang}`).classList.add('show');
+      document.getElementById(`nxt-${lang}`).classList.add('show');
+      if (correct) state[lang].score++;
+    }
+
+    /* ── multichoice ── */
+
+    function renderMultichoice(q, lang) {
+      const letters = lang === 'he' ? ['א', 'ב', 'ג', 'ד', 'ה'] : ['أ', 'ب', 'ج', 'د', 'هـ'];
+      const frames = Array.isArray(q.code) ? q.code : (q.code ? [q.code] : []);
+      const codeBlock = frames
+        .map(c => codeFrame('code-block', escHtml(c), c, frames.length > 1)).join('');
+      const opts = q.options.map((o, i) =>
+        `<button class="opt" onclick="chooseOpt('${lang}',${i})">
+           <span class="opt-letter">${letters[i]}.</span>${buildOption(o)}
+         </button>`
+      ).join('');
+      return `${codeBlock}<div class="options" id="opts-${lang}">${opts}</div>`;
+    }
+
+    function chooseOpt(lang, idx) {
+      const q    = quiz[lang][state[lang].current];
+      const opts = document.querySelectorAll(`#opts-${lang} .opt`);
+      opts.forEach(o => o.classList.add('disabled'));
+      const correct = (idx === q.answer);
+      opts[idx].classList.add(correct ? 'correct' : 'wrong');
+      if (!correct) opts[q.answer].classList.add('correct');
+      showExplanation(lang, correct);
+    }
+
+    /* ── gapselect ── */
+
+    function renderGapselect(q, lang) {
+      const gapMap = {};
+      q.gaps.forEach(g => { gapMap[g.id] = g; });
+
+      const lines = renderFrames(q.codeLines, line => {
+        const replaced = escHtml(line).replace(/\[\[(\d+)\]\]/g, (_, id) => {
+          const gap = gapMap[parseInt(id)];
+          const opts = ['<option value="" selected disabled>?</option>']
+            .concat(gap.options.map(o => `<option value="${escHtml(o)}">${escHtml(o)}</option>`))
+            .join('');
+          return `<select class="gap-select" id="gap-${lang}-${id}">${opts}</select>`;
+        });
+        return `<span class="code-line">${replaced}</span>`;
+      }, line => line, 'gap-code-block');
+
+      return `
+        ${lines}
+        <button class="gap-check-btn" id="gap-check-${lang}" onclick="checkGaps('${lang}')">${ui[lang].check}</button>`;
+    }
+
+    function checkGaps(lang) {
+      const q = quiz[lang][state[lang].current];
+      const unanswered = q.gaps.some(gap => {
+        const sel = document.getElementById(`gap-${lang}-${gap.id}`);
+        return sel && sel.value === '';
+      });
+      if (unanswered) { alert(ui[lang].mustAnswer); return; }
+
+      let allCorrect = true;
+      q.gaps.forEach(gap => {
+        const sel = document.getElementById(`gap-${lang}-${gap.id}`);
+        if (!sel) return;
+        sel.disabled = true;
+        if (sel.value === gap.answer) {
+          sel.classList.add('correct-gap');
+        } else {
+          sel.classList.add('wrong-gap');
+          allCorrect = false;
+        }
+      });
+      document.getElementById(`gap-check-${lang}`).disabled = true;
+      showExplanation(lang, allCorrect);
+    }
+
+    /* ── cloze ── */
+
+    function renderCloze(q, lang) {
+      const lines = renderFrames(q.codeLines, (line, li) => {
+        if (!line.blank) {
+          return `<span class="cloze-line">${escHtml(line.before)}${escHtml(line.after)}</span>`;
+        }
+        const id = `cloze-${lang}-${li}`;
+        const opts = ['<option value="" selected disabled>?</option>']
+          .concat(line.blank.options.map(o =>
+            `<option value="${escHtml(o)}">${escHtml(o)}</option>`
+          )).join('');
+        return `<span class="cloze-line">${escHtml(line.before)}<select class="cloze-select" id="${id}">${opts}</select>${escHtml(line.after)}</span>`;
+      }, line => (line.before || '') + (line.after || ''), 'cloze-block');
+
+      return `
+        ${lines}
+        <button class="gap-check-btn" id="cloze-check-${lang}" onclick="checkCloze('${lang}')">${ui[lang].check}</button>`;
+    }
+
+    function checkCloze(lang) {
+      const q = quiz[lang][state[lang].current];
+      const blanks = q.codeLines
+        .map((line, li) => ({ line, li }))
+        .filter(x => x.line.blank);
+
+      const unanswered = blanks.some(x => {
+        const sel = document.getElementById(`cloze-${lang}-${x.li}`);
+        return sel && sel.value === '';
+      });
+      if (unanswered) { alert(ui[lang].mustAnswer); return; }
+
+      let allCorrect = true;
+      blanks.forEach(x => {
+        const sel = document.getElementById(`cloze-${lang}-${x.li}`);
+        if (!sel) return;
+        sel.disabled = true;
+        if (sel.value === x.line.blank.answer) {
+          sel.classList.add('correct-gap');
+        } else {
+          sel.classList.add('wrong-gap');
+          allCorrect = false;
+        }
+      });
+      document.getElementById(`cloze-check-${lang}`).disabled = true;
+      showExplanation(lang, allCorrect);
+    }
+
+  </script>
+</body>
+
+</html>

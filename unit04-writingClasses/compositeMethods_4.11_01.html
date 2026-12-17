@@ -1,0 +1,3166 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║      תבנית v2 — שאלון Java עם 3 סוגי שאלות                     ║
+  ║      multichoice / gapselect / cloze                             ║
+  ║                                                                  ║
+  ║  נתמך ע"י quiz_builder_tool.html — פלייסהולדרים:                ║
+  ║  01, #7F77DD/LIGHT/DARK/BORDER,               ║
+  ║  Practice unit 4.11, Practice unit 4.11, questionsHe, questionsAr          ║
+  ║                                                                  ║
+  ║  מבנה שאלה multichoice:                                          ║
+  ║  { type:"multichoice", topic, text, code|[code,...]|null,        ║
+  ║    options:[ "טקסט" | {type:"code",text:"..."} ],               ║
+  ║    answer:0, explanation:[{type:"he"|"code",text}] }             ║
+  ║                                                                  ║
+  ║  מבנה שאלה gapselect:                                            ║
+  ║  { type:"gapselect", topic, text, output?, text2?,               ║
+  ║    codeLines:[ "שורת קוד עם [[1]]" ],                           ║
+  ║    gaps:[{id:1,options:[...],answer:"..."}], explanation }       ║
+  ║                                                                  ║
+  ║  מבנה שאלה cloze:                                                ║
+  ║  { type:"cloze", topic, text, output?, text2?,                   ║
+  ║    codeLines:[ {before, blank:{options,answer}|null, after} ],   ║
+  ║    explanation }                                                 ║
+  ║                                                                  ║
+  ║  כמה מחלקות — כל מחלקה במסגרת משלה:                              ║
+  ║  code: מערך של מחרוזות, מחרוזת לכל מחלקה.                        ║
+  ║  codeLines: איבר "---" פותח מסגרת חדשה (gapselect וגם cloze).    ║
+  ║  כשיש יותר ממסגרת אחת, מעל כל מסגרת מופיע שם הקובץ (Dog.java),   ║
+  ║  לפי "class X" הראשון בה.                                        ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice unit 4.11 — רמה 01</title>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    :root {
+      --color-main:   #7F77DD;
+      --color-light:  #EEEDFE;
+      --color-dark:   #3C3489;
+      --color-border: #CECBF6;
+    }
+
+    /* ── מסך פתיחה ── */
+    #screen-home {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 80vh; text-align: center;
+    }
+    .home-icon { font-size: 48px; margin-bottom: 1.2rem; }
+    .home-title-he { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; direction: rtl; }
+    .home-title-ar { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.5rem; direction: rtl; }
+    .home-sub { font-size: 13px; color: #888; margin-bottom: 1rem; line-height: 1.8; }
+    .home-sub .he { display: block; direction: rtl; }
+    .home-sub .ar { display: block; direction: rtl; }
+    .home-level-badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 3px 14px; border-radius: 20px;
+      background: var(--color-light); color: var(--color-dark);
+      border: 1px solid var(--color-border);
+      margin-top: 0.6rem; margin-bottom: 2.5rem;
+    }
+    .lang-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .lang-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 22px 36px; border: 2px solid #ddd; border-radius: 14px;
+      background: #fff; cursor: pointer; font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s; min-width: 160px;
+    }
+    .lang-btn:hover { border-color: var(--color-main); box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    .lang-btn .lang-name { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+    .lang-btn .lang-sub  { font-size: 11px; color: #aaa; }
+
+    /* ── מסכי שאלון ── */
+    #screen-he, #screen-ar { display: none; }
+    .quiz-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, var(--color-dark), var(--color-main)); color: #fff;
+      padding: 18px 24px; border-radius: 12px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .quiz-title { font-size: 18px; font-weight: 700; color: #fff; direction: rtl; }
+    .quiz-title .level-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 20px;
+      background: rgba(255,255,255,0.2); color: #fff;
+      margin-right: 8px; vertical-align: middle;
+    }
+    .back-btn {
+      font-size: 12px; color: #fff; background: none;
+      border: 1px solid rgba(255,255,255,0.4); border-radius: 6px;
+      padding: 4px 12px; cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.15); }
+
+    .progress-bar-bg { height: 4px; background: #ddd; border-radius: 2px; margin-bottom: 1.5rem; }
+    .progress-bar-fill { height: 4px; background: var(--color-main); border-radius: 2px; transition: width 0.4s; }
+
+    .q-card {
+      background: #fff; border: 1px solid #E2E4F3;
+      border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .q-num-badge { font-size: 12px; color: #888; }
+    .q-topic { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--color-main); color: #fff; font-weight: 500; }
+
+    .q-text { font-size: 15px; margin-bottom: 12px; line-height: 1.8; }
+    .q-text-line { display: block; direction: rtl; text-align: right; }
+
+    .code-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; white-space: pre; overflow-x: auto;
+      line-height: 1.7; direction: ltr; text-align: left;
+    }
+
+    /* בלוק פלט רצוי — LTR תמיד */
+    .output-block {
+      background: #fff; border: 1px dashed var(--color-border); border-radius: 8px;
+      padding: 10px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 12px; white-space: pre; overflow-x: auto;
+      line-height: 1.7; direction: ltr; text-align: left;
+      color: var(--color-dark);
+    }
+
+    /* ── אפשרויות multichoice ── */
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt {
+      display: flex; flex-direction: row; align-items: center; gap: 10px;
+      padding: 10px 14px; border: 1.5px solid #E2E4F3; border-radius: 9px;
+      cursor: pointer; font-size: 14px; background: transparent;
+      width: 100%; direction: rtl; text-align: right;
+      font-family: 'Courier New', monospace; color: #1a1a1a; transition: background 0.15s;
+    }
+    .opt:hover:not(.disabled) { background: #f8f8f8; }
+    .opt.correct { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+    .opt.wrong   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+    .opt.disabled { pointer-events: none; }
+    .opt-letter { font-size: 12px; font-weight: 700; min-width: 22px; color: var(--color-main); font-family: 'Segoe UI', Arial, sans-serif; flex-shrink: 0; }
+    .opt-text-he {
+      direction: rtl; text-align: right; flex: 1;
+      unicode-bidi: embed; font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .opt-code {
+      background-color: #f5f5f5; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Courier New', monospace; font-size: 13px;
+      white-space: pre-wrap; word-break: break-word;
+      direction: ltr; text-align: left; flex: 1;
+      display: inline-block; text-align: left; direction: ltr;
+    }
+
+    /* ── gapselect ── */
+    .gap-code-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; direction: ltr; text-align: left;
+      line-height: 2.2; overflow-x: auto;
+    }
+    .gap-code-block .code-line { display: block; white-space: pre; }
+    /* שם הקובץ מעל מסגרת, כשבשאלה יש כמה מחלקות */
+    .code-file {
+      font-family: 'Courier New', monospace; font-size: 12px; font-weight: 700;
+      color: var(--color-dark); direction: ltr; text-align: left; margin: 0 2px 3px;
+    }
+    .gap-select, .cloze-select {
+      font-family: 'Courier New', monospace; font-size: 13px;
+      padding: 1px 4px; border: 1px solid var(--color-border);
+      border-radius: 4px; background: var(--color-light);
+      color: var(--color-dark); cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .gap-select:focus, .cloze-select:focus { outline: none; border-color: var(--color-main); }
+    .gap-select.correct-gap, .cloze-select.correct-gap { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+    .gap-select.wrong-gap,   .cloze-select.wrong-gap   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+    .gap-select:disabled, .cloze-select:disabled { cursor: not-allowed; }
+
+    .gap-check-btn {
+      margin-top: 0.75rem; padding: 8px 20px;
+      border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 13px;
+      color: var(--color-dark); font-family: inherit;
+    }
+    .gap-check-btn:hover { background: var(--color-light); }
+    .gap-check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── cloze ── */
+    .cloze-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; direction: ltr; text-align: left;
+      line-height: 2.4; overflow-x: auto;
+    }
+    .cloze-line { display: block; white-space: pre; }
+
+    /* ── הסבר ── */
+    .explanation {
+      display: none; margin-top: 12px; padding: 10px 14px;
+      font-size: 13px; color: #555; line-height: 2;
+      border-right: 3px solid var(--color-main);
+      background: #f8f8f8; direction: rtl; text-align: right;
+    }
+    .explanation.show { display: block; }
+    .exp-line { display: block; direction: rtl; text-align: right; }
+    .exp-code {
+      display: block; direction: ltr; text-align: left;
+      font-family: 'Courier New', monospace; font-size: 12px;
+      background: #fff; padding: 3px 8px; border-radius: 4px; margin: 2px 0;
+      white-space: pre-wrap;
+    }
+
+    .next-btn {
+      display: none; margin-top: 1rem; padding: 10px 22px;
+      border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px;
+      color: var(--color-dark); font-family: inherit;
+    }
+    .next-btn:hover { background: var(--color-light); }
+    .next-btn.show  { display: inline-block; }
+
+    .score-box { text-align: center; padding: 3rem 1rem; }
+    .score-num { font-size: 56px; font-weight: 500; color: #1a1a1a; }
+    .score-label { font-size: 16px; color: #666; margin-top: 8px; }
+    .score-actions { display: flex; gap: 12px; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+    .restart-btn {
+      padding: 10px 28px; border: 1px solid #ccc; border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: #1a1a1a;
+    }
+    .restart-btn:hover { background: #f5f5f5; }
+    .home-return-btn {
+      padding: 10px 28px; border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: var(--color-dark);
+    }
+    .home-return-btn:hover { background: var(--color-light); }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- מסך פתיחה -->
+    <div id="screen-home">
+      <div class="home-icon">💻</div>
+      <div class="home-title-he">Practice unit 4.11</div>
+      <div class="home-title-ar"></div>
+      <div class="home-sub">
+        <span class="he">10 שאלות עם הסברים מפורטים</span>
+        <span class="ar">١٠ أسئلة مع شرح مفصّل</span>
+      </div>
+      <div class="home-level-badge">רמה 01 &nbsp;|&nbsp; المستوى 01</div>
+      <div class="lang-buttons">
+        <button class="lang-btn" onclick="startQuiz('he')">
+          <span class="lang-name">עברית</span>
+          <span class="lang-sub">Hebrew</span>
+        </button>
+        <button class="lang-btn" onclick="startQuiz('ar')">
+          <span class="lang-name">العربية</span>
+          <span class="lang-sub">Arabic</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- מסך עברית -->
+    <div id="screen-he" dir="rtl">
+      <div class="quiz-header">
+        <h1 class="quiz-title">
+          <span class="level-tag">רמה 01</span>
+          Practice unit 4.11
+        </h1>
+        <button class="back-btn" onclick="goHome()">חזור לתפריט</button>
+      </div>
+      <div id="app-he"></div>
+    </div>
+
+    <!-- מסך ערבית -->
+    <div id="screen-ar" dir="rtl">
+      <div class="quiz-header">
+        <h1 class="quiz-title">
+          <span class="level-tag">المستوى 01</span>
+          Practice unit 4.11
+        </h1>
+        <button class="back-btn" onclick="goHome()">العودة للقائمة</button>
+      </div>
+      <div id="app-ar"></div>
+    </div>
+
+  </div>
+
+  <script>
+
+    /* ══════════════════════════════════════════════════════════════
+       הכנס כאן את שאלות העברית
+    ══════════════════════════════════════════════════════════════ */
+    const questionsHe = [
+  {
+    "type": "multichoice",
+    "topic": "שיטה של התכונה",
+    "text": "המחלקה ‏TimeTick מוצגת רק דרך התיעוד שלה, והמחלקה ‏SafetyDrill משתמשת בה כתכונה.\nבאיזו שיטה של ‏TimeTick כדאי להשתמש כדי לממש את ‏getEndTime?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class TimeTick {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public TimeTick(int hour, int minute) { ... }\n\n    /**\n     * Returns a new TimeTick that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new TimeTick, minutes later\n     */\n    public TimeTick getNext(int minutes) { ... }\n\n    /**\n     * Checks whether this time is before the given time.\n     * @param t the time to compare with\n     * @return true if this time is before t\n     */\n    public boolean before(TimeTick t) { ... }\n\n    /**\n     * Returns the number of minutes between this time and the given time.\n     * @param t the other time\n     * @return the number of minutes between the two times (0 or more)\n     */\n    public int difference(TimeTick t) { ... }\n\n    /**\n     * Returns the number of minutes since midnight.\n     * @return the number of minutes since midnight\n     */\n    public int minFromMid() { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class SafetyDrill {\n    private String _title;\n    private TimeTick _start;\n    private int _length;    // minutes\n\n    public SafetyDrill(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new TimeTick(hour, minute);\n        _length = length;\n    }\n\n    public TimeTick getEndTime() {\n        // the end time is _length minutes after _start\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "getNext(int minutes)"
+      },
+      {
+        "type": "code",
+        "text": "difference(TimeTick t)"
+      },
+      {
+        "type": "code",
+        "text": "minFromMid()"
+      },
+      {
+        "type": "code",
+        "text": "before(TimeTick t)"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "שעת הסיום היא ‏‎_length דקות אחרי ‏‎_start. השיטה ‏getNext מחזירה זמן חדש במרחק הדקות שמקבלת, ולכן היא מחשבת את שעת הסיום."
+      },
+      {
+        "type": "code",
+        "text": "return _start.getNext(_length);"
+      },
+      {
+        "type": "code",
+        "text": "difference(TimeTick t)    // returns minutes between two times, not a new TimeTick"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "המחלקה ‏TimeTick מוצגת רק דרך התיעוד שלה, והמחלקה ‏SafetyDrill משתמשת בה כתכונה.\nבאיזו שיטה של ‏TimeTick כדאי להשתמש כדי לממש את ‏getEndTime?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "ערך של שעת הסיום",
+    "text": "מה יהיה פלט התוכנית?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class HourDot {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public HourDot(int hour, int minute) { ... }\n\n    /**\n     * Returns a new HourDot that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new HourDot, minutes later\n     */\n    public HourDot getNext(int minutes) { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class OperaNight {\n    private String _title;\n    private HourDot _start;\n    private int _length;    // minutes\n\n    public OperaNight(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new HourDot(hour, minute);\n        _length = length;\n    }\n\n    public HourDot getEndTime() {\n        return _start.getNext(_length);\n    }\n}",
+      "public class OperaNightUser {\n    public static void main(String [] args) {\n        OperaNight c = new OperaNight(\"Carmen\", 19, 30, 150);\n        System.out.println(\"ends at \" + c.getEndTime());\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "ends at 22:00"
+      },
+      {
+        "type": "code",
+        "text": "ends at 21:20"
+      },
+      {
+        "type": "code",
+        "text": "ends at 19:30"
+      },
+      {
+        "type": "code",
+        "text": "ends at 22:30"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏getEndTime מפעילה את ‏getNext על שעת ההתחלה עם משך האופרה. 150 דקות הן שעתיים ו-30 דקות, ולא שעה ו-50 דקות."
+      },
+      {
+        "type": "code",
+        "text": "19:30 + 150 min = 19:30 + 2 h 30 min = 22:00"
+      },
+      {
+        "type": "code",
+        "text": "19:30 + 1 h 50 min = 21:20    // wrong: 150 min = 2 h 30 min"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "מה יהיה פלט התוכנית?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "‏getEndTime לא משנה את האירוע",
+    "text": "מה יהיה פלט התוכנית?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class TimePin {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public TimePin(int hour, int minute) { ... }\n\n    /**\n     * Returns a new TimePin that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new TimePin, minutes later\n     */\n    public TimePin getNext(int minutes) { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class Lab {\n    private String _title;\n    private TimePin _start;\n    private int _length;    // minutes\n\n    public Lab(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new TimePin(hour, minute);\n        _length = length;\n    }\n\n    public TimePin getEndTime() {\n        return _start.getNext(_length);\n    }\n\n    public String toString() {\n        return _title + \" at \" + _start;\n    }\n}",
+      "public class LabUser {\n    public static void main(String [] args) {\n        Lab s = new Lab(\"Biology\", 8, 45, 100);\n        System.out.println(\"end \" + s.getEndTime());\n        System.out.println(s);\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "end 10:25\nBiology at 08:45"
+      },
+      {
+        "type": "code",
+        "text": "end 10:25\nBiology at 10:25"
+      },
+      {
+        "type": "code",
+        "text": "end 09:45\nBiology at 08:45"
+      },
+      {
+        "type": "code",
+        "text": "end 08:45\nBiology at 08:45"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏getNext מחזירה אובייקט חדש ואינה משנה את הזמן שעליו הופעלה. לכן שעת ההתחלה של המעבדה נשארת 08:45 גם אחרי הזימון."
+      },
+      {
+        "type": "code",
+        "text": "s.getEndTime()    // a new object: 10:25\n_start            // still 08:45"
+      },
+      {
+        "type": "code",
+        "text": "Biology at 10:25    // wrong: getNext does not move _start"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "מה יהיה פלט התוכנית?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "גישה לתכונה מבחוץ",
+    "text": "איזו מהשורות הבאות תיצור שגיאת קומפילציה אם תיכתב במקום ההערה ‏new line here?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class WallTime {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public WallTime(int hour, int minute) { ... }\n\n    /**\n     * Returns the hour.\n     * @return the hour (0-23)\n     */\n    public int getHour() { ... }\n\n    /**\n     * Returns a new WallTime that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new WallTime, minutes later\n     */\n    public WallTime getNext(int minutes) { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class Interview {\n    private String _title;\n    private WallTime _start;\n    private int _length;    // minutes\n\n    public Interview(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new WallTime(hour, minute);\n        _length = length;\n    }\n\n    public int getLength() {\n        return _length;\n    }\n\n    public WallTime getEndTime() {\n        return _start.getNext(_length);\n    }\n}",
+      "public class InterviewUser {\n    public static void main(String [] args) {\n        Interview m = new Interview(\"team\", 14, 20, 40);\n        // new line here\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "WallTime end = m._start.getNext(m.getLength());"
+      },
+      {
+        "type": "code",
+        "text": "WallTime end = m.getEndTime();"
+      },
+      {
+        "type": "code",
+        "text": "System.out.println(m.getEndTime());"
+      },
+      {
+        "type": "code",
+        "text": "int h = m.getEndTime().getHour();"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "התכונה ‏‎_start היא ‏private, ולכן אין גישה אליה מחוץ למחלקה ‏Interview. את שעת הסיום מבקשים מהאובייקט בעזרת ‏getEndTime."
+      },
+      {
+        "type": "code",
+        "text": "m._start    // error: _start has private access in Interview"
+      },
+      {
+        "type": "code",
+        "text": "int h = m.getEndTime().getHour();    // compiles: getHour is public"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "איזו מהשורות הבאות תיצור שגיאת קומפילציה אם תיכתב במקום ההערה ‏new line here?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "הצהרות השיטות",
+    "text": "המחלקה ‏MinuteMark מוצגת רק דרך התיעוד שלה.\nהשלימו את הסוג המוחזר בכל הצהרה כך שהתוכנית תדפיס את הפלט:",
+    "output": "end 10:50\noverlap false\ngap 40",
+    "codeLines": [
+      "// API only - the code is not given",
+      "/**",
+      " * A time of day on a 24-hour clock, shown as HH:MM.",
+      " */",
+      "public class MinuteMark {",
+      "",
+      "    /**",
+      "     * Constructs a time with the given hour and minute.",
+      "     * @param hour the hour (0-23)",
+      "     * @param minute the minute (0-59)",
+      "     */",
+      "    public MinuteMark(int hour, int minute) { ... }",
+      "",
+      "    /**",
+      "     * Returns a new MinuteMark that is the given number of minutes later.",
+      "     * After 23:59 the time continues from 00:00.",
+      "     * @param minutes the number of minutes to add (0 or more)",
+      "     * @return a new MinuteMark, minutes later",
+      "     */",
+      "    public MinuteMark getNext(int minutes) { ... }",
+      "",
+      "    /**",
+      "     * Checks whether this time is before the given time.",
+      "     * @param t the time to compare with",
+      "     * @return true if this time is before t",
+      "     */",
+      "    public boolean before(MinuteMark t) { ... }",
+      "",
+      "    /**",
+      "     * Checks whether this time is after the given time.",
+      "     * @param t the time to compare with",
+      "     * @return true if this time is after t",
+      "     */",
+      "    public boolean after(MinuteMark t) { ... }",
+      "",
+      "    /**",
+      "     * Returns the number of minutes between this time and the given time.",
+      "     * @param t the other time",
+      "     * @return the number of minutes between the two times (0 or more)",
+      "     */",
+      "    public int difference(MinuteMark t) { ... }",
+      "",
+      "    /**",
+      "     * Returns the time as HH:MM.",
+      "     * @return the time as HH:MM",
+      "     */",
+      "    public String toString() { ... }",
+      "}",
+      "---",
+      "public class BalletShow {",
+      "    private String _title;",
+      "    private MinuteMark _start;",
+      "    private int _length;    // minutes",
+      "",
+      "    public BalletShow(String title, int hour, int minute, int length) {",
+      "        _title = title;",
+      "        _start = new MinuteMark(hour, minute);",
+      "        _length = length;",
+      "    }",
+      "",
+      "    public [[1]] getEndTime() {",
+      "        return _start.getNext(_length);",
+      "    }",
+      "",
+      "    public [[2]] overlap(BalletShow r) {",
+      "        return _start.after(r._start) && _start.before(r.getEndTime()) ||",
+      "               r._start.after(_start) && r._start.before(getEndTime());",
+      "    }",
+      "",
+      "    public boolean before(BalletShow r) {",
+      "        return _start.before(r._start);",
+      "    }",
+      "",
+      "    public [[3]] difference(BalletShow r) {",
+      "        int diff;",
+      "        if (overlap(r)) {",
+      "            diff = 0;",
+      "        } else if (before(r)) {",
+      "            // this one is first",
+      "            diff = getEndTime().difference(r._start);",
+      "        } else {",
+      "            // the parameter is first",
+      "            diff = r.getEndTime().difference(_start);",
+      "        }",
+      "        return diff;",
+      "    }",
+      "}",
+      "---",
+      "public class BalletShowUser {",
+      "    public static void main(String [] args) {",
+      "        BalletShow r1 = new BalletShow(\"scene 1\", 10, 0, 50);",
+      "        BalletShow r2 = new BalletShow(\"scene 2\", 11, 30, 40);",
+      "        System.out.println(\"end \" + r1.getEndTime());",
+      "        System.out.println(\"overlap \" + r1.overlap(r2));",
+      "        System.out.println(\"gap \" + r1.difference(r2));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "MinuteMark",
+          "BalletShow",
+          "int",
+          "void"
+        ],
+        "answer": "MinuteMark"
+      },
+      {
+        "id": 2,
+        "options": [
+          "boolean",
+          "int",
+          "MinuteMark",
+          "void"
+        ],
+        "answer": "boolean"
+      },
+      {
+        "id": 3,
+        "options": [
+          "int",
+          "double",
+          "boolean",
+          "MinuteMark"
+        ],
+        "answer": "int"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "שעת הסיום היא זמן, ולכן מסוג ‏MinuteMark. חפיפה היא תשובת כן או לא, והמרווח הוא מספר דקות שלם — עם ‏double יודפס ‏40.0."
+      },
+      {
+        "type": "code",
+        "text": "public MinuteMark getEndTime()\npublic boolean overlap(BalletShow r)\npublic int difference(BalletShow r)"
+      },
+      {
+        "type": "code",
+        "text": "public double difference(BalletShow r)    // the int is widened\n// output: end 10:50\n// output: overlap false\n// output: gap 40.0"
+      }
+    ],
+    "code": null,
+    "textParts": [
+      {
+        "type": "he",
+        "text": "המחלקה ‏MinuteMark מוצגת רק דרך התיעוד שלה.\nהשלימו את הסוג המוחזר בכל הצהרה כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "השלמת ‏getEndTime וזימונה",
+    "text": "המחלקה ‏TimeMark מוצגת רק דרך התיעוד שלה.\nהשלימו את המחלקה ואת התוכנית כך שתדפיס את הפלט:",
+    "output": "end 17:15",
+    "codeLines": [
+      {
+        "before": "// API only - the code is not given",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "/**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": " * A time of day on a 24-hour clock, shown as HH:MM.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": " */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "public class TimeMark {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Constructs a time with the given hour and minute.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param hour the hour (0-23)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param minute the minute (0-59)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public TimeMark(int hour, int minute) { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Returns a new TimeMark that is one minute later.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * After 23:59 the time continues from 00:00.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @return a new TimeMark, one minute later",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public TimeMark getNext() { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Returns a new TimeMark that is the given number of minutes later.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * After 23:59 the time continues from 00:00.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param minutes the number of minutes to add (0 or more)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @return a new TimeMark, minutes later",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public TimeMark getNext(int minutes) { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Returns the time as HH:MM.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @return the time as HH:MM",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class RadioShow {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _title;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private TimeMark _start;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _length;    // minutes",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public RadioShow(String title, int hour, int minute, int length) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _title = title;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _start = new TimeMark(hour, minute);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _length = length;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public TimeMark getEndTime() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "_start.getNext(_length);",
+            "_start.getNext();",
+            "_start;",
+            "getNext(_length);"
+          ],
+          "answer": "_start.getNext(_length);"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class RadioShowUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        RadioShow w = new RadioShow(",
+        "blank": {
+          "options": [
+            "\"AI tools\", 16, 40, 35",
+            "\"AI tools\", 40, 16, 35",
+            "16, 40, 35, \"AI tools\"",
+            "\"AI tools\", 16, 40, 45"
+          ],
+          "answer": "\"AI tools\", 16, 40, 35"
+        },
+        "after": ");"
+      },
+      {
+        "before": "        TimeMark end = ",
+        "blank": {
+          "options": [
+            "w.getEndTime();",
+            "getEndTime(w);",
+            "w.getEndTime;",
+            "w.getEndTime().getNext();"
+          ],
+          "answer": "w.getEndTime();"
+        },
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"end \" + end);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "הערכים בזימון הבנאי באים לפי סדר הפרמטרים. במחלקה מפעילים את ‏getNext על ‏‎_start עם המשך, ובתוכנית מבקשים את שעת הסיום מהאובייקט ‏w."
+      },
+      {
+        "type": "code",
+        "text": "new RadioShow(\"AI tools\", 16, 40, 35)\n_start.getNext(_length)    // 16:40 + 35 = 17:15\nw.getEndTime()"
+      },
+      {
+        "type": "code",
+        "text": "return _start.getNext();    // one minute later, not _length minutes\n// output: end 16:41"
+      }
+    ],
+    "code": null,
+    "textParts": [
+      {
+        "type": "he",
+        "text": "המחלקה ‏TimeMark מוצגת רק דרך התיעוד שלה.\nהשלימו את המחלקה ואת התוכנית כך שתדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "השלמת ‏toString",
+    "text": "המחלקה ‏DialTime מוצגת רק דרך התיעוד שלה.\nהשלימו את ‏toString כך שהתוכנית תדפיס את הפלט:",
+    "output": "sailing 07:30 - 11:15",
+    "codeLines": [
+      {
+        "before": "// API only - the code is not given",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "/**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": " * A time of day on a 24-hour clock, shown as HH:MM.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": " */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "public class DialTime {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Constructs a time with the given hour and minute.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param hour the hour (0-23)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param minute the minute (0-59)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public DialTime(int hour, int minute) { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Returns a new DialTime that is the given number of minutes later.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * After 23:59 the time continues from 00:00.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param minutes the number of minutes to add (0 or more)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @return a new DialTime, minutes later",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public DialTime getNext(int minutes) { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Returns the time as HH:MM.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @return the time as HH:MM",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class Sailing {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _title;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private DialTime _start;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _length;    // minutes",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Sailing(String title, int hour, int minute, int length) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _title = title;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _start = new DialTime(hour, minute);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _length = length;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public DialTime getEndTime() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _start.getNext(_length);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        String from = ",
+        "blank": {
+          "options": [
+            "_start.toString();",
+            "_start;",
+            "getEndTime().toString();",
+            "\"\" + _length;"
+          ],
+          "answer": "_start.toString();"
+        },
+        "after": ""
+      },
+      {
+        "before": "        String to = ",
+        "blank": {
+          "options": [
+            "getEndTime().toString();",
+            "getEndTime;",
+            "_start.toString();",
+            "\"\" + _length;"
+          ],
+          "answer": "getEndTime().toString();"
+        },
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "_title",
+            "title",
+            "_start",
+            "getTitle()"
+          ],
+          "answer": "_title"
+        },
+        "after": " + \" \" + from + \" - \" + to;"
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class SailingUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Sailing h = new Sailing(\"sailing\", 7, 30, 225);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(h);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "הכותרת היא התכונה ‏‎_title. שעת ההתחלה היא התכונה ‏‎_start, ואת שעת הסיום מחשבת ‏getEndTime. משתנה מסוג ‏String מקבל את המחרוזת שמחזירה ‏toString של הזמן."
+      },
+      {
+        "type": "code",
+        "text": "from = _start.toString();         // 07:30\nto = getEndTime().toString();     // 11:15\n_title                            // sailing"
+      },
+      {
+        "type": "code",
+        "text": "String to = \"\" + _length;    // the length, not the end time\n// output: sailing 07:30 - 225"
+      }
+    ],
+    "code": null,
+    "textParts": [
+      {
+        "type": "he",
+        "text": "המחלקה ‏DialTime מוצגת רק דרך התיעוד שלה.\nהשלימו את ‏toString כך שהתוכנית תדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "ערך של ‏overlap",
+    "text": "מה יהיה פלט התוכנית?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class ClockPin {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public ClockPin(int hour, int minute) { ... }\n\n    /**\n     * Returns a new ClockPin that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new ClockPin, minutes later\n     */\n    public ClockPin getNext(int minutes) { ... }\n\n    /**\n     * Checks whether this time is before the given time.\n     * @param t the time to compare with\n     * @return true if this time is before t\n     */\n    public boolean before(ClockPin t) { ... }\n\n    /**\n     * Checks whether this time is after the given time.\n     * @param t the time to compare with\n     * @return true if this time is after t\n     */\n    public boolean after(ClockPin t) { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class FilmNight {\n    private String _title;\n    private ClockPin _start;\n    private int _length;    // minutes\n\n    public FilmNight(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new ClockPin(hour, minute);\n        _length = length;\n    }\n\n    public ClockPin getEndTime() {\n        return _start.getNext(_length);\n    }\n\n    public boolean overlap(FilmNight s) {\n        return _start.after(s._start) && _start.before(s.getEndTime()) ||\n               s._start.after(_start) && s._start.before(getEndTime());\n    }\n}",
+      "public class FilmNightUser {\n    public static void main(String [] args) {\n        FilmNight a = new FilmNight(\"film A\", 9, 10, 80);\n        FilmNight b = new FilmNight(\"film B\", 11, 0, 45);\n        FilmNight c = new FilmNight(\"film C\", 10, 0, 60);\n        System.out.println(\"a and b: \" + a.overlap(b));\n        System.out.println(\"a and c: \" + a.overlap(c));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "a and b: false\na and c: true"
+      },
+      {
+        "type": "code",
+        "text": "a and b: true\na and c: true"
+      },
+      {
+        "type": "code",
+        "text": "a and b: false\na and c: false"
+      },
+      {
+        "type": "code",
+        "text": "a and b: true\na and c: false"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "הסרט ‏a מסתיים ב-10:30. הסרט ‏b מתחיל אחר כך, ולכן אין חפיפה. הסרט ‏c מתחיל ב-10:00, בתוך זמן הסרט ‏a — חפיפה."
+      },
+      {
+        "type": "code",
+        "text": "a: 09:10 - 10:30\nb: 11:00 - 11:45    // after a ends\nc: 10:00 - 11:00    // starts inside a"
+      },
+      {
+        "type": "code",
+        "text": "a and c: false    // wrong: c starts at 10:00, before a ends at 10:30"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "מה יהיה פלט התוכנית?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "ערך של ‏difference",
+    "text": "מה יהיה פלט התוכנית?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class TimeSpot {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public TimeSpot(int hour, int minute) { ... }\n\n    /**\n     * Returns a new TimeSpot that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new TimeSpot, minutes later\n     */\n    public TimeSpot getNext(int minutes) { ... }\n\n    /**\n     * Checks whether this time is before the given time.\n     * @param t the time to compare with\n     * @return true if this time is before t\n     */\n    public boolean before(TimeSpot t) { ... }\n\n    /**\n     * Checks whether this time is after the given time.\n     * @param t the time to compare with\n     * @return true if this time is after t\n     */\n    public boolean after(TimeSpot t) { ... }\n\n    /**\n     * Returns the number of minutes between this time and the given time.\n     * @param t the other time\n     * @return the number of minutes between the two times (0 or more)\n     */\n    public int difference(TimeSpot t) { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class CityWalk {\n    private String _title;\n    private TimeSpot _start;\n    private int _length;    // minutes\n\n    public CityWalk(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new TimeSpot(hour, minute);\n        _length = length;\n    }\n\n    public TimeSpot getEndTime() {\n        return _start.getNext(_length);\n    }\n\n    public boolean overlap(CityWalk t) {\n        return _start.after(t._start) && _start.before(t.getEndTime()) ||\n               t._start.after(_start) && t._start.before(getEndTime());\n    }\n\n    public boolean before(CityWalk t) {\n        return _start.before(t._start);\n    }\n\n    public int difference(CityWalk t) {\n        int diff;\n        if (overlap(t)) {\n            diff = 0;\n        } else if (before(t)) {\n            // this one is first\n            diff = getEndTime().difference(t._start);\n        } else {\n            // the parameter is first\n            diff = t.getEndTime().difference(_start);\n        }\n        return diff;\n    }\n}",
+      "public class CityWalkUser {\n    public static void main(String [] args) {\n        CityWalk t1 = new CityWalk(\"old city\", 9, 0, 50);\n        CityWalk t2 = new CityWalk(\"market\", 10, 30, 60);\n        System.out.println(\"gap \" + t1.difference(t2));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "gap 40"
+      },
+      {
+        "type": "code",
+        "text": "gap 90"
+      },
+      {
+        "type": "code",
+        "text": "gap 0"
+      },
+      {
+        "type": "code",
+        "text": "gap 150"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "הסיורים לא חופפים, והסיור ‏t1 הוא הראשון. לכן המרווח נמדד מסוף ‏t1 ועד תחילת ‏t2, ולא בין שתי שעות ההתחלה."
+      },
+      {
+        "type": "code",
+        "text": "t1: 09:00 - 09:50\nt2: 10:30 - 11:30\ngap: 09:50 to 10:30 = 40"
+      },
+      {
+        "type": "code",
+        "text": "09:00 to 10:30 = 90    // wrong: measured between the two starts"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "מה יהיה פלט התוכנית?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "תוכנית שמשתמשת באירועים",
+    "text": "המחלקה ‏TimeOfClass מוצגת רק דרך התיעוד שלה.\nהשלימו את התוכנית כך שתדפיס את הפלט:",
+    "output": "yoga 18:15 - 19:30\nend 19:30\noverlap true",
+    "codeLines": [
+      "// API only - the code is not given",
+      "/**",
+      " * A time of day on a 24-hour clock, shown as HH:MM.",
+      " */",
+      "public class TimeOfClass {",
+      "    /** The default hour */",
+      "    public static final int DEF_HOUR = 8;",
+      "    /** The default minute */",
+      "    public static final int DEF_MINUTE = 0;",
+      "",
+      "    /**",
+      "     * Constructs a time with the given hour and minute.",
+      "     * An hour out of range is set to DEF_HOUR,",
+      "     * a minute out of range is set to DEF_MINUTE.",
+      "     * @param hour the hour (0-23)",
+      "     * @param minute the minute (0-59)",
+      "     */",
+      "    public TimeOfClass(int hour, int minute) { ... }",
+      "",
+      "    /**",
+      "     * Returns a new TimeOfClass that is the given number of minutes later.",
+      "     * After 23:59 the time continues from 00:00.",
+      "     * @param minutes the number of minutes to add (0 or more)",
+      "     * @return a new TimeOfClass, minutes later",
+      "     */",
+      "    public TimeOfClass getNext(int minutes) { ... }",
+      "",
+      "    /**",
+      "     * Checks whether this time is before the given time.",
+      "     * @param t the time to compare with",
+      "     * @return true if this time is before t",
+      "     */",
+      "    public boolean before(TimeOfClass t) { ... }",
+      "",
+      "    /**",
+      "     * Checks whether this time is after the given time.",
+      "     * @param t the time to compare with",
+      "     * @return true if this time is after t",
+      "     */",
+      "    public boolean after(TimeOfClass t) { ... }",
+      "",
+      "    /**",
+      "     * Returns the time as HH:MM.",
+      "     * @return the time as HH:MM",
+      "     */",
+      "    public String toString() { ... }",
+      "}",
+      "---",
+      "public class Yoga {",
+      "    private String _title;",
+      "    private TimeOfClass _start;",
+      "    private int _length;    // minutes",
+      "",
+      "    public Yoga(String title, int hour, int minute, int length) {",
+      "        _title = title;",
+      "        _start = new TimeOfClass(hour, minute);",
+      "        _length = length;",
+      "    }",
+      "",
+      "    public TimeOfClass getEndTime() {",
+      "        return _start.getNext(_length);",
+      "    }",
+      "",
+      "    public boolean overlap(Yoga y) {",
+      "        return _start.after(y._start) && _start.before(y.getEndTime()) ||",
+      "               y._start.after(_start) && y._start.before(getEndTime());",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _title + \" \" + _start + \" - \" + getEndTime();",
+      "    }",
+      "}",
+      "---",
+      "public class YogaUser {",
+      "    public static void main(String [] args) {",
+      "        Yoga y = new Yoga([[1]]);",
+      "        Yoga p = new Yoga(\"pilates\", 19, 0, 45);",
+      "        System.out.println(y);",
+      "        System.out.println(\"end \" + [[2]]);",
+      "        System.out.println(\"overlap \" + [[3]]);",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "\"yoga\", 18, 15, 75",
+          "\"yoga\", 75, 18, 15",
+          "18, 15, 75, \"yoga\"",
+          "\"yoga\", 18, 15, 60"
+        ],
+        "answer": "\"yoga\", 18, 15, 75"
+      },
+      {
+        "id": 2,
+        "options": [
+          "y.getEndTime()",
+          "p.getEndTime()",
+          "y.getEndTime",
+          "getEndTime(y)"
+        ],
+        "answer": "y.getEndTime()"
+      },
+      {
+        "id": 3,
+        "options": [
+          "y.overlap(p)",
+          "y.overlap(y)",
+          "y.overlap()",
+          "overlap(y, p)"
+        ],
+        "answer": "y.overlap(p)"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "הערכים בזימון הבנאי באים לפי סדר הפרמטרים. את שעת הסיום ואת החפיפה מבקשים מהאובייקט ‏y, ו-‏y.overlap(y)‎ משווה אירוע לעצמו."
+      },
+      {
+        "type": "code",
+        "text": "new Yoga(\"yoga\", 75, 18, 15)    // hour 75 -> DEF_HOUR: 08:18 - 08:33\ny.overlap(y)                    // false"
+      }
+    ],
+    "code": null,
+    "textParts": [
+      {
+        "type": "he",
+        "text": "המחלקה ‏TimeOfClass מוצגת רק דרך התיעוד שלה.\nהשלימו את התוכנית כך שתדפיס את הפלט:"
+      }
+    ]
+  }
+];
+
+    /* ══════════════════════════════════════════════════════════════
+       הכנס כאן את שאלות הערבית — אותו מבנה בדיוק
+    ══════════════════════════════════════════════════════════════ */
+    const questionsAr = [
+  {
+    "type": "multichoice",
+    "topic": "عملية الصفة",
+    "text": "تُعرض الفئة ‏TimeTick من خلال توثيقها فقط، وتستخدمها الفئة ‏SafetyDrill كصفة.\nأي عملية من ‏TimeTick يُنصح باستخدامها لتنفيذ ‏getEndTime?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class TimeTick {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public TimeTick(int hour, int minute) { ... }\n\n    /**\n     * Returns a new TimeTick that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new TimeTick, minutes later\n     */\n    public TimeTick getNext(int minutes) { ... }\n\n    /**\n     * Checks whether this time is before the given time.\n     * @param t the time to compare with\n     * @return true if this time is before t\n     */\n    public boolean before(TimeTick t) { ... }\n\n    /**\n     * Returns the number of minutes between this time and the given time.\n     * @param t the other time\n     * @return the number of minutes between the two times (0 or more)\n     */\n    public int difference(TimeTick t) { ... }\n\n    /**\n     * Returns the number of minutes since midnight.\n     * @return the number of minutes since midnight\n     */\n    public int minFromMid() { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class SafetyDrill {\n    private String _title;\n    private TimeTick _start;\n    private int _length;    // minutes\n\n    public SafetyDrill(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new TimeTick(hour, minute);\n        _length = length;\n    }\n\n    public TimeTick getEndTime() {\n        // the end time is _length minutes after _start\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "getNext(int minutes)"
+      },
+      {
+        "type": "code",
+        "text": "difference(TimeTick t)"
+      },
+      {
+        "type": "code",
+        "text": "minFromMid()"
+      },
+      {
+        "type": "code",
+        "text": "before(TimeTick t)"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "وقت الانتهاء هو بعد ‏‎_length دقيقة من ‏‎_start. تُرجع العملية ‏getNext وقتًا جديدًا بعدد الدقائق الذي تستقبله، ولذلك فهي تحسب وقت الانتهاء."
+      },
+      {
+        "type": "code",
+        "text": "return _start.getNext(_length);"
+      },
+      {
+        "type": "code",
+        "text": "difference(TimeTick t)    // returns minutes between two times, not a new TimeTick"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "تُعرض الفئة ‏TimeTick من خلال توثيقها فقط، وتستخدمها الفئة ‏SafetyDrill كصفة.\nأي عملية من ‏TimeTick يُنصح باستخدامها لتنفيذ ‏getEndTime?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "قيمة وقت الانتهاء",
+    "text": "ما هي مخرجات البرنامج?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class HourDot {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public HourDot(int hour, int minute) { ... }\n\n    /**\n     * Returns a new HourDot that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new HourDot, minutes later\n     */\n    public HourDot getNext(int minutes) { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class OperaNight {\n    private String _title;\n    private HourDot _start;\n    private int _length;    // minutes\n\n    public OperaNight(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new HourDot(hour, minute);\n        _length = length;\n    }\n\n    public HourDot getEndTime() {\n        return _start.getNext(_length);\n    }\n}",
+      "public class OperaNightUser {\n    public static void main(String [] args) {\n        OperaNight c = new OperaNight(\"Carmen\", 19, 30, 150);\n        System.out.println(\"ends at \" + c.getEndTime());\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "ends at 22:00"
+      },
+      {
+        "type": "code",
+        "text": "ends at 21:20"
+      },
+      {
+        "type": "code",
+        "text": "ends at 19:30"
+      },
+      {
+        "type": "code",
+        "text": "ends at 22:30"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تُشغّل getEndTime العملية getNext على وقت البدء مع مدة الأوبرا. 150 دقيقة تساوي ساعتين و30 دقيقة، وليست ساعة و50 دقيقة."
+      },
+      {
+        "type": "code",
+        "text": "19:30 + 150 min = 19:30 + 2 h 30 min = 22:00"
+      },
+      {
+        "type": "code",
+        "text": "19:30 + 1 h 50 min = 21:20    // wrong: 150 min = 2 h 30 min"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "ما هي مخرجات البرنامج?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "‏getEndTime لا تغيّر الحدث",
+    "text": "ما هي مخرجات البرنامج?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class TimePin {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public TimePin(int hour, int minute) { ... }\n\n    /**\n     * Returns a new TimePin that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new TimePin, minutes later\n     */\n    public TimePin getNext(int minutes) { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class Lab {\n    private String _title;\n    private TimePin _start;\n    private int _length;    // minutes\n\n    public Lab(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new TimePin(hour, minute);\n        _length = length;\n    }\n\n    public TimePin getEndTime() {\n        return _start.getNext(_length);\n    }\n\n    public String toString() {\n        return _title + \" at \" + _start;\n    }\n}",
+      "public class LabUser {\n    public static void main(String [] args) {\n        Lab s = new Lab(\"Biology\", 8, 45, 100);\n        System.out.println(\"end \" + s.getEndTime());\n        System.out.println(s);\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "end 10:25\nBiology at 08:45"
+      },
+      {
+        "type": "code",
+        "text": "end 10:25\nBiology at 10:25"
+      },
+      {
+        "type": "code",
+        "text": "end 09:45\nBiology at 08:45"
+      },
+      {
+        "type": "code",
+        "text": "end 08:45\nBiology at 08:45"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تعيد getNext كائنًا جديدًا ولا تغيّر الوقت الذي استُدعيت عليه. لذلك يبقى وقت بداية المختبر 08:45 حتى بعد الاستدعاء."
+      },
+      {
+        "type": "code",
+        "text": "s.getEndTime()    // a new object: 10:25\n_start            // still 08:45"
+      },
+      {
+        "type": "code",
+        "text": "Biology at 10:25    // wrong: getNext does not move _start"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "ما هي مخرجات البرنامج?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "الوصول إلى صفة من الخارج",
+    "text": "أيّ من الأسطر التالية سيؤدي إلى خطأ في الترجمة إذا كُتب مكان التعليق ‏new line here?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class WallTime {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public WallTime(int hour, int minute) { ... }\n\n    /**\n     * Returns the hour.\n     * @return the hour (0-23)\n     */\n    public int getHour() { ... }\n\n    /**\n     * Returns a new WallTime that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new WallTime, minutes later\n     */\n    public WallTime getNext(int minutes) { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class Interview {\n    private String _title;\n    private WallTime _start;\n    private int _length;    // minutes\n\n    public Interview(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new WallTime(hour, minute);\n        _length = length;\n    }\n\n    public int getLength() {\n        return _length;\n    }\n\n    public WallTime getEndTime() {\n        return _start.getNext(_length);\n    }\n}",
+      "public class InterviewUser {\n    public static void main(String [] args) {\n        Interview m = new Interview(\"team\", 14, 20, 40);\n        // new line here\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "WallTime end = m._start.getNext(m.getLength());"
+      },
+      {
+        "type": "code",
+        "text": "WallTime end = m.getEndTime();"
+      },
+      {
+        "type": "code",
+        "text": "System.out.println(m.getEndTime());"
+      },
+      {
+        "type": "code",
+        "text": "int h = m.getEndTime().getHour();"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "الصفة ‏‎_start هي ‏private، ولذلك لا يوجد وصول إليها من خارج الفئة ‏Interview. لطلب وقت النهاية من الكائن، نستخدم ‏getEndTime."
+      },
+      {
+        "type": "code",
+        "text": "m._start    // error: _start has private access in Interview"
+      },
+      {
+        "type": "code",
+        "text": "int h = m.getEndTime().getHour();    // compiles: getHour is public"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أيّ من الأسطر التالية سيؤدي إلى خطأ في الترجمة إذا كُتب مكان التعليق ‏new line here?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "تعريفات العمليات",
+    "text": "تُعرض الفئة ‏MinuteMark من خلال توثيقها فقط.\nأكملوا النوع المُعاد في كل تعريف بحيث يطبع البرنامج المخرجات:",
+    "output": "end 10:50\noverlap false\ngap 40",
+    "codeLines": [
+      "// API only - the code is not given",
+      "/**",
+      " * A time of day on a 24-hour clock, shown as HH:MM.",
+      " */",
+      "public class MinuteMark {",
+      "",
+      "    /**",
+      "     * Constructs a time with the given hour and minute.",
+      "     * @param hour the hour (0-23)",
+      "     * @param minute the minute (0-59)",
+      "     */",
+      "    public MinuteMark(int hour, int minute) { ... }",
+      "",
+      "    /**",
+      "     * Returns a new MinuteMark that is the given number of minutes later.",
+      "     * After 23:59 the time continues from 00:00.",
+      "     * @param minutes the number of minutes to add (0 or more)",
+      "     * @return a new MinuteMark, minutes later",
+      "     */",
+      "    public MinuteMark getNext(int minutes) { ... }",
+      "",
+      "    /**",
+      "     * Checks whether this time is before the given time.",
+      "     * @param t the time to compare with",
+      "     * @return true if this time is before t",
+      "     */",
+      "    public boolean before(MinuteMark t) { ... }",
+      "",
+      "    /**",
+      "     * Checks whether this time is after the given time.",
+      "     * @param t the time to compare with",
+      "     * @return true if this time is after t",
+      "     */",
+      "    public boolean after(MinuteMark t) { ... }",
+      "",
+      "    /**",
+      "     * Returns the number of minutes between this time and the given time.",
+      "     * @param t the other time",
+      "     * @return the number of minutes between the two times (0 or more)",
+      "     */",
+      "    public int difference(MinuteMark t) { ... }",
+      "",
+      "    /**",
+      "     * Returns the time as HH:MM.",
+      "     * @return the time as HH:MM",
+      "     */",
+      "    public String toString() { ... }",
+      "}",
+      "---",
+      "public class BalletShow {",
+      "    private String _title;",
+      "    private MinuteMark _start;",
+      "    private int _length;    // minutes",
+      "",
+      "    public BalletShow(String title, int hour, int minute, int length) {",
+      "        _title = title;",
+      "        _start = new MinuteMark(hour, minute);",
+      "        _length = length;",
+      "    }",
+      "",
+      "    public [[1]] getEndTime() {",
+      "        return _start.getNext(_length);",
+      "    }",
+      "",
+      "    public [[2]] overlap(BalletShow r) {",
+      "        return _start.after(r._start) && _start.before(r.getEndTime()) ||",
+      "               r._start.after(_start) && r._start.before(getEndTime());",
+      "    }",
+      "",
+      "    public boolean before(BalletShow r) {",
+      "        return _start.before(r._start);",
+      "    }",
+      "",
+      "    public [[3]] difference(BalletShow r) {",
+      "        int diff;",
+      "        if (overlap(r)) {",
+      "            diff = 0;",
+      "        } else if (before(r)) {",
+      "            // this one is first",
+      "            diff = getEndTime().difference(r._start);",
+      "        } else {",
+      "            // the parameter is first",
+      "            diff = r.getEndTime().difference(_start);",
+      "        }",
+      "        return diff;",
+      "    }",
+      "}",
+      "---",
+      "public class BalletShowUser {",
+      "    public static void main(String [] args) {",
+      "        BalletShow r1 = new BalletShow(\"scene 1\", 10, 0, 50);",
+      "        BalletShow r2 = new BalletShow(\"scene 2\", 11, 30, 40);",
+      "        System.out.println(\"end \" + r1.getEndTime());",
+      "        System.out.println(\"overlap \" + r1.overlap(r2));",
+      "        System.out.println(\"gap \" + r1.difference(r2));",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "MinuteMark",
+          "BalletShow",
+          "int",
+          "void"
+        ],
+        "answer": "MinuteMark"
+      },
+      {
+        "id": 2,
+        "options": [
+          "boolean",
+          "int",
+          "MinuteMark",
+          "void"
+        ],
+        "answer": "boolean"
+      },
+      {
+        "id": 3,
+        "options": [
+          "int",
+          "double",
+          "boolean",
+          "MinuteMark"
+        ],
+        "answer": "int"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "وقت النهاية هو وقت، ولذلك نوعه ‏MinuteMark. التداخل إجابته نعم أو لا، والفاصل هو عدد صحيح من الدقائق — عند استخدام ‏double ستُطبع ‏40.0."
+      },
+      {
+        "type": "code",
+        "text": "public MinuteMark getEndTime()\npublic boolean overlap(BalletShow r)\npublic int difference(BalletShow r)"
+      },
+      {
+        "type": "code",
+        "text": "public double difference(BalletShow r)    // the int is widened\n// output: end 10:50\n// output: overlap false\n// output: gap 40.0"
+      }
+    ],
+    "code": null,
+    "textParts": [
+      {
+        "type": "he",
+        "text": "تُعرض الفئة ‏MinuteMark من خلال توثيقها فقط.\nأكملوا النوع المُعاد في كل تعريف بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "إكمال getEndTime واستدعائها",
+    "text": "تُعرض الفئة TimeMark من خلال توثيقها فقط.\nأكملوا الفئة والبرنامج بحيث يطبع المخرجات:",
+    "output": "end 17:15",
+    "codeLines": [
+      {
+        "before": "// API only - the code is not given",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "/**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": " * A time of day on a 24-hour clock, shown as HH:MM.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": " */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "public class TimeMark {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Constructs a time with the given hour and minute.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param hour the hour (0-23)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param minute the minute (0-59)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public TimeMark(int hour, int minute) { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Returns a new TimeMark that is one minute later.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * After 23:59 the time continues from 00:00.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @return a new TimeMark, one minute later",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public TimeMark getNext() { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Returns a new TimeMark that is the given number of minutes later.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * After 23:59 the time continues from 00:00.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param minutes the number of minutes to add (0 or more)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @return a new TimeMark, minutes later",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public TimeMark getNext(int minutes) { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Returns the time as HH:MM.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @return the time as HH:MM",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class RadioShow {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _title;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private TimeMark _start;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _length;    // minutes",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public RadioShow(String title, int hour, int minute, int length) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _title = title;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _start = new TimeMark(hour, minute);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _length = length;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public TimeMark getEndTime() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "_start.getNext(_length);",
+            "_start.getNext();",
+            "_start;",
+            "getNext(_length);"
+          ],
+          "answer": "_start.getNext(_length);"
+        },
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class RadioShowUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        RadioShow w = new RadioShow(",
+        "blank": {
+          "options": [
+            "\"AI tools\", 16, 40, 35",
+            "\"AI tools\", 40, 16, 35",
+            "16, 40, 35, \"AI tools\"",
+            "\"AI tools\", 16, 40, 45"
+          ],
+          "answer": "\"AI tools\", 16, 40, 35"
+        },
+        "after": ");"
+      },
+      {
+        "before": "        TimeMark end = ",
+        "blank": {
+          "options": [
+            "w.getEndTime();",
+            "getEndTime(w);",
+            "w.getEndTime;",
+            "w.getEndTime().getNext();"
+          ],
+          "answer": "w.getEndTime();"
+        },
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(\"end \" + end);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تأتي القيم في استدعاء العملية البنائية حسب ترتيب البرامترات. في الفئة نفعّل getNext على _start مع المدة، وفي البرنامج نطلب وقت النهاية من الكائن w."
+      },
+      {
+        "type": "code",
+        "text": "new RadioShow(\"AI tools\", 16, 40, 35)\n_start.getNext(_length)    // 16:40 + 35 = 17:15\nw.getEndTime()"
+      },
+      {
+        "type": "code",
+        "text": "return _start.getNext();    // one minute later, not _length minutes\n// output: end 16:41"
+      }
+    ],
+    "code": null,
+    "textParts": [
+      {
+        "type": "he",
+        "text": "تُعرض الفئة TimeMark من خلال توثيقها فقط.\nأكملوا الفئة والبرنامج بحيث يطبع المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "إكمال ‏toString",
+    "text": "تُعرض الفئة ‏DialTime من خلال توثيقها فقط.\nأكملوا ‏toString بحيث يطبع البرنامج المخرجات:",
+    "output": "sailing 07:30 - 11:15",
+    "codeLines": [
+      {
+        "before": "// API only - the code is not given",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "/**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": " * A time of day on a 24-hour clock, shown as HH:MM.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": " */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "public class DialTime {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Constructs a time with the given hour and minute.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param hour the hour (0-23)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param minute the minute (0-59)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public DialTime(int hour, int minute) { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Returns a new DialTime that is the given number of minutes later.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * After 23:59 the time continues from 00:00.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @param minutes the number of minutes to add (0 or more)",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @return a new DialTime, minutes later",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public DialTime getNext(int minutes) { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    /**",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * Returns the time as HH:MM.",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     * @return the time as HH:MM",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "     */",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() { ... }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class Sailing {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _title;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private DialTime _start;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _length;    // minutes",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Sailing(String title, int hour, int minute, int length) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _title = title;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _start = new DialTime(hour, minute);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _length = length;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public DialTime getEndTime() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _start.getNext(_length);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        String from = ",
+        "blank": {
+          "options": [
+            "_start.toString();",
+            "_start;",
+            "getEndTime().toString();",
+            "\"\" + _length;"
+          ],
+          "answer": "_start.toString();"
+        },
+        "after": ""
+      },
+      {
+        "before": "        String to = ",
+        "blank": {
+          "options": [
+            "getEndTime().toString();",
+            "getEndTime;",
+            "_start.toString();",
+            "\"\" + _length;"
+          ],
+          "answer": "getEndTime().toString();"
+        },
+        "after": ""
+      },
+      {
+        "before": "        return ",
+        "blank": {
+          "options": [
+            "_title",
+            "title",
+            "_start",
+            "getTitle()"
+          ],
+          "answer": "_title"
+        },
+        "after": " + \" \" + from + \" - \" + to;"
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class SailingUser {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Sailing h = new Sailing(\"sailing\", 7, 30, 225);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(h);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "العنوان هو الصفة ‏‎_title. وقت البداية هو الصفة ‏‎_start، ووقت النهاية تحسبه العملية ‏getEndTime. متغير من نوع ‏String يتلقى النص الذي تعيده ‏toString للوقت."
+      },
+      {
+        "type": "code",
+        "text": "from = _start.toString();         // 07:30\nto = getEndTime().toString();     // 11:15\n_title                            // sailing"
+      },
+      {
+        "type": "code",
+        "text": "String to = \"\" + _length;    // the length, not the end time\n// output: sailing 07:30 - 225"
+      }
+    ],
+    "code": null,
+    "textParts": [
+      {
+        "type": "he",
+        "text": "تُعرض الفئة ‏DialTime من خلال توثيقها فقط.\nأكملوا ‏toString بحيث يطبع البرنامج المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "قيمة ‏overlap",
+    "text": "ما ستكون مخرجات البرنامج?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class ClockPin {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public ClockPin(int hour, int minute) { ... }\n\n    /**\n     * Returns a new ClockPin that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new ClockPin, minutes later\n     */\n    public ClockPin getNext(int minutes) { ... }\n\n    /**\n     * Checks whether this time is before the given time.\n     * @param t the time to compare with\n     * @return true if this time is before t\n     */\n    public boolean before(ClockPin t) { ... }\n\n    /**\n     * Checks whether this time is after the given time.\n     * @param t the time to compare with\n     * @return true if this time is after t\n     */\n    public boolean after(ClockPin t) { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class FilmNight {\n    private String _title;\n    private ClockPin _start;\n    private int _length;    // minutes\n\n    public FilmNight(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new ClockPin(hour, minute);\n        _length = length;\n    }\n\n    public ClockPin getEndTime() {\n        return _start.getNext(_length);\n    }\n\n    public boolean overlap(FilmNight s) {\n        return _start.after(s._start) && _start.before(s.getEndTime()) ||\n               s._start.after(_start) && s._start.before(getEndTime());\n    }\n}",
+      "public class FilmNightUser {\n    public static void main(String [] args) {\n        FilmNight a = new FilmNight(\"film A\", 9, 10, 80);\n        FilmNight b = new FilmNight(\"film B\", 11, 0, 45);\n        FilmNight c = new FilmNight(\"film C\", 10, 0, 60);\n        System.out.println(\"a and b: \" + a.overlap(b));\n        System.out.println(\"a and c: \" + a.overlap(c));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "a and b: false\na and c: true"
+      },
+      {
+        "type": "code",
+        "text": "a and b: true\na and c: true"
+      },
+      {
+        "type": "code",
+        "text": "a and b: false\na and c: false"
+      },
+      {
+        "type": "code",
+        "text": "a and b: true\na and c: false"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "ينتهي الفيلم ‏a عند الساعة 10:30. يبدأ الفيلم ‏b بعد ذلك، لذلك لا يوجد تداخل. يبدأ الفيلم ‏c عند الساعة 10:00، خلال وقت الفيلم ‏a — يوجد تداخل."
+      },
+      {
+        "type": "code",
+        "text": "a: 09:10 - 10:30\nb: 11:00 - 11:45    // after a ends\nc: 10:00 - 11:00    // starts inside a"
+      },
+      {
+        "type": "code",
+        "text": "a and c: false    // wrong: c starts at 10:00, before a ends at 10:30"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "ما ستكون مخرجات البرنامج?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "قيمة ‏difference",
+    "text": "ما هي مخرجات البرنامج?",
+    "code": [
+      "// API only - the code is not given\n/**\n * A time of day on a 24-hour clock, shown as HH:MM.\n */\npublic class TimeSpot {\n\n    /**\n     * Constructs a time with the given hour and minute.\n     * @param hour the hour (0-23)\n     * @param minute the minute (0-59)\n     */\n    public TimeSpot(int hour, int minute) { ... }\n\n    /**\n     * Returns a new TimeSpot that is the given number of minutes later.\n     * After 23:59 the time continues from 00:00.\n     * @param minutes the number of minutes to add (0 or more)\n     * @return a new TimeSpot, minutes later\n     */\n    public TimeSpot getNext(int minutes) { ... }\n\n    /**\n     * Checks whether this time is before the given time.\n     * @param t the time to compare with\n     * @return true if this time is before t\n     */\n    public boolean before(TimeSpot t) { ... }\n\n    /**\n     * Checks whether this time is after the given time.\n     * @param t the time to compare with\n     * @return true if this time is after t\n     */\n    public boolean after(TimeSpot t) { ... }\n\n    /**\n     * Returns the number of minutes between this time and the given time.\n     * @param t the other time\n     * @return the number of minutes between the two times (0 or more)\n     */\n    public int difference(TimeSpot t) { ... }\n\n    /**\n     * Returns the time as HH:MM.\n     * @return the time as HH:MM\n     */\n    public String toString() { ... }\n}",
+      "public class CityWalk {\n    private String _title;\n    private TimeSpot _start;\n    private int _length;    // minutes\n\n    public CityWalk(String title, int hour, int minute, int length) {\n        _title = title;\n        _start = new TimeSpot(hour, minute);\n        _length = length;\n    }\n\n    public TimeSpot getEndTime() {\n        return _start.getNext(_length);\n    }\n\n    public boolean overlap(CityWalk t) {\n        return _start.after(t._start) && _start.before(t.getEndTime()) ||\n               t._start.after(_start) && t._start.before(getEndTime());\n    }\n\n    public boolean before(CityWalk t) {\n        return _start.before(t._start);\n    }\n\n    public int difference(CityWalk t) {\n        int diff;\n        if (overlap(t)) {\n            diff = 0;\n        } else if (before(t)) {\n            // this one is first\n            diff = getEndTime().difference(t._start);\n        } else {\n            // the parameter is first\n            diff = t.getEndTime().difference(_start);\n        }\n        return diff;\n    }\n}",
+      "public class CityWalkUser {\n    public static void main(String [] args) {\n        CityWalk t1 = new CityWalk(\"old city\", 9, 0, 50);\n        CityWalk t2 = new CityWalk(\"market\", 10, 30, 60);\n        System.out.println(\"gap \" + t1.difference(t2));\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "gap 40"
+      },
+      {
+        "type": "code",
+        "text": "gap 90"
+      },
+      {
+        "type": "code",
+        "text": "gap 0"
+      },
+      {
+        "type": "code",
+        "text": "gap 150"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "الجولتان لا تتداخلان، والجولة ‏t1 هي الأولى. لذلك تُقاس الفجوة من نهاية ‏t1 حتى بداية ‏t2، وليس بين وقتَي البداية."
+      },
+      {
+        "type": "code",
+        "text": "t1: 09:00 - 09:50\nt2: 10:30 - 11:30\ngap: 09:50 to 10:30 = 40"
+      },
+      {
+        "type": "code",
+        "text": "09:00 to 10:30 = 90    // wrong: measured between the two starts"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "ما هي مخرجات البرنامج?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "برنامج يستخدم الأحداث",
+    "text": "تُعرض الفئة ‏TimeOfClass من خلال توثيقها فقط.\nأكملوا البرنامج بحيث يطبع المخرجات:",
+    "output": "yoga 18:15 - 19:30\nend 19:30\noverlap true",
+    "codeLines": [
+      "// API only - the code is not given",
+      "/**",
+      " * A time of day on a 24-hour clock, shown as HH:MM.",
+      " */",
+      "public class TimeOfClass {",
+      "    /** The default hour */",
+      "    public static final int DEF_HOUR = 8;",
+      "    /** The default minute */",
+      "    public static final int DEF_MINUTE = 0;",
+      "",
+      "    /**",
+      "     * Constructs a time with the given hour and minute.",
+      "     * An hour out of range is set to DEF_HOUR,",
+      "     * a minute out of range is set to DEF_MINUTE.",
+      "     * @param hour the hour (0-23)",
+      "     * @param minute the minute (0-59)",
+      "     */",
+      "    public TimeOfClass(int hour, int minute) { ... }",
+      "",
+      "    /**",
+      "     * Returns a new TimeOfClass that is the given number of minutes later.",
+      "     * After 23:59 the time continues from 00:00.",
+      "     * @param minutes the number of minutes to add (0 or more)",
+      "     * @return a new TimeOfClass, minutes later",
+      "     */",
+      "    public TimeOfClass getNext(int minutes) { ... }",
+      "",
+      "    /**",
+      "     * Checks whether this time is before the given time.",
+      "     * @param t the time to compare with",
+      "     * @return true if this time is before t",
+      "     */",
+      "    public boolean before(TimeOfClass t) { ... }",
+      "",
+      "    /**",
+      "     * Checks whether this time is after the given time.",
+      "     * @param t the time to compare with",
+      "     * @return true if this time is after t",
+      "     */",
+      "    public boolean after(TimeOfClass t) { ... }",
+      "",
+      "    /**",
+      "     * Returns the time as HH:MM.",
+      "     * @return the time as HH:MM",
+      "     */",
+      "    public String toString() { ... }",
+      "}",
+      "---",
+      "public class Yoga {",
+      "    private String _title;",
+      "    private TimeOfClass _start;",
+      "    private int _length;    // minutes",
+      "",
+      "    public Yoga(String title, int hour, int minute, int length) {",
+      "        _title = title;",
+      "        _start = new TimeOfClass(hour, minute);",
+      "        _length = length;",
+      "    }",
+      "",
+      "    public TimeOfClass getEndTime() {",
+      "        return _start.getNext(_length);",
+      "    }",
+      "",
+      "    public boolean overlap(Yoga y) {",
+      "        return _start.after(y._start) && _start.before(y.getEndTime()) ||",
+      "               y._start.after(_start) && y._start.before(getEndTime());",
+      "    }",
+      "",
+      "    public String toString() {",
+      "        return _title + \" \" + _start + \" - \" + getEndTime();",
+      "    }",
+      "}",
+      "---",
+      "public class YogaUser {",
+      "    public static void main(String [] args) {",
+      "        Yoga y = new Yoga([[1]]);",
+      "        Yoga p = new Yoga(\"pilates\", 19, 0, 45);",
+      "        System.out.println(y);",
+      "        System.out.println(\"end \" + [[2]]);",
+      "        System.out.println(\"overlap \" + [[3]]);",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "\"yoga\", 18, 15, 75",
+          "\"yoga\", 75, 18, 15",
+          "18, 15, 75, \"yoga\"",
+          "\"yoga\", 18, 15, 60"
+        ],
+        "answer": "\"yoga\", 18, 15, 75"
+      },
+      {
+        "id": 2,
+        "options": [
+          "y.getEndTime()",
+          "p.getEndTime()",
+          "y.getEndTime",
+          "getEndTime(y)"
+        ],
+        "answer": "y.getEndTime()"
+      },
+      {
+        "id": 3,
+        "options": [
+          "y.overlap(p)",
+          "y.overlap(y)",
+          "y.overlap()",
+          "overlap(y, p)"
+        ],
+        "answer": "y.overlap(p)"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تأتي القيم في استدعاء العملية البنائية حسب ترتيب البرامترات. نطلب وقت النهاية والتداخل من الكائن ‏y، أما ‏y.overlap(y)‎ فتقارن حدثًا بنفسه."
+      },
+      {
+        "type": "code",
+        "text": "new Yoga(\"yoga\", 75, 18, 15)    // hour 75 -> DEF_HOUR: 08:18 - 08:33\ny.overlap(y)                    // false"
+      }
+    ],
+    "code": null,
+    "textParts": [
+      {
+        "type": "he",
+        "text": "تُعرض الفئة ‏TimeOfClass من خلال توثيقها فقط.\nأكملوا البرنامج بحيث يطبع المخرجات:"
+      }
+    ]
+  }
+];
+
+    /* ══════════════════════════════════════════════════════════════
+       לוגיקה — אין צורך לשנות כלום מכאן והלאה
+    ══════════════════════════════════════════════════════════════ */
+
+    const ui = {
+      he: {
+        next: (c, t) => c === t - 1 ? 'סיום וראה ציון' : 'לשאלה הבאה',
+        scoreLabel: s => s >= 8 ? 'מצוין!' : s >= 6 ? 'טוב מאוד!' : s >= 4 ? 'לא רע, כדאי לחזור על החומר' : 'כדאי לחזור על החומר',
+        restart: 'התחל מחדש',
+        home: 'חזור לתפריט',
+        qOf: (c, t) => `שאלה ${c} מתוך ${t}`,
+        check: 'בדוק תשובות',
+        mustAnswer: 'יש לבחור תשובה בכל התיבות'
+      },
+      ar: {
+        next: (c, t) => c === t - 1 ? 'إنهاء وعرض النتيجة' : 'السؤال التالي',
+        scoreLabel: s => s >= 8 ? 'ممتاز!' : s >= 6 ? 'جيد جداً!' : s >= 4 ? 'لا بأس، يُنصح بمراجعة المادة' : 'يُنصح بمراجعة المادة',
+        restart: 'ابدأ من جديد',
+        home: 'العودة للقائمة',
+        qOf: (c, t) => `سؤال ${c} من ${t}`,
+        check: 'تحقق من الإجابات',
+        mustAnswer: 'يجب اختيار إجابة في كل الخانات'
+      }
+    };
+
+    /* ── עזרים ── */
+
+    /* ── מסגרות קוד: כל מחלקה במסגרת משלה ── */
+    const FRAME_MARK = '---';
+
+    function frameTitle(raw) {
+      const m = /\bclass\s+([A-Za-z_]\w*)/.exec(raw);
+      return m ? m[1] + '.java' : '';
+    }
+
+    function codeFrame(cls, inner, raw, many) {
+      const t = many ? frameTitle(raw) : '';
+      return (t ? `<div class="code-file">${escHtml(t)}</div>` : '') + `<div class="${cls}">${inner}</div>`;
+    }
+
+    // items: codeLines; renderLine(line, index) -> html; rawOf(line) -> plain text
+    function renderFrames(items, renderLine, rawOf, cls) {
+      const frames = [[]], raws = [[]];
+      items.forEach((line, i) => {
+        if (line === FRAME_MARK) { frames.push([]); raws.push([]); return; }
+        frames[frames.length - 1].push(renderLine(line, i));
+        raws[raws.length - 1].push(rawOf(line));
+      });
+      const many = frames.length > 1;
+      return frames.map((f, k) => codeFrame(cls, f.join(''), raws[k].join('\n'), many)).join('');
+    }
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* ── הכנת שאלות: סדר קבוע, ערבוב אפשרויות בלבד ── */
+
+    function prepMultichoice(q) {
+      const idxs = shuffleArr(q.options.map((_, i) => i));
+      return {
+        ...q,
+        options: idxs.map(i => q.options[i]),
+        answer:  idxs.indexOf(q.answer)
+      };
+    }
+
+    function prepGapselect(q) {
+      return {
+        ...q,
+        gaps: q.gaps.map(g => ({ ...g, options: shuffleArr(g.options) }))
+      };
+    }
+
+    function prepCloze(q) {
+      return {
+        ...q,
+        codeLines: q.codeLines.map(line =>
+          line.blank
+            ? { ...line, blank: { ...line.blank, options: shuffleArr(line.blank.options) } }
+            : line
+        )
+      };
+    }
+
+    function prepareQuiz(questions) {
+      return questions.map(q => {
+        if (q.type === 'gapselect') return prepGapselect(q);
+        if (q.type === 'cloze')     return prepCloze(q);
+        // ברירת מחדל: multichoice (גם שאלות ישנות ללא שדה type)
+        if (q.options) return prepMultichoice(q);
+        return q;
+      });
+    }
+
+    /* ── מצב ── */
+
+    const quiz  = { he: [], ar: [] };
+    const state = { he: { current: 0, score: 0 }, ar: { current: 0, score: 0 } };
+
+    function startQuiz(lang) {
+      const src = lang === 'he' ? questionsHe : questionsAr;
+      quiz[lang] = prepareQuiz(src);
+      state[lang] = { current: 0, score: 0 };
+      document.getElementById('screen-home').style.display = 'none';
+      document.getElementById(`screen-${lang}`).style.display = 'block';
+      render(lang);
+    }
+
+    function goHome() {
+      document.getElementById('screen-he').style.display = 'none';
+      document.getElementById('screen-ar').style.display = 'none';
+      document.getElementById('screen-home').style.display = 'flex';
+    }
+
+    function restartQuiz(lang) {
+      const src = lang === 'he' ? questionsHe : questionsAr;
+      quiz[lang] = prepareQuiz(src);
+      state[lang] = { current: 0, score: 0 };
+      render(lang);
+    }
+
+    function nextQ(lang) { state[lang].current++; render(lang); }
+
+    /* ── בניית טקסטים ── */
+
+    function buildText(text) {
+      if (!text) return '';
+      return String(text).split('\n').map(line =>
+        `<span class="q-text-line">${escHtml(line)}</span>`
+      ).join('');
+    }
+
+    function buildExplanation(lines) {
+      return (lines || []).map(l =>
+        l.type === 'code'
+          ? `<span class="exp-code">${escHtml(l.text)}</span>`
+          : `<span class="exp-line">${escHtml(l.text)}</span>`
+      ).join('');
+    }
+
+    function buildOption(o) {
+      // אפשרות מסוג קוד — תומכת בירידות שורה ורווחים
+      if (typeof o === 'object' && o !== null && o.type === 'code') {
+        return `<span class="opt-code">${escHtml(o.text).replace(/\n/g, '<br>')}</span>`;
+      }
+      const text = typeof o === 'string' ? o : String(o);
+      const clean = text.replace(/\u200f/g, '').trim();
+      // עברית או ערבית — RTL
+      const isRtl = /^[\u0590-\u05FF\u0600-\u06FF\uFB1D-\uFB4F]/.test(clean);
+      if (isRtl) {
+        return `<span class="opt-text-he">${escHtml(text)}</span>`;
+      }
+      // קוד / אנגלית — LTR
+      return `<span class="opt-code" style="background:none;padding:0;">${escHtml(text)}</span>`;
+    }
+
+    /* ── רינדור ראשי ── */
+
+    function render(lang) {
+      const questions = quiz[lang];
+      const s = state[lang], t = ui[lang], total = questions.length;
+      const app = document.getElementById(`app-${lang}`);
+
+      if (s.current >= total) {
+        app.innerHTML = `<div class="score-box">
+          <div class="score-num">${s.score}/${total}</div>
+          <div class="score-label">${t.scoreLabel(s.score)}</div>
+          <div class="score-actions">
+            <button class="restart-btn" onclick="restartQuiz('${lang}')">${t.restart}</button>
+            <button class="home-return-btn" onclick="goHome()">${t.home}</button>
+          </div>
+        </div>`;
+        return;
+      }
+
+      const q   = questions[s.current];
+      const pct = (s.current / total * 100).toFixed(0);
+
+      let bodyHTML = '';
+      if      (q.type === 'gapselect') bodyHTML = renderGapselect(q, lang);
+      else if (q.type === 'cloze')     bodyHTML = renderCloze(q, lang);
+      else                             bodyHTML = renderMultichoice(q, lang);
+
+      const outputBlock = q.output
+        ? `<div class="output-block">${escHtml(q.output)}</div>`
+        : '';
+      const text2Block = q.text2
+        ? `<div class="q-text">${buildText(q.text2)}</div>`
+        : '';
+
+      app.innerHTML = `
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div class="q-card">
+          <div class="q-meta">
+            <span class="q-num-badge">${t.qOf(s.current + 1, total)}</span>
+            <span class="q-topic">${escHtml(q.topic || '')}</span>
+          </div>
+          <div class="q-text">${buildText(q.text)}</div>
+          ${outputBlock}
+          ${text2Block}
+          ${bodyHTML}
+          <div class="explanation" id="exp-${lang}">${buildExplanation(q.explanation)}</div>
+          <button class="next-btn" id="nxt-${lang}" onclick="nextQ('${lang}')">${t.next(s.current, total)}</button>
+        </div>`;
+    }
+
+    function showExplanation(lang, correct) {
+      document.getElementById(`exp-${lang}`).classList.add('show');
+      document.getElementById(`nxt-${lang}`).classList.add('show');
+      if (correct) state[lang].score++;
+    }
+
+    /* ── multichoice ── */
+
+    function renderMultichoice(q, lang) {
+      const letters = lang === 'he' ? ['א', 'ב', 'ג', 'ד', 'ה'] : ['أ', 'ب', 'ج', 'د', 'هـ'];
+      const frames = Array.isArray(q.code) ? q.code : (q.code ? [q.code] : []);
+      const codeBlock = frames
+        .map(c => codeFrame('code-block', escHtml(c), c, frames.length > 1)).join('');
+      const opts = q.options.map((o, i) =>
+        `<button class="opt" onclick="chooseOpt('${lang}',${i})">
+           <span class="opt-letter">${letters[i]}.</span>${buildOption(o)}
+         </button>`
+      ).join('');
+      return `${codeBlock}<div class="options" id="opts-${lang}">${opts}</div>`;
+    }
+
+    function chooseOpt(lang, idx) {
+      const q    = quiz[lang][state[lang].current];
+      const opts = document.querySelectorAll(`#opts-${lang} .opt`);
+      opts.forEach(o => o.classList.add('disabled'));
+      const correct = (idx === q.answer);
+      opts[idx].classList.add(correct ? 'correct' : 'wrong');
+      if (!correct) opts[q.answer].classList.add('correct');
+      showExplanation(lang, correct);
+    }
+
+    /* ── gapselect ── */
+
+    function renderGapselect(q, lang) {
+      const gapMap = {};
+      q.gaps.forEach(g => { gapMap[g.id] = g; });
+
+      const lines = renderFrames(q.codeLines, line => {
+        const replaced = escHtml(line).replace(/\[\[(\d+)\]\]/g, (_, id) => {
+          const gap = gapMap[parseInt(id)];
+          const opts = ['<option value="" selected disabled>?</option>']
+            .concat(gap.options.map(o => `<option value="${escHtml(o)}">${escHtml(o)}</option>`))
+            .join('');
+          return `<select class="gap-select" id="gap-${lang}-${id}">${opts}</select>`;
+        });
+        return `<span class="code-line">${replaced}</span>`;
+      }, line => line, 'gap-code-block');
+
+      return `
+        ${lines}
+        <button class="gap-check-btn" id="gap-check-${lang}" onclick="checkGaps('${lang}')">${ui[lang].check}</button>`;
+    }
+
+    function checkGaps(lang) {
+      const q = quiz[lang][state[lang].current];
+      const unanswered = q.gaps.some(gap => {
+        const sel = document.getElementById(`gap-${lang}-${gap.id}`);
+        return sel && sel.value === '';
+      });
+      if (unanswered) { alert(ui[lang].mustAnswer); return; }
+
+      let allCorrect = true;
+      q.gaps.forEach(gap => {
+        const sel = document.getElementById(`gap-${lang}-${gap.id}`);
+        if (!sel) return;
+        sel.disabled = true;
+        if (sel.value === gap.answer) {
+          sel.classList.add('correct-gap');
+        } else {
+          sel.classList.add('wrong-gap');
+          allCorrect = false;
+        }
+      });
+      document.getElementById(`gap-check-${lang}`).disabled = true;
+      showExplanation(lang, allCorrect);
+    }
+
+    /* ── cloze ── */
+
+    function renderCloze(q, lang) {
+      const lines = renderFrames(q.codeLines, (line, li) => {
+        if (!line.blank) {
+          return `<span class="cloze-line">${escHtml(line.before)}${escHtml(line.after)}</span>`;
+        }
+        const id = `cloze-${lang}-${li}`;
+        const opts = ['<option value="" selected disabled>?</option>']
+          .concat(line.blank.options.map(o =>
+            `<option value="${escHtml(o)}">${escHtml(o)}</option>`
+          )).join('');
+        return `<span class="cloze-line">${escHtml(line.before)}<select class="cloze-select" id="${id}">${opts}</select>${escHtml(line.after)}</span>`;
+      }, line => (line.before || '') + (line.after || ''), 'cloze-block');
+
+      return `
+        ${lines}
+        <button class="gap-check-btn" id="cloze-check-${lang}" onclick="checkCloze('${lang}')">${ui[lang].check}</button>`;
+    }
+
+    function checkCloze(lang) {
+      const q = quiz[lang][state[lang].current];
+      const blanks = q.codeLines
+        .map((line, li) => ({ line, li }))
+        .filter(x => x.line.blank);
+
+      const unanswered = blanks.some(x => {
+        const sel = document.getElementById(`cloze-${lang}-${x.li}`);
+        return sel && sel.value === '';
+      });
+      if (unanswered) { alert(ui[lang].mustAnswer); return; }
+
+      let allCorrect = true;
+      blanks.forEach(x => {
+        const sel = document.getElementById(`cloze-${lang}-${x.li}`);
+        if (!sel) return;
+        sel.disabled = true;
+        if (sel.value === x.line.blank.answer) {
+          sel.classList.add('correct-gap');
+        } else {
+          sel.classList.add('wrong-gap');
+          allCorrect = false;
+        }
+      });
+      document.getElementById(`cloze-check-${lang}`).disabled = true;
+      showExplanation(lang, allCorrect);
+    }
+
+  </script>
+</body>
+
+</html>

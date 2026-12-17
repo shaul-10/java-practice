@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║      תבנית v2 — שאלון Java עם 3 סוגי שאלות                     ║
+  ║      multichoice / gapselect / cloze                             ║
+  ║                                                                  ║
+  ║  נתמך ע"י quiz_builder_tool.html — פלייסהולדרים:                ║
+  ║  02, #D4900A/LIGHT/DARK/BORDER,               ║
+  ║  Practice unit 4.12, Practice unit 4.12, questionsHe, questionsAr          ║
+  ║                                                                  ║
+  ║  מבנה שאלה multichoice:                                          ║
+  ║  { type:"multichoice", topic, text, code|[code,...]|null,        ║
+  ║    options:[ "טקסט" | {type:"code",text:"..."} ],               ║
+  ║    answer:0, explanation:[{type:"he"|"code",text}] }             ║
+  ║                                                                  ║
+  ║  מבנה שאלה gapselect:                                            ║
+  ║  { type:"gapselect", topic, text, output?, text2?,               ║
+  ║    codeLines:[ "שורת קוד עם [[1]]" ],                           ║
+  ║    gaps:[{id:1,options:[...],answer:"..."}], explanation }       ║
+  ║                                                                  ║
+  ║  מבנה שאלה cloze:                                                ║
+  ║  { type:"cloze", topic, text, output?, text2?,                   ║
+  ║    codeLines:[ {before, blank:{options,answer}|null, after} ],   ║
+  ║    explanation }                                                 ║
+  ║                                                                  ║
+  ║  כמה מחלקות — כל מחלקה במסגרת משלה:                              ║
+  ║  code: מערך של מחרוזות, מחרוזת לכל מחלקה.                        ║
+  ║  codeLines: איבר "---" פותח מסגרת חדשה (gapselect וגם cloze).    ║
+  ║  כשיש יותר ממסגרת אחת, מעל כל מסגרת מופיע שם הקובץ (Dog.java),   ║
+  ║  לפי "class X" הראשון בה.                                        ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice unit 4.12 — רמה 02</title>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    :root {
+      --color-main:   #D4900A;
+      --color-light:  #FFF3CD;
+      --color-dark:   #856404;
+      --color-border: #FAC775;
+    }
+
+    /* ── מסך פתיחה ── */
+    #screen-home {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 80vh; text-align: center;
+    }
+    .home-icon { font-size: 48px; margin-bottom: 1.2rem; }
+    .home-title-he { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; direction: rtl; }
+    .home-title-ar { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.5rem; direction: rtl; }
+    .home-sub { font-size: 13px; color: #888; margin-bottom: 1rem; line-height: 1.8; }
+    .home-sub .he { display: block; direction: rtl; }
+    .home-sub .ar { display: block; direction: rtl; }
+    .home-level-badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 3px 14px; border-radius: 20px;
+      background: var(--color-light); color: var(--color-dark);
+      border: 1px solid var(--color-border);
+      margin-top: 0.6rem; margin-bottom: 2.5rem;
+    }
+    .lang-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .lang-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 22px 36px; border: 2px solid #ddd; border-radius: 14px;
+      background: #fff; cursor: pointer; font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s; min-width: 160px;
+    }
+    .lang-btn:hover { border-color: var(--color-main); box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    .lang-btn .lang-name { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+    .lang-btn .lang-sub  { font-size: 11px; color: #aaa; }
+
+    /* ── מסכי שאלון ── */
+    #screen-he, #screen-ar { display: none; }
+    .quiz-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, var(--color-dark), var(--color-main)); color: #fff;
+      padding: 18px 24px; border-radius: 12px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .quiz-title { font-size: 18px; font-weight: 700; color: #fff; direction: rtl; }
+    .quiz-title .level-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 20px;
+      background: rgba(255,255,255,0.2); color: #fff;
+      margin-right: 8px; vertical-align: middle;
+    }
+    .back-btn {
+      font-size: 12px; color: #fff; background: none;
+      border: 1px solid rgba(255,255,255,0.4); border-radius: 6px;
+      padding: 4px 12px; cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.15); }
+
+    .progress-bar-bg { height: 4px; background: #ddd; border-radius: 2px; margin-bottom: 1.5rem; }
+    .progress-bar-fill { height: 4px; background: var(--color-main); border-radius: 2px; transition: width 0.4s; }
+
+    .q-card {
+      background: #fff; border: 1px solid #E2E4F3;
+      border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .q-num-badge { font-size: 12px; color: #888; }
+    .q-topic { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--color-main); color: #fff; font-weight: 500; }
+
+    .q-text { font-size: 15px; margin-bottom: 12px; line-height: 1.8; }
+    .q-text-line { display: block; direction: rtl; text-align: right; }
+
+    .code-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; white-space: pre; overflow-x: auto;
+      line-height: 1.7; direction: ltr; text-align: left;
+    }
+
+    /* בלוק פלט רצוי — LTR תמיד */
+    .output-block {
+      background: #fff; border: 1px dashed var(--color-border); border-radius: 8px;
+      padding: 10px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 12px; white-space: pre; overflow-x: auto;
+      line-height: 1.7; direction: ltr; text-align: left;
+      color: var(--color-dark);
+    }
+
+    /* ── אפשרויות multichoice ── */
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt {
+      display: flex; flex-direction: row; align-items: center; gap: 10px;
+      padding: 10px 14px; border: 1.5px solid #E2E4F3; border-radius: 9px;
+      cursor: pointer; font-size: 14px; background: transparent;
+      width: 100%; direction: rtl; text-align: right;
+      font-family: 'Courier New', monospace; color: #1a1a1a; transition: background 0.15s;
+    }
+    .opt:hover:not(.disabled) { background: #f8f8f8; }
+    .opt.correct { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+    .opt.wrong   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+    .opt.disabled { pointer-events: none; }
+    .opt-letter { font-size: 12px; font-weight: 700; min-width: 22px; color: var(--color-main); font-family: 'Segoe UI', Arial, sans-serif; flex-shrink: 0; }
+    .opt-text-he {
+      direction: rtl; text-align: right; flex: 1;
+      unicode-bidi: embed; font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .opt-code {
+      background-color: #f5f5f5; padding: 2px 6px; border-radius: 3px;
+      font-family: 'Courier New', monospace; font-size: 13px;
+      white-space: pre-wrap; word-break: break-word;
+      direction: ltr; text-align: left; flex: 1;
+      display: inline-block; text-align: left; direction: ltr;
+    }
+
+    /* ── gapselect ── */
+    .gap-code-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; direction: ltr; text-align: left;
+      line-height: 2.2; overflow-x: auto;
+    }
+    .gap-code-block .code-line { display: block; white-space: pre; }
+    /* שם הקובץ מעל מסגרת, כשבשאלה יש כמה מחלקות */
+    .code-file {
+      font-family: 'Courier New', monospace; font-size: 12px; font-weight: 700;
+      color: var(--color-dark); direction: ltr; text-align: left; margin: 0 2px 3px;
+    }
+    .gap-select, .cloze-select {
+      font-family: 'Courier New', monospace; font-size: 13px;
+      padding: 1px 4px; border: 1px solid var(--color-border);
+      border-radius: 4px; background: var(--color-light);
+      color: var(--color-dark); cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .gap-select:focus, .cloze-select:focus { outline: none; border-color: var(--color-main); }
+    .gap-select.correct-gap, .cloze-select.correct-gap { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+    .gap-select.wrong-gap,   .cloze-select.wrong-gap   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+    .gap-select:disabled, .cloze-select:disabled { cursor: not-allowed; }
+
+    .gap-check-btn {
+      margin-top: 0.75rem; padding: 8px 20px;
+      border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 13px;
+      color: var(--color-dark); font-family: inherit;
+    }
+    .gap-check-btn:hover { background: var(--color-light); }
+    .gap-check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── cloze ── */
+    .cloze-block {
+      background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 8px;
+      padding: 12px 14px; font-family: 'Courier New', monospace; font-size: 13px;
+      margin-bottom: 14px; direction: ltr; text-align: left;
+      line-height: 2.4; overflow-x: auto;
+    }
+    .cloze-line { display: block; white-space: pre; }
+
+    /* ── הסבר ── */
+    .explanation {
+      display: none; margin-top: 12px; padding: 10px 14px;
+      font-size: 13px; color: #555; line-height: 2;
+      border-right: 3px solid var(--color-main);
+      background: #f8f8f8; direction: rtl; text-align: right;
+    }
+    .explanation.show { display: block; }
+    .exp-line { display: block; direction: rtl; text-align: right; }
+    .exp-code {
+      display: block; direction: ltr; text-align: left;
+      font-family: 'Courier New', monospace; font-size: 12px;
+      background: #fff; padding: 3px 8px; border-radius: 4px; margin: 2px 0;
+      white-space: pre-wrap;
+    }
+
+    .next-btn {
+      display: none; margin-top: 1rem; padding: 10px 22px;
+      border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px;
+      color: var(--color-dark); font-family: inherit;
+    }
+    .next-btn:hover { background: var(--color-light); }
+    .next-btn.show  { display: inline-block; }
+
+    .score-box { text-align: center; padding: 3rem 1rem; }
+    .score-num { font-size: 56px; font-weight: 500; color: #1a1a1a; }
+    .score-label { font-size: 16px; color: #666; margin-top: 8px; }
+    .score-actions { display: flex; gap: 12px; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+    .restart-btn {
+      padding: 10px 28px; border: 1px solid #ccc; border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: #1a1a1a;
+    }
+    .restart-btn:hover { background: #f5f5f5; }
+    .home-return-btn {
+      padding: 10px 28px; border: 1px solid var(--color-main); border-radius: 8px;
+      background: transparent; cursor: pointer; font-size: 14px; font-family: inherit; color: var(--color-dark);
+    }
+    .home-return-btn:hover { background: var(--color-light); }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- מסך פתיחה -->
+    <div id="screen-home">
+      <div class="home-icon">💻</div>
+      <div class="home-title-he">Practice unit 4.12</div>
+      <div class="home-title-ar"></div>
+      <div class="home-sub">
+        <span class="he">10 שאלות עם הסברים מפורטים</span>
+        <span class="ar">١٠ أسئلة مع شرح مفصّل</span>
+      </div>
+      <div class="home-level-badge">רמה 02 &nbsp;|&nbsp; المستوى 02</div>
+      <div class="lang-buttons">
+        <button class="lang-btn" onclick="startQuiz('he')">
+          <span class="lang-name">עברית</span>
+          <span class="lang-sub">Hebrew</span>
+        </button>
+        <button class="lang-btn" onclick="startQuiz('ar')">
+          <span class="lang-name">العربية</span>
+          <span class="lang-sub">Arabic</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- מסך עברית -->
+    <div id="screen-he" dir="rtl">
+      <div class="quiz-header">
+        <h1 class="quiz-title">
+          <span class="level-tag">רמה 02</span>
+          Practice unit 4.12
+        </h1>
+        <button class="back-btn" onclick="goHome()">חזור לתפריט</button>
+      </div>
+      <div id="app-he"></div>
+    </div>
+
+    <!-- מסך ערבית -->
+    <div id="screen-ar" dir="rtl">
+      <div class="quiz-header">
+        <h1 class="quiz-title">
+          <span class="level-tag">المستوى 02</span>
+          Practice unit 4.12
+        </h1>
+        <button class="back-btn" onclick="goHome()">العودة للقائمة</button>
+      </div>
+      <div id="app-ar"></div>
+    </div>
+
+  </div>
+
+  <script>
+
+    /* ══════════════════════════════════════════════════════════════
+       הכנס כאן את שאלות העברית
+    ══════════════════════════════════════════════════════════════ */
+    const questionsHe = [
+  {
+    "type": "multichoice",
+    "topic": "בדיקה חסרה בטבלה",
+    "text": "בהערות שבראש ‏CanvasTester מופיעה טבלת הבדיקות של הבנאי.\nאיזו בדיקה כדאי להוסיף לטבלה?",
+    "code": [
+      "public class Canvas {\n    public static final int MIN_SIZE = 20;\n    public static final int MAX_SIZE = 200;\n    public static final int DEF_SIZE = 50;\n\n    private int _width;\n    private int _height;\n\n    public Canvas(int width, int height) {\n        if (width >= MIN_SIZE && width <= MAX_SIZE) {\n            _width = width;\n        } else {\n            _width = DEF_SIZE;\n        }\n        if (height >= MIN_SIZE && height <= MAX_SIZE) {\n            _height = height;\n        } else {\n            _height = DEF_SIZE;\n        }\n    }\n\n    public int getWidth() {\n        return _width;\n    }\n\n    public int getHeight() {\n        return _height;\n    }\n}",
+      "public class CanvasTester {\n    // test   new Canvas(...)   expected\n    // #1     (20, 200)         20 x 200\n    // #2     (120, 80)         120 x 80\n    // #3     (19, 201)         50 x 50\n    // #4     (5, 900)          50 x 50\n    public static void main(String [] args) {\n        // the tests of the table\n    }\n}"
+    ],
+    "options": [
+      "new Canvas(30, 250)",
+      "new Canvas(250, 300)",
+      "new Canvas(100, 150)",
+      "new Canvas(21, 199)"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "בטבלה שתי התכונות תמיד חוקיות יחד או שגויות יחד. בדיקה של תכונה אחת לחוד מראה שכל תכונה מקבלת ברירת מחדל משלה."
+      },
+      {
+        "type": "code",
+        "text": "new Canvas(30, 250)    // expected 30 x 50\nnew Canvas(250, 300)   // like test #3"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "בהערות שבראש ‏CanvasTester מופיעה טבלת הבדיקות של הבנאי.\nאיזו בדיקה כדאי להוסיף לטבלה?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "פלט בדיקות על מחלקה עם באג",
+    "text": "מה יהיה הפלט של תוכנית הבדיקות?",
+    "code": [
+      "public class Thermos {\n    public static final int MIN_VOLUME = 250;\n    public static final int MAX_VOLUME = 1000;\n    public static final int DEF_VOLUME = 500;\n\n    private int _volume;\n\n    public Thermos(int volume) {\n        if (volume >= MIN_VOLUME && volume < MAX_VOLUME) {\n            _volume = volume;\n        } else {\n            _volume = DEF_VOLUME;\n        }\n    }\n\n    public int getVolume() {\n        return _volume;\n    }\n}",
+      "public class ThermosTester {\n    public static void main(String [] args) {\n        Thermos t = new Thermos(250);\n        assertEquals(\"volume 250\", 250, t.getVolume());\n        t = new Thermos(1000);\n        assertEquals(\"volume 1000\", 1000, t.getVolume());\n        t = new Thermos(1200);\n        assertEquals(\"volume 1200\", 500, t.getVolume());\n    }\n\n    public static void assertEquals(String msg, int exp, int act) {\n        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);\n        System.out.println(exp == act ? \" - pass\" : \" - Error\");\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "volume 250 : exp=250, act=250 - pass\nvolume 1000 : exp=1000, act=500 - Error\nvolume 1200 : exp=500, act=500 - pass"
+      },
+      {
+        "type": "code",
+        "text": "volume 250 : exp=250, act=250 - pass\nvolume 1000 : exp=1000, act=1000 - pass\nvolume 1200 : exp=500, act=500 - pass"
+      },
+      {
+        "type": "code",
+        "text": "volume 250 : exp=250, act=500 - Error\nvolume 1000 : exp=1000, act=1000 - pass\nvolume 1200 : exp=500, act=500 - pass"
+      },
+      {
+        "type": "code",
+        "text": "volume 250 : exp=250, act=250 - pass\nvolume 1000 : exp=1000, act=500 - Error\nvolume 1200 : exp=500, act=1200 - Error"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "בבנאי כתוב ‏< במקום ‏<=, ולכן הקצה העליון 1000 נחשב לא חוקי. רק בדיקה בקצה הטווח חושפת את הבאג."
+      },
+      {
+        "type": "code",
+        "text": "volume < MAX_VOLUME    // 1000 < 1000 is false\nnew Thermos(1000)      // volume DEF_VOLUME = 500"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "מה יהיה הפלט של תוכנית הבדיקות?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "בדיקת ‏setter ברצף",
+    "text": "השלימו את הערכים הצפויים כך שכל הבדיקות יעברו (ידפיסו ‏pass).",
+    "code": null,
+    "codeLines": [
+      "public class Metronome {",
+      "    public static final int MIN_TEMPO = 40;",
+      "    public static final int MAX_TEMPO = 200;",
+      "    public static final int DEF_TEMPO = 120;",
+      "",
+      "    private int _tempo;",
+      "",
+      "    public Metronome(int tempo) {",
+      "        if (tempo >= MIN_TEMPO && tempo <= MAX_TEMPO) {",
+      "            _tempo = tempo;",
+      "        } else {",
+      "            _tempo = DEF_TEMPO;",
+      "        }",
+      "    }",
+      "",
+      "    public int getTempo() {",
+      "        return _tempo;",
+      "    }",
+      "",
+      "    public void setTempo(int tempo) {",
+      "        if (tempo >= MIN_TEMPO && tempo <= MAX_TEMPO) {",
+      "            _tempo = tempo;",
+      "        }",
+      "    }",
+      "}",
+      "---",
+      "public class MetronomeTester {",
+      "    public static void main(String [] args) {",
+      "        Metronome m = new Metronome(100);",
+      "        [[1]]",
+      "        assertEquals(\"after setTempo(150)\", [[2]], m.getTempo());",
+      "        m.setTempo(250);",
+      "        assertEquals(\"after setTempo(250)\", [[3]], m.getTempo());",
+      "    }",
+      "",
+      "    public static void assertEquals(String msg, int exp, int act) {",
+      "        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);",
+      "        System.out.println(exp == act ? \" - pass\" : \" - Error\");",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "m.setTempo(150);",
+          "m.getTempo(150);",
+          "setTempo(150);",
+          "Metronome.setTempo(150);"
+        ],
+        "answer": "m.setTempo(150);"
+      },
+      {
+        "id": 2,
+        "options": [
+          "150",
+          "100",
+          "200",
+          "120"
+        ],
+        "answer": "150"
+      },
+      {
+        "id": 3,
+        "options": [
+          "150",
+          "100",
+          "250",
+          "120"
+        ],
+        "answer": "150"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "150 חוקי ומחליף את 100. 250 מחוץ לטווח, ו-‏setTempo מתעלמת ממנו — נשאר הערך האחרון, 150, ולא הערך מהבנאי."
+      },
+      {
+        "type": "code",
+        "text": "new Metronome(100)    // tempo 100\nm.setTempo(150);      // tempo 150\nm.setTempo(250);      // ignored, tempo 150\nexp = 100             // the last valid value stays -> exp=100, act=150 - Error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את הערכים הצפויים כך שכל הבדיקות יעברו (ידפיסו ‏pass)."
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "בדיקה שגויה",
+    "text": "מה יהיה הפלט של תוכנית הבדיקות?",
+    "code": [
+      "public class Flashlight {\n    public static final int MIN_BATTERY = 0;\n    public static final int MAX_BATTERY = 100;\n    public static final int DEF_BATTERY = 100;\n    public static final int MIN_MODE = 1;\n    public static final int MAX_MODE = 3;\n    public static final int DEF_MODE = 1;\n\n    private int _battery;\n    private int _mode;\n\n    public Flashlight(int battery, int mode) {\n        if (battery >= MIN_BATTERY && battery <= MAX_BATTERY) {\n            _battery = battery;\n        } else {\n            _battery = DEF_BATTERY;\n        }\n        if (mode >= MIN_MODE && mode <= MAX_MODE) {\n            _mode = mode;\n        } else {\n            _mode = DEF_MODE;\n        }\n    }\n\n    public int getBattery() {\n        return _battery;\n    }\n\n    public int getMode() {\n        return _mode;\n    }\n}",
+      "public class FlashlightTester {\n    public static void main(String [] args) {\n        Flashlight f = new Flashlight(80, 2);\n        assertEquals(\"flashlight battery\", 80, f.getBattery());\n        assertEquals(\"flashlight mode\", 2, f.getBattery());\n    }\n\n    public static void assertEquals(String msg, int exp, int act) {\n        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);\n        System.out.println(exp == act ? \" - pass\" : \" - Error\");\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "flashlight battery : exp=80, act=80 - pass\nflashlight mode : exp=2, act=80 - Error"
+      },
+      {
+        "type": "code",
+        "text": "flashlight battery : exp=80, act=80 - pass\nflashlight mode : exp=2, act=2 - pass"
+      },
+      {
+        "type": "code",
+        "text": "flashlight battery : exp=80, act=80 - pass\nflashlight mode : exp=2, act=1 - Error"
+      },
+      {
+        "type": "code",
+        "text": "flashlight battery : exp=80, act=2 - Error\nflashlight mode : exp=2, act=2 - pass"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "המחלקה תקינה. בבדיקה השנייה נשאר ‏getBattery במקום ‏getMode, ולכן היא נכשלת — לפני שמתקנים מחלקה, בודקים גם את הבדיקה."
+      },
+      {
+        "type": "code",
+        "text": "assertEquals(\"flashlight mode\", 2, f.getMode());    // fixed test"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "מה יהיה הפלט של תוכנית הבדיקות?"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "בדיקות יחס בשני הכיוונים",
+    "text": "דירוג טוב יותר הוא מקום קטן יותר.\nהשלימו את הערכים הצפויים כך שכל הבדיקות יעברו (ידפיסו ‏pass).",
+    "code": null,
+    "codeLines": [
+      {
+        "before": "public class Ranking {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _place;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Ranking(int place) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _place = place;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public boolean better(Ranking other) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _place < other._place;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class RankingTester {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Ranking r1 = new Ranking(3);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Ranking r2 = new Ranking(7);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Ranking r3 = new Ranking(3);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        assertEquals(\"r1 better r2\", ",
+        "blank": {
+          "options": [
+            "true",
+            "false",
+            "\"true\"",
+            "1"
+          ],
+          "answer": "true"
+        },
+        "after": ", r1.better(r2));"
+      },
+      {
+        "before": "        assertEquals(\"r2 better r1\", ",
+        "blank": {
+          "options": [
+            "false",
+            "true",
+            "\"false\"",
+            "0"
+          ],
+          "answer": "false"
+        },
+        "after": ", r2.better(r1));"
+      },
+      {
+        "before": "        assertEquals(\"r1 better r3\", ",
+        "blank": {
+          "options": [
+            "false",
+            "true",
+            "\"false\"",
+            "0"
+          ],
+          "answer": "false"
+        },
+        "after": ", r1.better(r3));"
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void assertEquals(String msg, boolean exp, boolean act) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(exp == act ? \" - pass\" : \" - Error\");",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "בודקים את היחס בשני הכיוונים, וגם זוג שווה — מקרה גבולי שבו ‏better מחזירה ‏false. ‏\"true\" אינו ‏boolean."
+      },
+      {
+        "type": "code",
+        "text": "r1.better(r2)    // 3 < 7  true\nr2.better(r1)    // 7 < 3  false\nr1.better(r3)    // 3 < 3  false\nr1 better r3: true   // equal places, 3 < 3 -> exp=true, act=false - Error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "דירוג טוב יותר הוא מקום קטן יותר.\nהשלימו את הערכים הצפויים כך שכל הבדיקות יעברו (ידפיסו ‏pass)."
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "העמסה של ‏assertEquals ל-‏String",
+    "text": "השלימו את תוכנית הבדיקות כך שתדפיס את הפלט:",
+    "output": "postcard text : exp=Eilat, 2 stamps, act=Eilat, 2 stamps - pass",
+    "code": null,
+    "codeLines": [
+      {
+        "before": "public class Postcard {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _city;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _stamps;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Postcard(String city, int stamps) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _city = city;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _stamps = stamps;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _city + \", \" + _stamps + \" stamps\";",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class PostcardTester {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Postcard p = new Postcard(\"Eilat\", 2);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        assertEquals(\"postcard text\", \"Eilat, 2 stamps\", ",
+        "blank": {
+          "options": [
+            "p.toString()",
+            "p",
+            "p.toString",
+            "\"p\""
+          ],
+          "answer": "p.toString()"
+        },
+        "after": ");"
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void assertEquals(String msg, ",
+        "blank": {
+          "options": [
+            "String exp, String act",
+            "boolean exp, boolean act",
+            "int exp, int act",
+            "String exp, int act"
+          ],
+          "answer": "String exp, String act"
+        },
+        "after": ") {"
+      },
+      {
+        "before": "        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(",
+        "blank": {
+          "options": [
+            "exp.equals(act) ? \" - pass\" : \" - Error\"",
+            "exp == act ? \" - pass\" : \" - Error\"",
+            "exp = act ? \" - pass\" : \" - Error\"",
+            "act.equals(msg) ? \" - pass\" : \" - Error\""
+          ],
+          "answer": "exp.equals(act) ? \" - pass\" : \" - Error\""
+        },
+        "after": ");"
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "‏toString מחזירה ‏String, ולכן הצפי והערך בפועל מסוג ‏String. את התוכן משווים ב-‏equals — ‏== משווה כתובות ונותן ‏Error."
+      },
+      {
+        "type": "code",
+        "text": "exp.equals(act)    // true: same text\nexp == act         // two objects -> act=Eilat, 2 stamps - Error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את תוכנית הבדיקות כך שתדפיס את הפלט:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "שיטה שמחזירה מספר",
+    "text": "ההפרש בין שני גבהים הוא תמיד מספר חיובי או 0.\nמה יהיה הפלט של תוכנית הבדיקות?",
+    "code": [
+      "public class Altitude {\n    private int _meters;\n\n    public Altitude(int meters) {\n        _meters = meters;\n    }\n\n    public int difference(Altitude other) {\n        return _meters - other._meters;\n    }\n}",
+      "public class AltitudeTester {\n    public static void main(String [] args) {\n        Altitude a1 = new Altitude(1200);\n        Altitude a2 = new Altitude(900);\n        assertEquals(\"a1 difference a2\", 300, a1.difference(a2));\n        assertEquals(\"a2 difference a1\", 300, a2.difference(a1));\n    }\n\n    public static void assertEquals(String msg, int exp, int act) {\n        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);\n        System.out.println(exp == act ? \" - pass\" : \" - Error\");\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "a1 difference a2 : exp=300, act=300 - pass\na2 difference a1 : exp=300, act=-300 - Error"
+      },
+      {
+        "type": "code",
+        "text": "a1 difference a2 : exp=300, act=300 - pass\na2 difference a1 : exp=300, act=300 - pass"
+      },
+      {
+        "type": "code",
+        "text": "a1 difference a2 : exp=300, act=-300 - Error\na2 difference a1 : exp=300, act=300 - pass"
+      },
+      {
+        "type": "code",
+        "text": "a1 difference a2 : exp=300, act=-300 - Error\na2 difference a1 : exp=300, act=-300 - Error"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "בלי ‏Math.abs‎ התוצאה שלילית כשהגובה הנשאל נמוך יותר. לכן בודקים את שני סדרי הזימון — הבדיקה הראשונה לבדה עוברת."
+      },
+      {
+        "type": "code",
+        "text": "a2.difference(a1)    // 900 - 1200 = -300\nreturn Math.abs(_meters - other._meters);    // fixed"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "ההפרש בין שני גבהים הוא תמיד מספר חיובי או 0.\nמה יהיה הפלט של תוכנית הבדיקות?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "שיטה שמחזירה אובייקט",
+    "text": "השלימו את הערכים הצפויים כך שכל הבדיקות יעברו (ידפיסו ‏pass).",
+    "code": null,
+    "codeLines": [
+      "public class Pixel {",
+      "    private int _x;",
+      "    private int _y;",
+      "",
+      "    public Pixel(int x, int y) {",
+      "        _x = x;",
+      "        _y = y;",
+      "    }",
+      "",
+      "    public int getX() {",
+      "        return _x;",
+      "    }",
+      "",
+      "    public int getY() {",
+      "        return _y;",
+      "    }",
+      "",
+      "    public Pixel moveRight(int steps) {",
+      "        return new Pixel(_x + steps, _y);",
+      "    }",
+      "}",
+      "---",
+      "public class PixelTester {",
+      "    public static void main(String [] args) {",
+      "        Pixel p1 = new Pixel(5, 4);",
+      "        Pixel p2 = p1.moveRight(8);",
+      "        assertEquals(\"p2 x\", [[1]], p2.getX());",
+      "        assertEquals(\"p2 y\", [[2]], p2.getY());",
+      "        assertEquals(\"p1 x\", [[3]], p1.getX());",
+      "    }",
+      "",
+      "    public static void assertEquals(String msg, int exp, int act) {",
+      "        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);",
+      "        System.out.println(exp == act ? \" - pass\" : \" - Error\");",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "13",
+          "8",
+          "5",
+          "12"
+        ],
+        "answer": "13"
+      },
+      {
+        "id": 2,
+        "options": [
+          "4",
+          "12",
+          "0",
+          "8"
+        ],
+        "answer": "4"
+      },
+      {
+        "id": 3,
+        "options": [
+          "5",
+          "13",
+          "8",
+          "0"
+        ],
+        "answer": "5"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "בודקים כל תכונה של האובייקט המוחזר, וגם שהאובייקט הנשאל לא השתנה — ‏moveRight יוצרת פיקסל חדש."
+      },
+      {
+        "type": "code",
+        "text": "p2 = new Pixel(5 + 8, 4)    // x 13, y 4\np1                          // x 5, unchanged\np1 x: 13                    // p1 does not move -> exp=13, act=5 - Error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את הערכים הצפויים כך שכל הבדיקות יעברו (ידפיסו ‏pass)."
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "בדיקה שחושפת באג",
+    "text": "במחלקה יש באג, אבל כל הבדיקות בתוכנית מדפיסות ‏pass.\nאחרי איזו פעולה, עם בדיקה של הערך הצפוי, תופיע ‏Error?",
+    "code": [
+      "public class Projector {\n    public static final int MIN_LIGHT = 10;\n    public static final int MAX_LIGHT = 90;\n    public static final int DEF_LIGHT = 50;\n\n    private int _light;\n\n    public Projector(int light) {\n        if (light >= MIN_LIGHT && light <= MAX_LIGHT) {\n            _light = light;\n        } else {\n            _light = DEF_LIGHT;\n        }\n    }\n\n    public int getLight() {\n        return _light;\n    }\n\n    public void setLight(int light) {\n        if (light >= MIN_LIGHT) {\n            _light = light;\n        }\n    }\n}",
+      "public class ProjectorTester {\n    public static void main(String [] args) {\n        Projector p = new Projector(50);\n        p.setLight(10);\n        assertEquals(\"setLight(10)\", 10, p.getLight());\n        p.setLight(90);\n        assertEquals(\"setLight(90)\", 90, p.getLight());\n        p.setLight(40);\n        assertEquals(\"setLight(40)\", 40, p.getLight());\n        p.setLight(5);\n        assertEquals(\"setLight(5)\", 40, p.getLight());\n    }\n\n    public static void assertEquals(String msg, int exp, int act) {\n        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);\n        System.out.println(exp == act ? \" - pass\" : \" - Error\");\n    }\n}"
+    ],
+    "options": [
+      "p.setLight(95);",
+      "p.setLight(0);",
+      "p.setLight(60);",
+      "p = new Projector(95);"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "ב-‏setLight חסרה בדיקת הגבול העליון. רק ערך מעל ‏MAX_LIGHT חושף זאת — והטבלה לא בדקה ערך כזה."
+      },
+      {
+        "type": "code",
+        "text": "p.setLight(95);    // expected 40, actual 95\nlight >= MIN_LIGHT && light <= MAX_LIGHT    // fixed\np = new Projector(95);    // the constructor checks both limits -> exp=50, act=50 - pass"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "במחלקה יש באג, אבל כל הבדיקות בתוכנית מדפיסות ‏pass.\nאחרי איזו פעולה, עם בדיקה של הערך הצפוי, תופיע ‏Error?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "בדיקת ‏aliasing ב-‏getter",
+    "text": "השלימו את בדיקת ה-‏aliasing כך שתדפיס את הפלט:",
+    "output": "getOpens aliasing : exp=15, act=15 - pass",
+    "code": null,
+    "codeLines": [
+      "public class OpenHour {",
+      "    private int _hour;",
+      "    private int _minute;",
+      "",
+      "    public OpenHour(int hour, int minute) {",
+      "        _hour = hour;",
+      "        _minute = minute;",
+      "    }",
+      "",
+      "    public OpenHour(OpenHour other) {",
+      "        _hour = other._hour;",
+      "        _minute = other._minute;",
+      "    }",
+      "",
+      "    public int getHour() {",
+      "        return _hour;",
+      "    }",
+      "",
+      "    public int getMinute() {",
+      "        return _minute;",
+      "    }",
+      "",
+      "    public void setMinute(int minute) {",
+      "        if (minute >= 0 && minute <= 59) {",
+      "            _minute = minute;",
+      "        }",
+      "    }",
+      "}",
+      "---",
+      "public class Stall {",
+      "    private String _name;",
+      "    private OpenHour _opens;",
+      "",
+      "    public Stall(String name, int hour, int minute) {",
+      "        _name = name;",
+      "        _opens = new OpenHour(hour, minute);",
+      "    }",
+      "",
+      "    public OpenHour getOpens() {",
+      "        return new OpenHour(_opens);",
+      "    }",
+      "}",
+      "---",
+      "public class StallTester {",
+      "    public static void main(String [] args) {",
+      "        Stall s = new Stall(\"juice\", 9, 15);",
+      "        OpenHour t = [[1]];",
+      "        [[2]]",
+      "        assertEquals(\"getOpens aliasing\", 15, [[3]]);",
+      "    }",
+      "",
+      "    public static void assertEquals(String msg, int exp, int act) {",
+      "        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);",
+      "        System.out.println(exp == act ? \" - pass\" : \" - Error\");",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "s.getOpens()",
+          "s.getOpens",
+          "s._opens",
+          "Stall.getOpens()"
+        ],
+        "answer": "s.getOpens()"
+      },
+      {
+        "id": 2,
+        "options": [
+          "t.setMinute(40);",
+          "t.getMinute(40);",
+          "t._minute = 40;",
+          "s.setMinute(40);"
+        ],
+        "answer": "t.setMinute(40);"
+      },
+      {
+        "id": 3,
+        "options": [
+          "s.getOpens().getMinute()",
+          "t.getMinute()",
+          "s.getOpens().getHour()",
+          "s.getOpens.getMinute()"
+        ],
+        "answer": "s.getOpens().getMinute()"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "משנים את האובייקט שהמשתמש קיבל, ושואלים שוב את הדוכן. אם ‏getOpens מחזירה עותק, שעת הפתיחה בדוכן לא השתנתה."
+      },
+      {
+        "type": "code",
+        "text": "t.setMinute(40);              // changes the copy only\ns.getOpens().getMinute()      // 15\nt.getMinute()                 // the copy -> exp=15, act=40 - Error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "השלימו את בדיקת ה-‏aliasing כך שתדפיס את הפלט:"
+      }
+    ]
+  }
+];
+
+    /* ══════════════════════════════════════════════════════════════
+       הכנס כאן את שאלות הערבית — אותו מבנה בדיוק
+    ══════════════════════════════════════════════════════════════ */
+    const questionsAr = [
+  {
+    "type": "multichoice",
+    "topic": "فحص مفقود في الجدول",
+    "text": "في التعليقات الموجودة في بداية ‏CanvasTester يظهر جدول الفحوصات الخاص بالعملية البنائية.\nأي فحص يُنصح بإضافته إلى الجدول?",
+    "code": [
+      "public class Canvas {\n    public static final int MIN_SIZE = 20;\n    public static final int MAX_SIZE = 200;\n    public static final int DEF_SIZE = 50;\n\n    private int _width;\n    private int _height;\n\n    public Canvas(int width, int height) {\n        if (width >= MIN_SIZE && width <= MAX_SIZE) {\n            _width = width;\n        } else {\n            _width = DEF_SIZE;\n        }\n        if (height >= MIN_SIZE && height <= MAX_SIZE) {\n            _height = height;\n        } else {\n            _height = DEF_SIZE;\n        }\n    }\n\n    public int getWidth() {\n        return _width;\n    }\n\n    public int getHeight() {\n        return _height;\n    }\n}",
+      "public class CanvasTester {\n    // test   new Canvas(...)   expected\n    // #1     (20, 200)         20 x 200\n    // #2     (120, 80)         120 x 80\n    // #3     (19, 201)         50 x 50\n    // #4     (5, 900)          50 x 50\n    public static void main(String [] args) {\n        // the tests of the table\n    }\n}"
+    ],
+    "options": [
+      "new Canvas(30, 250)",
+      "new Canvas(250, 300)",
+      "new Canvas(100, 150)",
+      "new Canvas(21, 199)"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "في الجدول، تكون الصفتان صالحتين معًا دائمًا أو غير صالحتين معًا. فحص صفة واحدة على حدة يُظهر أن كل صفة تحصل على قيمة افتراضية خاصة بها."
+      },
+      {
+        "type": "code",
+        "text": "new Canvas(30, 250)    // expected 30 x 50\nnew Canvas(250, 300)   // like test #3"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "في التعليقات الموجودة في بداية ‏CanvasTester يظهر جدول الفحوصات الخاص بالعملية البنائية.\nأي فحص يُنصح بإضافته إلى الجدول?"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "مخرجات فحوصات على فئة تحتوي على خطأ",
+    "text": "ما هي مخرجات برنامج الفحوصات?",
+    "code": [
+      "public class Thermos {\n    public static final int MIN_VOLUME = 250;\n    public static final int MAX_VOLUME = 1000;\n    public static final int DEF_VOLUME = 500;\n\n    private int _volume;\n\n    public Thermos(int volume) {\n        if (volume >= MIN_VOLUME && volume < MAX_VOLUME) {\n            _volume = volume;\n        } else {\n            _volume = DEF_VOLUME;\n        }\n    }\n\n    public int getVolume() {\n        return _volume;\n    }\n}",
+      "public class ThermosTester {\n    public static void main(String [] args) {\n        Thermos t = new Thermos(250);\n        assertEquals(\"volume 250\", 250, t.getVolume());\n        t = new Thermos(1000);\n        assertEquals(\"volume 1000\", 1000, t.getVolume());\n        t = new Thermos(1200);\n        assertEquals(\"volume 1200\", 500, t.getVolume());\n    }\n\n    public static void assertEquals(String msg, int exp, int act) {\n        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);\n        System.out.println(exp == act ? \" - pass\" : \" - Error\");\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "volume 250 : exp=250, act=250 - pass\nvolume 1000 : exp=1000, act=500 - Error\nvolume 1200 : exp=500, act=500 - pass"
+      },
+      {
+        "type": "code",
+        "text": "volume 250 : exp=250, act=250 - pass\nvolume 1000 : exp=1000, act=1000 - pass\nvolume 1200 : exp=500, act=500 - pass"
+      },
+      {
+        "type": "code",
+        "text": "volume 250 : exp=250, act=500 - Error\nvolume 1000 : exp=1000, act=1000 - pass\nvolume 1200 : exp=500, act=500 - pass"
+      },
+      {
+        "type": "code",
+        "text": "volume 250 : exp=250, act=250 - pass\nvolume 1000 : exp=1000, act=500 - Error\nvolume 1200 : exp=500, act=1200 - Error"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "في العملية البنائية كُتب ‎< بدلًا من ‎<=، ولذلك فإن الحد الأعلى 1000 يُعد غير صالح. فقط الفحص عند طرف النطاق يكشف الخطأ."
+      },
+      {
+        "type": "code",
+        "text": "volume < MAX_VOLUME    // 1000 < 1000 is false\nnew Thermos(1000)      // volume DEF_VOLUME = 500"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "ما هي مخرجات برنامج الفحوصات?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "فحص الـ setter بالتتابع",
+    "text": "أكمل القيم المتوقعة بحيث تنجح جميع الفحوصات (تطبع pass).",
+    "code": null,
+    "codeLines": [
+      "public class Metronome {",
+      "    public static final int MIN_TEMPO = 40;",
+      "    public static final int MAX_TEMPO = 200;",
+      "    public static final int DEF_TEMPO = 120;",
+      "",
+      "    private int _tempo;",
+      "",
+      "    public Metronome(int tempo) {",
+      "        if (tempo >= MIN_TEMPO && tempo <= MAX_TEMPO) {",
+      "            _tempo = tempo;",
+      "        } else {",
+      "            _tempo = DEF_TEMPO;",
+      "        }",
+      "    }",
+      "",
+      "    public int getTempo() {",
+      "        return _tempo;",
+      "    }",
+      "",
+      "    public void setTempo(int tempo) {",
+      "        if (tempo >= MIN_TEMPO && tempo <= MAX_TEMPO) {",
+      "            _tempo = tempo;",
+      "        }",
+      "    }",
+      "}",
+      "---",
+      "public class MetronomeTester {",
+      "    public static void main(String [] args) {",
+      "        Metronome m = new Metronome(100);",
+      "        [[1]]",
+      "        assertEquals(\"after setTempo(150)\", [[2]], m.getTempo());",
+      "        m.setTempo(250);",
+      "        assertEquals(\"after setTempo(250)\", [[3]], m.getTempo());",
+      "    }",
+      "",
+      "    public static void assertEquals(String msg, int exp, int act) {",
+      "        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);",
+      "        System.out.println(exp == act ? \" - pass\" : \" - Error\");",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "m.setTempo(150);",
+          "m.getTempo(150);",
+          "setTempo(150);",
+          "Metronome.setTempo(150);"
+        ],
+        "answer": "m.setTempo(150);"
+      },
+      {
+        "id": 2,
+        "options": [
+          "150",
+          "100",
+          "200",
+          "120"
+        ],
+        "answer": "150"
+      },
+      {
+        "id": 3,
+        "options": [
+          "150",
+          "100",
+          "250",
+          "120"
+        ],
+        "answer": "150"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "القيمة 150 صالحة وتستبدل 100. أما 250 فهي خارج النطاق، وتتجاهلها setTempo — لذلك تبقى آخر قيمة، وهي 150، وليس القيمة التي حددتها العملية البنائية."
+      },
+      {
+        "type": "code",
+        "text": "new Metronome(100)    // tempo 100\nm.setTempo(150);      // tempo 150\nm.setTempo(250);      // ignored, tempo 150\nexp = 100             // the last valid value stays -> exp=100, act=150 - Error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكمل القيم المتوقعة بحيث تنجح جميع الفحوصات (تطبع pass)."
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "فحص خاطئ",
+    "text": "ما هي مخرجات برنامج الفحوصات?",
+    "code": [
+      "public class Flashlight {\n    public static final int MIN_BATTERY = 0;\n    public static final int MAX_BATTERY = 100;\n    public static final int DEF_BATTERY = 100;\n    public static final int MIN_MODE = 1;\n    public static final int MAX_MODE = 3;\n    public static final int DEF_MODE = 1;\n\n    private int _battery;\n    private int _mode;\n\n    public Flashlight(int battery, int mode) {\n        if (battery >= MIN_BATTERY && battery <= MAX_BATTERY) {\n            _battery = battery;\n        } else {\n            _battery = DEF_BATTERY;\n        }\n        if (mode >= MIN_MODE && mode <= MAX_MODE) {\n            _mode = mode;\n        } else {\n            _mode = DEF_MODE;\n        }\n    }\n\n    public int getBattery() {\n        return _battery;\n    }\n\n    public int getMode() {\n        return _mode;\n    }\n}",
+      "public class FlashlightTester {\n    public static void main(String [] args) {\n        Flashlight f = new Flashlight(80, 2);\n        assertEquals(\"flashlight battery\", 80, f.getBattery());\n        assertEquals(\"flashlight mode\", 2, f.getBattery());\n    }\n\n    public static void assertEquals(String msg, int exp, int act) {\n        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);\n        System.out.println(exp == act ? \" - pass\" : \" - Error\");\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "flashlight battery : exp=80, act=80 - pass\nflashlight mode : exp=2, act=80 - Error"
+      },
+      {
+        "type": "code",
+        "text": "flashlight battery : exp=80, act=80 - pass\nflashlight mode : exp=2, act=2 - pass"
+      },
+      {
+        "type": "code",
+        "text": "flashlight battery : exp=80, act=80 - pass\nflashlight mode : exp=2, act=1 - Error"
+      },
+      {
+        "type": "code",
+        "text": "flashlight battery : exp=80, act=2 - Error\nflashlight mode : exp=2, act=2 - pass"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "الفئة سليمة. في الفحص الثاني بقيت ‎getBattery‎ بدلًا من ‎getMode‎، ولذلك يفشل الفحص — قبل تصحيح فئة، يجب فحص الفحص أيضًا."
+      },
+      {
+        "type": "code",
+        "text": "assertEquals(\"flashlight mode\", 2, f.getMode());    // fixed test"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "ما هي مخرجات برنامج الفحوصات?"
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "فحوصات العلاقة في الاتجاهين",
+    "text": "الترتيب الأفضل يعني مكانًا أصغر.\nأكملوا القيم المتوقعة لكي تنجح كل الفحوصات (تطبع pass).",
+    "code": null,
+    "codeLines": [
+      {
+        "before": "public class Ranking {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _place;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Ranking(int place) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _place = place;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public boolean better(Ranking other) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _place < other._place;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class RankingTester {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Ranking r1 = new Ranking(3);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Ranking r2 = new Ranking(7);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Ranking r3 = new Ranking(3);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        assertEquals(\"r1 better r2\", ",
+        "blank": {
+          "options": [
+            "true",
+            "false",
+            "\"true\"",
+            "1"
+          ],
+          "answer": "true"
+        },
+        "after": ", r1.better(r2));"
+      },
+      {
+        "before": "        assertEquals(\"r2 better r1\", ",
+        "blank": {
+          "options": [
+            "false",
+            "true",
+            "\"false\"",
+            "0"
+          ],
+          "answer": "false"
+        },
+        "after": ", r2.better(r1));"
+      },
+      {
+        "before": "        assertEquals(\"r1 better r3\", ",
+        "blank": {
+          "options": [
+            "false",
+            "true",
+            "\"false\"",
+            "0"
+          ],
+          "answer": "false"
+        },
+        "after": ", r1.better(r3));"
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void assertEquals(String msg, boolean exp, boolean act) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(exp == act ? \" - pass\" : \" - Error\");",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "نفحص العلاقة في الاتجاهين، وكذلك زوجًا متساويًا — وهي حالة حدّية تُرجع فيها better القيمة false. ‏\"true\" ليست قيمة من النوع المنطقي boolean."
+      },
+      {
+        "type": "code",
+        "text": "r1.better(r2)    // 3 < 7  true\nr2.better(r1)    // 7 < 3  false\nr1.better(r3)    // 3 < 3  false\nr1 better r3: true   // equal places, 3 < 3 -> exp=true, act=false - Error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "الترتيب الأفضل يعني مكانًا أصغر.\nأكملوا القيم المتوقعة لكي تنجح كل الفحوصات (تطبع pass)."
+      }
+    ]
+  },
+  {
+    "type": "cloze",
+    "topic": "التحميل الزائد لـ assertEquals لـ String",
+    "text": "أكملوا برنامج الفحوصات بحيث يطبع المخرجات:",
+    "output": "postcard text : exp=Eilat, 2 stamps, act=Eilat, 2 stamps - pass",
+    "code": null,
+    "codeLines": [
+      {
+        "before": "public class Postcard {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private String _city;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    private int _stamps;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public Postcard(String city, int stamps) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _city = city;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        _stamps = stamps;",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public String toString() {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        return _city + \", \" + _stamps + \" stamps\";",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      },
+      "---",
+      {
+        "before": "public class PostcardTester {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void main(String [] args) {",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        Postcard p = new Postcard(\"Eilat\", 2);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        assertEquals(\"postcard text\", \"Eilat, 2 stamps\", ",
+        "blank": {
+          "options": [
+            "p.toString()",
+            "p",
+            "p.toString",
+            "\"p\""
+          ],
+          "answer": "p.toString()"
+        },
+        "after": ");"
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "    public static void assertEquals(String msg, ",
+        "blank": {
+          "options": [
+            "String exp, String act",
+            "boolean exp, boolean act",
+            "int exp, int act",
+            "String exp, int act"
+          ],
+          "answer": "String exp, String act"
+        },
+        "after": ") {"
+      },
+      {
+        "before": "        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "        System.out.println(",
+        "blank": {
+          "options": [
+            "exp.equals(act) ? \" - pass\" : \" - Error\"",
+            "exp == act ? \" - pass\" : \" - Error\"",
+            "exp = act ? \" - pass\" : \" - Error\"",
+            "act.equals(msg) ? \" - pass\" : \" - Error\""
+          ],
+          "answer": "exp.equals(act) ? \" - pass\" : \" - Error\""
+        },
+        "after": ");"
+      },
+      {
+        "before": "    }",
+        "blank": null,
+        "after": ""
+      },
+      {
+        "before": "}",
+        "blank": null,
+        "after": ""
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "تعيد toString نصًا، لذلك فإن القيمة المتوقعة والقيمة الفعلية من نوع String. نقارن المحتوى باستخدام equals — أما == فتقارن العناوين وتُنتج Error."
+      },
+      {
+        "type": "code",
+        "text": "exp.equals(act)    // true: same text\nexp == act         // two objects -> act=Eilat, 2 stamps - Error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا برنامج الفحوصات بحيث يطبع المخرجات:"
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "عملية تعيد عددًا",
+    "text": "الفرق بين ارتفاعين يكون دائمًا عددًا موجبًا أو 0.\nما ستكون مخرجات برنامج الفحوصات?",
+    "code": [
+      "public class Altitude {\n    private int _meters;\n\n    public Altitude(int meters) {\n        _meters = meters;\n    }\n\n    public int difference(Altitude other) {\n        return _meters - other._meters;\n    }\n}",
+      "public class AltitudeTester {\n    public static void main(String [] args) {\n        Altitude a1 = new Altitude(1200);\n        Altitude a2 = new Altitude(900);\n        assertEquals(\"a1 difference a2\", 300, a1.difference(a2));\n        assertEquals(\"a2 difference a1\", 300, a2.difference(a1));\n    }\n\n    public static void assertEquals(String msg, int exp, int act) {\n        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);\n        System.out.println(exp == act ? \" - pass\" : \" - Error\");\n    }\n}"
+    ],
+    "options": [
+      {
+        "type": "code",
+        "text": "a1 difference a2 : exp=300, act=300 - pass\na2 difference a1 : exp=300, act=-300 - Error"
+      },
+      {
+        "type": "code",
+        "text": "a1 difference a2 : exp=300, act=300 - pass\na2 difference a1 : exp=300, act=300 - pass"
+      },
+      {
+        "type": "code",
+        "text": "a1 difference a2 : exp=300, act=-300 - Error\na2 difference a1 : exp=300, act=300 - pass"
+      },
+      {
+        "type": "code",
+        "text": "a1 difference a2 : exp=300, act=-300 - Error\na2 difference a1 : exp=300, act=-300 - Error"
+      }
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "من دون Math.abs تكون النتيجة سالبة عندما يكون الارتفاع المطلوب أقل. لذلك نفحص ترتيبي الاستدعاء، إذ ينجح الفحص الأول وحده."
+      },
+      {
+        "type": "code",
+        "text": "a2.difference(a1)    // 900 - 1200 = -300\nreturn Math.abs(_meters - other._meters);    // fixed"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "الفرق بين ارتفاعين يكون دائمًا عددًا موجبًا أو 0.\nما ستكون مخرجات برنامج الفحوصات?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "عملية تعيد كائنًا",
+    "text": "أكملوا القيم المتوقعة بحيث تنجح جميع الاختبارات (تطبع pass).",
+    "code": null,
+    "codeLines": [
+      "public class Pixel {",
+      "    private int _x;",
+      "    private int _y;",
+      "",
+      "    public Pixel(int x, int y) {",
+      "        _x = x;",
+      "        _y = y;",
+      "    }",
+      "",
+      "    public int getX() {",
+      "        return _x;",
+      "    }",
+      "",
+      "    public int getY() {",
+      "        return _y;",
+      "    }",
+      "",
+      "    public Pixel moveRight(int steps) {",
+      "        return new Pixel(_x + steps, _y);",
+      "    }",
+      "}",
+      "---",
+      "public class PixelTester {",
+      "    public static void main(String [] args) {",
+      "        Pixel p1 = new Pixel(5, 4);",
+      "        Pixel p2 = p1.moveRight(8);",
+      "        assertEquals(\"p2 x\", [[1]], p2.getX());",
+      "        assertEquals(\"p2 y\", [[2]], p2.getY());",
+      "        assertEquals(\"p1 x\", [[3]], p1.getX());",
+      "    }",
+      "",
+      "    public static void assertEquals(String msg, int exp, int act) {",
+      "        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);",
+      "        System.out.println(exp == act ? \" - pass\" : \" - Error\");",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "13",
+          "8",
+          "5",
+          "12"
+        ],
+        "answer": "13"
+      },
+      {
+        "id": 2,
+        "options": [
+          "4",
+          "12",
+          "0",
+          "8"
+        ],
+        "answer": "4"
+      },
+      {
+        "id": 3,
+        "options": [
+          "5",
+          "13",
+          "8",
+          "0"
+        ],
+        "answer": "5"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "نفحص كل صفة في الكائن المُعاد، ونتحقق أيضًا من أن الكائن المُستعلَم عنه لم يتغير — العملية moveRight تنشئ بكسلًا جديدًا."
+      },
+      {
+        "type": "code",
+        "text": "p2 = new Pixel(5 + 8, 4)    // x 13, y 4\np1                          // x 5, unchanged\np1 x: 13                    // p1 does not move -> exp=13, act=5 - Error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا القيم المتوقعة بحيث تنجح جميع الاختبارات (تطبع pass)."
+      }
+    ]
+  },
+  {
+    "type": "multichoice",
+    "topic": "فحص يكشف عن خطأ",
+    "text": "يوجد خطأ في الفئة، لكن جميع الفحوصات في البرنامج تطبع ‏pass.\nبعد أي عملية، مع فحص القيمة المتوقعة، ستظهر ‏Error?",
+    "code": [
+      "public class Projector {\n    public static final int MIN_LIGHT = 10;\n    public static final int MAX_LIGHT = 90;\n    public static final int DEF_LIGHT = 50;\n\n    private int _light;\n\n    public Projector(int light) {\n        if (light >= MIN_LIGHT && light <= MAX_LIGHT) {\n            _light = light;\n        } else {\n            _light = DEF_LIGHT;\n        }\n    }\n\n    public int getLight() {\n        return _light;\n    }\n\n    public void setLight(int light) {\n        if (light >= MIN_LIGHT) {\n            _light = light;\n        }\n    }\n}",
+      "public class ProjectorTester {\n    public static void main(String [] args) {\n        Projector p = new Projector(50);\n        p.setLight(10);\n        assertEquals(\"setLight(10)\", 10, p.getLight());\n        p.setLight(90);\n        assertEquals(\"setLight(90)\", 90, p.getLight());\n        p.setLight(40);\n        assertEquals(\"setLight(40)\", 40, p.getLight());\n        p.setLight(5);\n        assertEquals(\"setLight(5)\", 40, p.getLight());\n    }\n\n    public static void assertEquals(String msg, int exp, int act) {\n        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);\n        System.out.println(exp == act ? \" - pass\" : \" - Error\");\n    }\n}"
+    ],
+    "options": [
+      "p.setLight(95);",
+      "p.setLight(0);",
+      "p.setLight(60);",
+      "p = new Projector(95);"
+    ],
+    "answer": 0,
+    "explanation": [
+      {
+        "type": "he",
+        "text": "في ‏setLight ينقص فحص الحد الأعلى. فقط قيمة أكبر من ‏MAX_LIGHT تكشف ذلك — والجدول لم يفحص قيمة كهذه."
+      },
+      {
+        "type": "code",
+        "text": "p.setLight(95);    // expected 40, actual 95\nlight >= MIN_LIGHT && light <= MAX_LIGHT    // fixed\np = new Projector(95);    // the constructor checks both limits -> exp=50, act=50 - pass"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "يوجد خطأ في الفئة، لكن جميع الفحوصات في البرنامج تطبع ‏pass.\nبعد أي عملية، مع فحص القيمة المتوقعة، ستظهر ‏Error?"
+      }
+    ]
+  },
+  {
+    "type": "gapselect",
+    "topic": "فحص ‏aliasing في الـ‏getter",
+    "text": "أكملوا فحص الـ‏aliasing بحيث يطبع المخرجات:",
+    "output": "getOpens aliasing : exp=15, act=15 - pass",
+    "code": null,
+    "codeLines": [
+      "public class OpenHour {",
+      "    private int _hour;",
+      "    private int _minute;",
+      "",
+      "    public OpenHour(int hour, int minute) {",
+      "        _hour = hour;",
+      "        _minute = minute;",
+      "    }",
+      "",
+      "    public OpenHour(OpenHour other) {",
+      "        _hour = other._hour;",
+      "        _minute = other._minute;",
+      "    }",
+      "",
+      "    public int getHour() {",
+      "        return _hour;",
+      "    }",
+      "",
+      "    public int getMinute() {",
+      "        return _minute;",
+      "    }",
+      "",
+      "    public void setMinute(int minute) {",
+      "        if (minute >= 0 && minute <= 59) {",
+      "            _minute = minute;",
+      "        }",
+      "    }",
+      "}",
+      "---",
+      "public class Stall {",
+      "    private String _name;",
+      "    private OpenHour _opens;",
+      "",
+      "    public Stall(String name, int hour, int minute) {",
+      "        _name = name;",
+      "        _opens = new OpenHour(hour, minute);",
+      "    }",
+      "",
+      "    public OpenHour getOpens() {",
+      "        return new OpenHour(_opens);",
+      "    }",
+      "}",
+      "---",
+      "public class StallTester {",
+      "    public static void main(String [] args) {",
+      "        Stall s = new Stall(\"juice\", 9, 15);",
+      "        OpenHour t = [[1]];",
+      "        [[2]]",
+      "        assertEquals(\"getOpens aliasing\", 15, [[3]]);",
+      "    }",
+      "",
+      "    public static void assertEquals(String msg, int exp, int act) {",
+      "        System.out.print(msg + \" : exp=\" + exp + \", act=\" + act);",
+      "        System.out.println(exp == act ? \" - pass\" : \" - Error\");",
+      "    }",
+      "}"
+    ],
+    "gaps": [
+      {
+        "id": 1,
+        "options": [
+          "s.getOpens()",
+          "s.getOpens",
+          "s._opens",
+          "Stall.getOpens()"
+        ],
+        "answer": "s.getOpens()"
+      },
+      {
+        "id": 2,
+        "options": [
+          "t.setMinute(40);",
+          "t.getMinute(40);",
+          "t._minute = 40;",
+          "s.setMinute(40);"
+        ],
+        "answer": "t.setMinute(40);"
+      },
+      {
+        "id": 3,
+        "options": [
+          "s.getOpens().getMinute()",
+          "t.getMinute()",
+          "s.getOpens().getHour()",
+          "s.getOpens.getMinute()"
+        ],
+        "answer": "s.getOpens().getMinute()"
+      }
+    ],
+    "explanation": [
+      {
+        "type": "he",
+        "text": "نغيّر الكائن الذي حصل عليه المستخدم، ثم نسأل الكشك مرة أخرى. إذا كانت getOpens تُرجع نسخة، فلن يتغير وقت فتح الكشك."
+      },
+      {
+        "type": "code",
+        "text": "t.setMinute(40);              // changes the copy only\ns.getOpens().getMinute()      // 15\nt.getMinute()                 // the copy -> exp=15, act=40 - Error"
+      }
+    ],
+    "textParts": [
+      {
+        "type": "he",
+        "text": "أكملوا فحص الـ‏aliasing بحيث يطبع المخرجات:"
+      }
+    ]
+  }
+];
+
+    /* ══════════════════════════════════════════════════════════════
+       לוגיקה — אין צורך לשנות כלום מכאן והלאה
+    ══════════════════════════════════════════════════════════════ */
+
+    const ui = {
+      he: {
+        next: (c, t) => c === t - 1 ? 'סיום וראה ציון' : 'לשאלה הבאה',
+        scoreLabel: s => s >= 8 ? 'מצוין!' : s >= 6 ? 'טוב מאוד!' : s >= 4 ? 'לא רע, כדאי לחזור על החומר' : 'כדאי לחזור על החומר',
+        restart: 'התחל מחדש',
+        home: 'חזור לתפריט',
+        qOf: (c, t) => `שאלה ${c} מתוך ${t}`,
+        check: 'בדוק תשובות',
+        mustAnswer: 'יש לבחור תשובה בכל התיבות'
+      },
+      ar: {
+        next: (c, t) => c === t - 1 ? 'إنهاء وعرض النتيجة' : 'السؤال التالي',
+        scoreLabel: s => s >= 8 ? 'ممتاز!' : s >= 6 ? 'جيد جداً!' : s >= 4 ? 'لا بأس، يُنصح بمراجعة المادة' : 'يُنصح بمراجعة المادة',
+        restart: 'ابدأ من جديد',
+        home: 'العودة للقائمة',
+        qOf: (c, t) => `سؤال ${c} من ${t}`,
+        check: 'تحقق من الإجابات',
+        mustAnswer: 'يجب اختيار إجابة في كل الخانات'
+      }
+    };
+
+    /* ── עזרים ── */
+
+    /* ── מסגרות קוד: כל מחלקה במסגרת משלה ── */
+    const FRAME_MARK = '---';
+
+    function frameTitle(raw) {
+      const m = /\bclass\s+([A-Za-z_]\w*)/.exec(raw);
+      return m ? m[1] + '.java' : '';
+    }
+
+    function codeFrame(cls, inner, raw, many) {
+      const t = many ? frameTitle(raw) : '';
+      return (t ? `<div class="code-file">${escHtml(t)}</div>` : '') + `<div class="${cls}">${inner}</div>`;
+    }
+
+    // items: codeLines; renderLine(line, index) -> html; rawOf(line) -> plain text
+    function renderFrames(items, renderLine, rawOf, cls) {
+      const frames = [[]], raws = [[]];
+      items.forEach((line, i) => {
+        if (line === FRAME_MARK) { frames.push([]); raws.push([]); return; }
+        frames[frames.length - 1].push(renderLine(line, i));
+        raws[raws.length - 1].push(rawOf(line));
+      });
+      const many = frames.length > 1;
+      return frames.map((f, k) => codeFrame(cls, f.join(''), raws[k].join('\n'), many)).join('');
+    }
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* ── הכנת שאלות: סדר קבוע, ערבוב אפשרויות בלבד ── */
+
+    function prepMultichoice(q) {
+      const idxs = shuffleArr(q.options.map((_, i) => i));
+      return {
+        ...q,
+        options: idxs.map(i => q.options[i]),
+        answer:  idxs.indexOf(q.answer)
+      };
+    }
+
+    function prepGapselect(q) {
+      return {
+        ...q,
+        gaps: q.gaps.map(g => ({ ...g, options: shuffleArr(g.options) }))
+      };
+    }
+
+    function prepCloze(q) {
+      return {
+        ...q,
+        codeLines: q.codeLines.map(line =>
+          line.blank
+            ? { ...line, blank: { ...line.blank, options: shuffleArr(line.blank.options) } }
+            : line
+        )
+      };
+    }
+
+    function prepareQuiz(questions) {
+      return questions.map(q => {
+        if (q.type === 'gapselect') return prepGapselect(q);
+        if (q.type === 'cloze')     return prepCloze(q);
+        // ברירת מחדל: multichoice (גם שאלות ישנות ללא שדה type)
+        if (q.options) return prepMultichoice(q);
+        return q;
+      });
+    }
+
+    /* ── מצב ── */
+
+    const quiz  = { he: [], ar: [] };
+    const state = { he: { current: 0, score: 0 }, ar: { current: 0, score: 0 } };
+
+    function startQuiz(lang) {
+      const src = lang === 'he' ? questionsHe : questionsAr;
+      quiz[lang] = prepareQuiz(src);
+      state[lang] = { current: 0, score: 0 };
+      document.getElementById('screen-home').style.display = 'none';
+      document.getElementById(`screen-${lang}`).style.display = 'block';
+      render(lang);
+    }
+
+    function goHome() {
+      document.getElementById('screen-he').style.display = 'none';
+      document.getElementById('screen-ar').style.display = 'none';
+      document.getElementById('screen-home').style.display = 'flex';
+    }
+
+    function restartQuiz(lang) {
+      const src = lang === 'he' ? questionsHe : questionsAr;
+      quiz[lang] = prepareQuiz(src);
+      state[lang] = { current: 0, score: 0 };
+      render(lang);
+    }
+
+    function nextQ(lang) { state[lang].current++; render(lang); }
+
+    /* ── בניית טקסטים ── */
+
+    function buildText(text) {
+      if (!text) return '';
+      return String(text).split('\n').map(line =>
+        `<span class="q-text-line">${escHtml(line)}</span>`
+      ).join('');
+    }
+
+    function buildExplanation(lines) {
+      return (lines || []).map(l =>
+        l.type === 'code'
+          ? `<span class="exp-code">${escHtml(l.text)}</span>`
+          : `<span class="exp-line">${escHtml(l.text)}</span>`
+      ).join('');
+    }
+
+    function buildOption(o) {
+      // אפשרות מסוג קוד — תומכת בירידות שורה ורווחים
+      if (typeof o === 'object' && o !== null && o.type === 'code') {
+        return `<span class="opt-code">${escHtml(o.text).replace(/\n/g, '<br>')}</span>`;
+      }
+      const text = typeof o === 'string' ? o : String(o);
+      const clean = text.replace(/\u200f/g, '').trim();
+      // עברית או ערבית — RTL
+      const isRtl = /^[\u0590-\u05FF\u0600-\u06FF\uFB1D-\uFB4F]/.test(clean);
+      if (isRtl) {
+        return `<span class="opt-text-he">${escHtml(text)}</span>`;
+      }
+      // קוד / אנגלית — LTR
+      return `<span class="opt-code" style="background:none;padding:0;">${escHtml(text)}</span>`;
+    }
+
+    /* ── רינדור ראשי ── */
+
+    function render(lang) {
+      const questions = quiz[lang];
+      const s = state[lang], t = ui[lang], total = questions.length;
+      const app = document.getElementById(`app-${lang}`);
+
+      if (s.current >= total) {
+        app.innerHTML = `<div class="score-box">
+          <div class="score-num">${s.score}/${total}</div>
+          <div class="score-label">${t.scoreLabel(s.score)}</div>
+          <div class="score-actions">
+            <button class="restart-btn" onclick="restartQuiz('${lang}')">${t.restart}</button>
+            <button class="home-return-btn" onclick="goHome()">${t.home}</button>
+          </div>
+        </div>`;
+        return;
+      }
+
+      const q   = questions[s.current];
+      const pct = (s.current / total * 100).toFixed(0);
+
+      let bodyHTML = '';
+      if      (q.type === 'gapselect') bodyHTML = renderGapselect(q, lang);
+      else if (q.type === 'cloze')     bodyHTML = renderCloze(q, lang);
+      else                             bodyHTML = renderMultichoice(q, lang);
+
+      const outputBlock = q.output
+        ? `<div class="output-block">${escHtml(q.output)}</div>`
+        : '';
+      const text2Block = q.text2
+        ? `<div class="q-text">${buildText(q.text2)}</div>`
+        : '';
+
+      app.innerHTML = `
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div class="q-card">
+          <div class="q-meta">
+            <span class="q-num-badge">${t.qOf(s.current + 1, total)}</span>
+            <span class="q-topic">${escHtml(q.topic || '')}</span>
+          </div>
+          <div class="q-text">${buildText(q.text)}</div>
+          ${outputBlock}
+          ${text2Block}
+          ${bodyHTML}
+          <div class="explanation" id="exp-${lang}">${buildExplanation(q.explanation)}</div>
+          <button class="next-btn" id="nxt-${lang}" onclick="nextQ('${lang}')">${t.next(s.current, total)}</button>
+        </div>`;
+    }
+
+    function showExplanation(lang, correct) {
+      document.getElementById(`exp-${lang}`).classList.add('show');
+      document.getElementById(`nxt-${lang}`).classList.add('show');
+      if (correct) state[lang].score++;
+    }
+
+    /* ── multichoice ── */
+
+    function renderMultichoice(q, lang) {
+      const letters = lang === 'he' ? ['א', 'ב', 'ג', 'ד', 'ה'] : ['أ', 'ب', 'ج', 'د', 'هـ'];
+      const frames = Array.isArray(q.code) ? q.code : (q.code ? [q.code] : []);
+      const codeBlock = frames
+        .map(c => codeFrame('code-block', escHtml(c), c, frames.length > 1)).join('');
+      const opts = q.options.map((o, i) =>
+        `<button class="opt" onclick="chooseOpt('${lang}',${i})">
+           <span class="opt-letter">${letters[i]}.</span>${buildOption(o)}
+         </button>`
+      ).join('');
+      return `${codeBlock}<div class="options" id="opts-${lang}">${opts}</div>`;
+    }
+
+    function chooseOpt(lang, idx) {
+      const q    = quiz[lang][state[lang].current];
+      const opts = document.querySelectorAll(`#opts-${lang} .opt`);
+      opts.forEach(o => o.classList.add('disabled'));
+      const correct = (idx === q.answer);
+      opts[idx].classList.add(correct ? 'correct' : 'wrong');
+      if (!correct) opts[q.answer].classList.add('correct');
+      showExplanation(lang, correct);
+    }
+
+    /* ── gapselect ── */
+
+    function renderGapselect(q, lang) {
+      const gapMap = {};
+      q.gaps.forEach(g => { gapMap[g.id] = g; });
+
+      const lines = renderFrames(q.codeLines, line => {
+        const replaced = escHtml(line).replace(/\[\[(\d+)\]\]/g, (_, id) => {
+          const gap = gapMap[parseInt(id)];
+          const opts = ['<option value="" selected disabled>?</option>']
+            .concat(gap.options.map(o => `<option value="${escHtml(o)}">${escHtml(o)}</option>`))
+            .join('');
+          return `<select class="gap-select" id="gap-${lang}-${id}">${opts}</select>`;
+        });
+        return `<span class="code-line">${replaced}</span>`;
+      }, line => line, 'gap-code-block');
+
+      return `
+        ${lines}
+        <button class="gap-check-btn" id="gap-check-${lang}" onclick="checkGaps('${lang}')">${ui[lang].check}</button>`;
+    }
+
+    function checkGaps(lang) {
+      const q = quiz[lang][state[lang].current];
+      const unanswered = q.gaps.some(gap => {
+        const sel = document.getElementById(`gap-${lang}-${gap.id}`);
+        return sel && sel.value === '';
+      });
+      if (unanswered) { alert(ui[lang].mustAnswer); return; }
+
+      let allCorrect = true;
+      q.gaps.forEach(gap => {
+        const sel = document.getElementById(`gap-${lang}-${gap.id}`);
+        if (!sel) return;
+        sel.disabled = true;
+        if (sel.value === gap.answer) {
+          sel.classList.add('correct-gap');
+        } else {
+          sel.classList.add('wrong-gap');
+          allCorrect = false;
+        }
+      });
+      document.getElementById(`gap-check-${lang}`).disabled = true;
+      showExplanation(lang, allCorrect);
+    }
+
+    /* ── cloze ── */
+
+    function renderCloze(q, lang) {
+      const lines = renderFrames(q.codeLines, (line, li) => {
+        if (!line.blank) {
+          return `<span class="cloze-line">${escHtml(line.before)}${escHtml(line.after)}</span>`;
+        }
+        const id = `cloze-${lang}-${li}`;
+        const opts = ['<option value="" selected disabled>?</option>']
+          .concat(line.blank.options.map(o =>
+            `<option value="${escHtml(o)}">${escHtml(o)}</option>`
+          )).join('');
+        return `<span class="cloze-line">${escHtml(line.before)}<select class="cloze-select" id="${id}">${opts}</select>${escHtml(line.after)}</span>`;
+      }, line => (line.before || '') + (line.after || ''), 'cloze-block');
+
+      return `
+        ${lines}
+        <button class="gap-check-btn" id="cloze-check-${lang}" onclick="checkCloze('${lang}')">${ui[lang].check}</button>`;
+    }
+
+    function checkCloze(lang) {
+      const q = quiz[lang][state[lang].current];
+      const blanks = q.codeLines
+        .map((line, li) => ({ line, li }))
+        .filter(x => x.line.blank);
+
+      const unanswered = blanks.some(x => {
+        const sel = document.getElementById(`cloze-${lang}-${x.li}`);
+        return sel && sel.value === '';
+      });
+      if (unanswered) { alert(ui[lang].mustAnswer); return; }
+
+      let allCorrect = true;
+      blanks.forEach(x => {
+        const sel = document.getElementById(`cloze-${lang}-${x.li}`);
+        if (!sel) return;
+        sel.disabled = true;
+        if (sel.value === x.line.blank.answer) {
+          sel.classList.add('correct-gap');
+        } else {
+          sel.classList.add('wrong-gap');
+          allCorrect = false;
+        }
+      });
+      document.getElementById(`cloze-check-${lang}`).disabled = true;
+      showExplanation(lang, allCorrect);
+    }
+
+  </script>
+</body>
+
+</html>
