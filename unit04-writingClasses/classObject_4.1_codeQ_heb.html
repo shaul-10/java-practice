@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגילי כתיבה ליחידה 4.1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root { --page-max: 980px; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f0f4f8;
+    color: #1a1a2e;
+    direction: rtl;
+  }
+
+  .wrap {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .page-header {
+    background: linear-gradient(135deg, #1F4E79 0%, #2E75B6 100%);
+    color: white;
+    padding: 38px 0 30px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  }
+  .page-header h1 { font-size: 2rem; margin-bottom: 6px; }
+  .page-header p  { font-size: 1rem; opacity: 0.85; }
+
+  .toc {
+    background: white;
+    margin: 28px 0 0;
+    border-radius: 10px;
+    padding: 24px 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  .toc h2 {
+    font-size: 1.1rem; color: #1F4E79; margin-bottom: 16px;
+    border-bottom: 2px solid #2E75B6; padding-bottom: 8px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 6px 24px;
+  }
+  .toc a {
+    color: #2E75B6; text-decoration: none;
+    font-size: 0.9rem; padding: 3px 0; display: block;
+  }
+  .toc a:hover { color: #1F4E79; text-decoration: underline; }
+
+  .level-divider {
+    margin: 36px 0 0;
+    padding: 10px 20px;
+    background: #2E75B6;
+    color: white;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+  }
+
+  .question-card {
+    background: white;
+    margin: 16px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    overflow: hidden;
+    border-top: 4px solid #2E75B6;
+  }
+  .question-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+
+  .card-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 24px;
+    background: #f7faff;
+    border-bottom: 1px solid #e8f0fb;
+  }
+  .q-badge {
+    background: #1F4E79; color: white;
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 0.9rem; flex-shrink: 0;
+  }
+  .card-titles h3 { font-size: 1rem; color: #1F4E79; }
+  .card-titles .q-en {
+    font-size: 0.74rem; color: #7a8ba0;
+    direction: ltr; display: inline-block;
+  }
+
+  .card-body { padding: 20px 28px 24px; }
+
+  /* ניטרול הכותרות שבתוך גוף השאלה — הן מוצגות בראש הכרטיס */
+  .card-body > h3, .card-body > h4 { display: none; }
+  .card-body p  { font-size: 0.95rem; line-height: 1.7; margin-bottom: 10px; }
+  /* the requirements list: the font of a paragraph, items a little closer than paragraphs */
+  .card-body ol { margin-bottom: 10px; padding-inline-start: 1.6em; }
+  .card-body li { font-size: 0.95rem; line-height: 1.7; margin-bottom: 6px; padding-inline-start: 0.2em; }
+  .card-body li:last-child { margin-bottom: 0; }
+  .card-body strong { color: #1a1a2e; }
+
+  .card-body pre {
+    background: #f4f6f8;
+    border: 1px solid #d8e4f0;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    direction: ltr;
+    text-align: left;
+    margin: 10px 0 14px;
+    white-space: pre;
+  }
+
+  .card-body a { color: #2E75B6; font-weight: bold; }
+
+  .card-body .download-p {
+    background: #f0f7ff;
+    border-right: 4px solid #2E75B6;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+  }
+
+  .card-foot {
+    position: relative;
+    margin-top: 10px;
+    min-height: 2.2em;
+  }
+  .card-foot .code-details { width: 100%; }
+  .card-foot .code-details summary { padding-inline-end: 190px; }
+  .to-top {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    font-size: 0.82rem;
+    font-weight: bold;
+    color: #2E75B6;
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 6px 0;
+  }
+  .to-top:hover { text-decoration: underline; }
+
+  .code-details { margin-top: 0; }
+  .code-details summary {
+    cursor: pointer; color: #2E75B6; font-size: 0.88rem;
+    font-weight: bold; padding: 6px 0;
+  }
+  .code-details pre.java-src {
+    background: #1e1e2e; color: #cdd6f4; border-color: #313244;
+  }
+  body.code-light .code-details pre.java-src {
+    background: #fbfcfd; color: #24292f; border-color: #d8e4f0;
+  }
+
+  /* צביעת תחביר — רק בשלד הקוד, לא ב-JavaDoc ולא בבלוקי הפלט */
+  .java-src .j-kw   { color: #cba6f7; }
+  .java-src .j-type { color: #89b4fa; }
+  .java-src .j-str  { color: #a6e3a1; }
+  .java-src .j-num  { color: #fab387; }
+  .java-src .j-cm   { color: #7f849c; font-style: italic; }
+
+  body.code-light .java-src .j-kw   { color: #cf222e; }
+  body.code-light .java-src .j-type { color: #953800; }
+  body.code-light .java-src .j-str  { color: #0a3069; }
+  body.code-light .java-src .j-num  { color: #0550ae; }
+  body.code-light .java-src .j-cm   { color: #6e7781; font-style: italic; }
+
+  /* סרגל התאמה אישית */
+  .header-row {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 18px; flex-wrap: wrap;
+  }
+  .view-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .view-controls .vc-label {
+    font-size: 0.74rem; opacity: 0.75; margin-left: 2px;
+  }
+  .view-controls button {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.45);
+    color: #fff;
+    border-radius: 6px;
+    padding: 4px 11px;
+    font-family: inherit;
+    font-size: 0.76rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .view-controls button:hover { background: rgba(255,255,255,0.18); }
+  .view-controls button.on {
+    background: rgba(255,255,255,0.26);
+    border-color: rgba(255,255,255,0.9);
+    font-weight: bold;
+  }
+  .view-controls button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .vc-sep { width: 1px; height: 20px; background: rgba(255,255,255,0.35); margin: 0 6px; }
+
+  a:focus-visible { outline: 3px solid #1F4E79; outline-offset: 2px; }
+
+  footer { text-align: center; padding: 28px; color: #888; font-size: 0.85rem; }
+
+  @media print {
+    body { background: #fff; }
+    .view-controls, .to-top { display: none; }
+    .question-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+    .toc { break-after: page; }
+  }
+
+  /* יחידה 4: תווית סיפור, כמה קבצים */
+  .story-tag {
+    display: inline-block; margin-inline-start: 8px; padding: 1px 9px;
+    border-radius: 10px; background: #e8f0fb; color: #1F4E79;
+    font-size: 0.74rem; font-weight: bold; vertical-align: middle;
+  }
+  .card-body .story-note {
+    background: #fff8e6; border-right: 4px solid #e6a817;
+    padding: 8px 14px; border-radius: 4px; font-size: 0.9rem;
+  }
+  .card-foot .code-details + .code-details summary { padding-inline-end: 0; }
+  /* דף התיעוד (docpage) */
+  .card-body .doc-page {
+    border: 1px solid #c9d6e8; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px;
+    background: #fbfcfe; text-align: left; font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 0.9rem;
+  }
+  .doc-page .doc-title { font-size: 1.15rem; font-weight: bold; color: #1F4E79; margin-bottom: 6px; }
+  .doc-page .doc-section {
+    margin: 14px 0 6px; padding: 3px 8px; background: #dee3e9; font-weight: bold; color: #253441;
+  }
+  .doc-page .doc-member { padding: 6px 0 8px; border-bottom: 1px solid #e3e8ef; }
+  .doc-page .doc-member:last-child { border-bottom: none; }
+  .doc-page .doc-sig code { font-weight: bold; color: #4a2c00; }
+  .doc-page .doc-desc { margin: 3px 0 3px 16px; }
+  .doc-page .doc-tag { margin: 3px 0 0 16px; }
+  .doc-page .doc-param { margin: 1px 0 0 32px; }
+  .card-body code { font-family: 'Courier New', monospace; font-size: 0.9em; }
+</style>
+</head>
+<body class="">
+
+<div class="page-header">
+  <div class="wrap header-row">
+    <div>
+      <h1>תרגילי כתיבה ליחידה 4.1</h1>
+      <p>Java א – מבוא למדעי המחשב  |  14 שאלות ברמת קושי עולה</p>
+    </div>
+    <div class="view-controls">
+      <span class="vc-label">רוחב</span>
+      <button type="button" data-w="820">צר</button>
+      <button type="button" data-w="980">בינוני</button>
+      <button type="button" data-w="1200">רחב</button>
+      <button type="button" data-w="100%">מלא</button>
+      <span class="vc-sep"></span>
+      <span class="vc-label">קוד</span>
+      <button type="button" data-theme="dark">כהה</button>
+      <button type="button" data-theme="light">בהיר</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="toc" id="top">
+    <h2>תוכן עניינים</h2>
+    <div class="toc-grid">
+<a href="#q1">שאלה 1 – מחלקות ואובייקטים – מושב באולם</a>
+<a href="#q2">שאלה 2 – מחלקות ואובייקטים – סכום כסף</a>
+<a href="#q3">שאלה 3 – מחלקות ואובייקטים – כוכב לכת</a>
+<a href="#q4">שאלה 4 – מחלקות ואובייקטים – שייק פירות</a>
+<a href="#q5">שאלה 5 – מחלקות ואובייקטים – נעל ספורט</a>
+<a href="#q6">שאלה 6 – מחלקות ואובייקטים – נקודה בלוח</a>
+<a href="#q7">שאלה 7 – מחלקות ואובייקטים – גרסת תוכנה</a>
+<a href="#q8">שאלה 8 – מחלקות ואובייקטים – תאריך</a>
+<a href="#q9">שאלה 9 – מחלקות ואובייקטים – תוצאה בריצה</a>
+<a href="#q10">שאלה 10 – מחלקות ואובייקטים – נורה</a>
+<a href="#q11">שאלה 11 – מחלקות ואובייקטים – משבצת בלוח שחמט</a>
+<a href="#q12">שאלה 12 – מחלקות ואובייקטים – קלף</a>
+<a href="#q13">שאלה 13 – מחלקות ואובייקטים – שבר</a>
+<a href="#q14">שאלה 14 – מחלקות ואובייקטים – טמפרטורה בעיר</a>
+    </div>
+  </div>
+
+<div class="level-divider" style="background:#27ae60;">רמה 1 – בסיסי</div>
+<div class="question-card" id="q1">
+  <div class="card-header">
+    <div class="q-badge">1</div>
+    <div class="card-titles">
+      <h3>שאלה 1 – מחלקות ואובייקטים – מושב באולם<span class="story-tag">סיפור: Seat</span></h3>
+      <span class="q-en">Q1 – Classes and Objects – Seat</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p class="story-note">מחלקה זו תמשיך איתנו גם בפרקים הבאים, ובהם נוסיף לה שיטות.</p>
+<p>המחלקה <code dir="ltr">Seat</code> מייצגת מושב באולם תיאטרון.</p>
+<p>מושב באולם מזוהה לפי מספר השורה ומספר המושב בשורה.</p>
+<p>השלימו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>בנאי המקבל מספר שורה <code dir="ltr">row</code> ומספר מושב <code dir="ltr">number</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה מחרוזת כמו <code dir="ltr">row 5 seat 12</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public Seat(int row, int number)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>Seat s1 = new Seat(5, 12)
+s1.toString() ==&gt; &quot;row 5 seat 12&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-0" download="Seat.java" style="text-decoration: underline;">Seat.java</a></strong>, <strong><a href="#dl-1" download="SeatUser.java" style="text-decoration: underline;">SeatUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">Seat</code> והריצו את <code dir="ltr">SeatUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">Seat.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">Seat</span> {
+    <span class="j-kw">private</span> <span class="j-kw">int</span> _row;
+    <span class="j-kw">private</span> <span class="j-kw">int</span> _number;
+
+    <span class="j-kw">public</span> <span class="j-type">Seat</span>(<span class="j-kw">int</span> row, <span class="j-kw">int</span> number) {
+        <span class="j-cm">// TODO: write your code here</span>
+    }
+
+    <span class="j-kw">public</span> <span class="j-type">String</span> toString() {
+        <span class="j-cm">// TODO: write your code here</span>
+        <span class="j-kw">return</span> <span class="j-str">&quot;&quot;</span>;
+    }
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">SeatUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Seat
+ *
+ * The class Seat represents a seat in a theatre hall.
+ *
+ * A seat in a hall is identified by its row number and its seat number in the row.
+ *
+ * Complete the class according to the following requirements:
+ * 1. A constructor that gets a row number (row) and a seat number (number), and
+ *    initializes the fields of the object.
+ * 2. The method toString, which returns a string such as: row 5 seat 12
+ *
+ * Interface:
+ *   public Seat(int row, int number)
+ *   public String toString()
+ *
+ * Examples:
+ *   Seat s1 = new Seat(5, 12)
+ *   s1.toString() ==&gt; &quot;row 5 seat 12&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">SeatUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Seat s1 = new Seat(5, 12)&quot;</span>);
+        <span class="j-type">Seat</span> s1 = <span class="j-kw">new</span> <span class="j-type">Seat</span>(<span class="j-num">5</span>, <span class="j-num">12</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;s1.toString() ==&gt; \&quot;row 5 seat 12\&quot;    Actual: &quot;</span> + s1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (s1.toString().equals(<span class="j-str">&quot;row 5 seat 12&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Seat s2 = new Seat(1, 3)&quot;</span>);
+        <span class="j-type">Seat</span> s2 = <span class="j-kw">new</span> <span class="j-type">Seat</span>(<span class="j-num">1</span>, <span class="j-num">3</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;s2.toString() ==&gt; \&quot;row 1 seat 3\&quot;    Actual: &quot;</span> + s2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (s2.toString().equals(<span class="j-str">&quot;row 1 seat 3&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;s1.toString() ==&gt; \&quot;row 5 seat 12\&quot;    Actual: &quot;</span> + s1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (s1.toString().equals(<span class="j-str">&quot;row 5 seat 12&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q2">
+  <div class="card-header">
+    <div class="q-badge">2</div>
+    <div class="card-titles">
+      <h3>שאלה 2 – מחלקות ואובייקטים – סכום כסף<span class="story-tag">סיפור: Money</span></h3>
+      <span class="q-en">Q2 – Classes and Objects – Money</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p class="story-note">מחלקה זו תמשיך איתנו גם בפרקים הבאים, ובהם נוסיף לה שיטות.</p>
+<p>המחלקה <code dir="ltr">Money</code> מייצגת סכום כסף.</p>
+<p>סכום כסף נשמר כמספר שקלים ומספר אגורות (בין 0 ל-99).</p>
+<p>השלימו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>בנאי המקבל מספר שקלים <code dir="ltr">shekels</code> ומספר אגורות <code dir="ltr">agorot</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה את הסכום עם נקודה בין השקלים לאגורות, ותמיד שתי ספרות אחרי הנקודה: 12 שקלים ו-5 אגורות הם <code dir="ltr">12.05</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public Money(int shekels, int agorot)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>Money m1 = new Money(12, 5)
+m1.toString() ==&gt; &quot;12.05&quot;
+Money m2 = new Money(7, 30)
+m2.toString() ==&gt; &quot;7.30&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-2" download="Money.java" style="text-decoration: underline;">Money.java</a></strong>, <strong><a href="#dl-3" download="MoneyUser.java" style="text-decoration: underline;">MoneyUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">Money</code> והריצו את <code dir="ltr">MoneyUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">Money.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">Money</span> {
+    <span class="j-kw">private</span> <span class="j-kw">int</span> _shekels;
+    <span class="j-kw">private</span> <span class="j-kw">int</span> _agorot;
+
+    <span class="j-kw">public</span> <span class="j-type">Money</span>(<span class="j-kw">int</span> shekels, <span class="j-kw">int</span> agorot) {
+        <span class="j-cm">// TODO: write your code here</span>
+    }
+
+    <span class="j-kw">public</span> <span class="j-type">String</span> toString() {
+        <span class="j-cm">// TODO: write your code here</span>
+        <span class="j-kw">return</span> <span class="j-str">&quot;&quot;</span>;
+    }
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">MoneyUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Money
+ *
+ * The class Money represents an amount of money.
+ *
+ * An amount of money is kept as shekels and agorot (0 to 99).
+ *
+ * Complete the class according to the following requirements:
+ * 1. A constructor that gets a number of shekels (shekels) and a number of agorot
+ *    (agorot), and initializes the fields of the object.
+ * 2. The method toString, which returns the amount with a point between the shekels and
+ *    the agorot, always with two digits after the point: 12 shekels and 5 agorot are
+ *    12.05
+ *
+ * Interface:
+ *   public Money(int shekels, int agorot)
+ *   public String toString()
+ *
+ * Examples:
+ *   Money m1 = new Money(12, 5)
+ *   m1.toString() ==&gt; &quot;12.05&quot;
+ *   Money m2 = new Money(7, 30)
+ *   m2.toString() ==&gt; &quot;7.30&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">MoneyUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Money m1 = new Money(12, 5)&quot;</span>);
+        <span class="j-type">Money</span> m1 = <span class="j-kw">new</span> <span class="j-type">Money</span>(<span class="j-num">12</span>, <span class="j-num">5</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;m1.toString() ==&gt; \&quot;12.05\&quot;    Actual: &quot;</span> + m1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (m1.toString().equals(<span class="j-str">&quot;12.05&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Money m2 = new Money(7, 30)&quot;</span>);
+        <span class="j-type">Money</span> m2 = <span class="j-kw">new</span> <span class="j-type">Money</span>(<span class="j-num">7</span>, <span class="j-num">30</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;m2.toString() ==&gt; \&quot;7.30\&quot;    Actual: &quot;</span> + m2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (m2.toString().equals(<span class="j-str">&quot;7.30&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Money m3 = new Money(0, 99)&quot;</span>);
+        <span class="j-type">Money</span> m3 = <span class="j-kw">new</span> <span class="j-type">Money</span>(<span class="j-num">0</span>, <span class="j-num">99</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;m3.toString() ==&gt; \&quot;0.99\&quot;    Actual: &quot;</span> + m3.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (m3.toString().equals(<span class="j-str">&quot;0.99&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Money m4 = new Money(20, 10)&quot;</span>);
+        <span class="j-type">Money</span> m4 = <span class="j-kw">new</span> <span class="j-type">Money</span>(<span class="j-num">20</span>, <span class="j-num">10</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;m4.toString() ==&gt; \&quot;20.10\&quot;    Actual: &quot;</span> + m4.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (m4.toString().equals(<span class="j-str">&quot;20.10&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Money m5 = new Money(3, 9)&quot;</span>);
+        <span class="j-type">Money</span> m5 = <span class="j-kw">new</span> <span class="j-type">Money</span>(<span class="j-num">3</span>, <span class="j-num">9</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;m5.toString() ==&gt; \&quot;3.09\&quot;    Actual: &quot;</span> + m5.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (m5.toString().equals(<span class="j-str">&quot;3.09&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;m1.toString() ==&gt; \&quot;12.05\&quot;    Actual: &quot;</span> + m1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (m1.toString().equals(<span class="j-str">&quot;12.05&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q3">
+  <div class="card-header">
+    <div class="q-badge">3</div>
+    <div class="card-titles">
+      <h3>שאלה 3 – מחלקות ואובייקטים – כוכב לכת</h3>
+      <span class="q-en">Q3 – Classes and Objects – Planet</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p>המחלקה <code dir="ltr">Planet</code> מייצגת כוכב לכת.</p>
+<p>לכוכב לכת יש שם, מרחק מהשמש במיליוני קילומטרים (מספר ממשי) ומספר ירחים.</p>
+<p>השלימו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>בנאי המקבל שם <code dir="ltr">name</code>, מרחק מהשמש <code dir="ltr">distance</code> ומספר ירחים <code dir="ltr">moons</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה מחרוזת כמו <code dir="ltr">Mars: 227.9 million km, 2 moons</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public Planet(String name, double distance, int moons)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>Planet p1 = new Planet(&quot;Mars&quot;, 227.9, 2)
+p1.toString() ==&gt; &quot;Mars: 227.9 million km, 2 moons&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-4" download="Planet.java" style="text-decoration: underline;">Planet.java</a></strong>, <strong><a href="#dl-5" download="PlanetUser.java" style="text-decoration: underline;">PlanetUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">Planet</code> והריצו את <code dir="ltr">PlanetUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">Planet.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">Planet</span> {
+    <span class="j-kw">private</span> <span class="j-type">String</span> _name;
+    <span class="j-kw">private</span> <span class="j-kw">double</span> _distance;
+    <span class="j-kw">private</span> <span class="j-kw">int</span> _moons;
+
+    <span class="j-kw">public</span> <span class="j-type">Planet</span>(<span class="j-type">String</span> name, <span class="j-kw">double</span> distance, <span class="j-kw">int</span> moons) {
+        <span class="j-cm">// TODO: write your code here</span>
+    }
+
+    <span class="j-kw">public</span> <span class="j-type">String</span> toString() {
+        <span class="j-cm">// TODO: write your code here</span>
+        <span class="j-kw">return</span> <span class="j-str">&quot;&quot;</span>;
+    }
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">PlanetUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Planet
+ *
+ * The class Planet represents a planet.
+ *
+ * A planet has a name, a distance from the sun in millions of km (a real number) and a
+ * number of moons.
+ *
+ * Complete the class according to the following requirements:
+ * 1. A constructor that gets a name (name), a distance from the sun (distance) and a
+ *    number of moons (moons), and initializes the fields of the object.
+ * 2. The method toString, which returns a string such as: Mars: 227.9 million km, 2
+ *    moons
+ *
+ * Interface:
+ *   public Planet(String name, double distance, int moons)
+ *   public String toString()
+ *
+ * Examples:
+ *   Planet p1 = new Planet(&quot;Mars&quot;, 227.9, 2)
+ *   p1.toString() ==&gt; &quot;Mars: 227.9 million km, 2 moons&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">PlanetUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Planet p1 = new Planet(\&quot;Mars\&quot;, 227.9, 2)&quot;</span>);
+        <span class="j-type">Planet</span> p1 = <span class="j-kw">new</span> <span class="j-type">Planet</span>(<span class="j-str">&quot;Mars&quot;</span>, <span class="j-num">227.9</span>, <span class="j-num">2</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;p1.toString() ==&gt; \&quot;Mars: 227.9 million km, 2 moons\&quot;    Actual: &quot;</span> + p1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (p1.toString().equals(<span class="j-str">&quot;Mars: 227.9 million km, 2 moons&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Planet p2 = new Planet(\&quot;Jupiter\&quot;, 778.5, 95)&quot;</span>);
+        <span class="j-type">Planet</span> p2 = <span class="j-kw">new</span> <span class="j-type">Planet</span>(<span class="j-str">&quot;Jupiter&quot;</span>, <span class="j-num">778.5</span>, <span class="j-num">95</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;p2.toString() ==&gt; \&quot;Jupiter: 778.5 million km, 95 moons\&quot;    Actual: &quot;</span> + p2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (p2.toString().equals(<span class="j-str">&quot;Jupiter: 778.5 million km, 95 moons&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;p1.toString() ==&gt; \&quot;Mars: 227.9 million km, 2 moons\&quot;    Actual: &quot;</span> + p1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (p1.toString().equals(<span class="j-str">&quot;Mars: 227.9 million km, 2 moons&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q4">
+  <div class="card-header">
+    <div class="q-badge">4</div>
+    <div class="card-titles">
+      <h3>שאלה 4 – מחלקות ואובייקטים – שייק פירות</h3>
+      <span class="q-en">Q4 – Classes and Objects – Smoothie</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p>המחלקה <code dir="ltr">Smoothie</code> מייצגת שייק פירות.</p>
+<p>לשייק יש פרי, נפח במיליליטרים ומחיר בשקלים (מספר ממשי).</p>
+<p>השלימו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>בנאי המקבל פרי <code dir="ltr">fruit</code>, נפח <code dir="ltr">volume</code> ומחיר <code dir="ltr">price</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה מחרוזת כמו <code dir="ltr">banana 350 ml - 18.5 NIS</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public Smoothie(String fruit, int volume, double price)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>Smoothie s1 = new Smoothie(&quot;banana&quot;, 350, 18.5)
+s1.toString() ==&gt; &quot;banana 350 ml - 18.5 NIS&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-6" download="Smoothie.java" style="text-decoration: underline;">Smoothie.java</a></strong>, <strong><a href="#dl-7" download="SmoothieUser.java" style="text-decoration: underline;">SmoothieUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">Smoothie</code> והריצו את <code dir="ltr">SmoothieUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">Smoothie.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">Smoothie</span> {
+    <span class="j-kw">private</span> <span class="j-type">String</span> _fruit;
+    <span class="j-kw">private</span> <span class="j-kw">int</span> _volume;
+    <span class="j-kw">private</span> <span class="j-kw">double</span> _price;
+
+    <span class="j-kw">public</span> <span class="j-type">Smoothie</span>(<span class="j-type">String</span> fruit, <span class="j-kw">int</span> volume, <span class="j-kw">double</span> price) {
+        <span class="j-cm">// TODO: write your code here</span>
+    }
+
+    <span class="j-kw">public</span> <span class="j-type">String</span> toString() {
+        <span class="j-cm">// TODO: write your code here</span>
+        <span class="j-kw">return</span> <span class="j-str">&quot;&quot;</span>;
+    }
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">SmoothieUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Smoothie
+ *
+ * The class Smoothie represents a fruit smoothie.
+ *
+ * A smoothie has a fruit, a volume in ml and a price in shekels (a real number).
+ *
+ * Complete the class according to the following requirements:
+ * 1. A constructor that gets a fruit (fruit), a volume (volume) and a price (price),
+ *    and initializes the fields of the object.
+ * 2. The method toString, which returns a string such as: banana 350 ml - 18.5 NIS
+ *
+ * Interface:
+ *   public Smoothie(String fruit, int volume, double price)
+ *   public String toString()
+ *
+ * Examples:
+ *   Smoothie s1 = new Smoothie(&quot;banana&quot;, 350, 18.5)
+ *   s1.toString() ==&gt; &quot;banana 350 ml - 18.5 NIS&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">SmoothieUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Smoothie s1 = new Smoothie(\&quot;banana\&quot;, 350, 18.5)&quot;</span>);
+        <span class="j-type">Smoothie</span> s1 = <span class="j-kw">new</span> <span class="j-type">Smoothie</span>(<span class="j-str">&quot;banana&quot;</span>, <span class="j-num">350</span>, <span class="j-num">18.5</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;s1.toString() ==&gt; \&quot;banana 350 ml - 18.5 NIS\&quot;    Actual: &quot;</span> + s1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (s1.toString().equals(<span class="j-str">&quot;banana 350 ml - 18.5 NIS&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Smoothie s2 = new Smoothie(\&quot;mango\&quot;, 500, 24.9)&quot;</span>);
+        <span class="j-type">Smoothie</span> s2 = <span class="j-kw">new</span> <span class="j-type">Smoothie</span>(<span class="j-str">&quot;mango&quot;</span>, <span class="j-num">500</span>, <span class="j-num">24.9</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;s2.toString() ==&gt; \&quot;mango 500 ml - 24.9 NIS\&quot;    Actual: &quot;</span> + s2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (s2.toString().equals(<span class="j-str">&quot;mango 500 ml - 24.9 NIS&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;s1.toString() ==&gt; \&quot;banana 350 ml - 18.5 NIS\&quot;    Actual: &quot;</span> + s1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (s1.toString().equals(<span class="j-str">&quot;banana 350 ml - 18.5 NIS&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q5">
+  <div class="card-header">
+    <div class="q-badge">5</div>
+    <div class="card-titles">
+      <h3>שאלה 5 – מחלקות ואובייקטים – נעל ספורט</h3>
+      <span class="q-en">Q5 – Classes and Objects – Sneaker</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p>המחלקה <code dir="ltr">Sneaker</code> מייצגת נעל ספורט.</p>
+<p>לנעל ספורט יש מותג ומידה.</p>
+<p>השלימו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>בנאי המקבל מותג <code dir="ltr">brand</code> ומידה <code dir="ltr">size</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה את המותג ואחריו המידה בסוגריים: <code dir="ltr">Nike (size 42)</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public Sneaker(String brand, int size)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>Sneaker n1 = new Sneaker(&quot;Nike&quot;, 42)
+n1.toString() ==&gt; &quot;Nike (size 42)&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-8" download="Sneaker.java" style="text-decoration: underline;">Sneaker.java</a></strong>, <strong><a href="#dl-9" download="SneakerUser.java" style="text-decoration: underline;">SneakerUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">Sneaker</code> והריצו את <code dir="ltr">SneakerUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">Sneaker.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">Sneaker</span> {
+    <span class="j-kw">private</span> <span class="j-type">String</span> _brand;
+    <span class="j-kw">private</span> <span class="j-kw">int</span> _size;
+
+    <span class="j-kw">public</span> <span class="j-type">Sneaker</span>(<span class="j-type">String</span> brand, <span class="j-kw">int</span> size) {
+        <span class="j-cm">// TODO: write your code here</span>
+    }
+
+    <span class="j-kw">public</span> <span class="j-type">String</span> toString() {
+        <span class="j-cm">// TODO: write your code here</span>
+        <span class="j-kw">return</span> <span class="j-str">&quot;&quot;</span>;
+    }
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">SneakerUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Sneaker
+ *
+ * The class Sneaker represents a sneaker.
+ *
+ * A sneaker has a brand and a size.
+ *
+ * Complete the class according to the following requirements:
+ * 1. A constructor that gets a brand (brand) and a size (size), and initializes the
+ *    fields of the object.
+ * 2. The method toString, which returns the brand and then the size in parentheses:
+ *    Nike (size 42)
+ *
+ * Interface:
+ *   public Sneaker(String brand, int size)
+ *   public String toString()
+ *
+ * Examples:
+ *   Sneaker n1 = new Sneaker(&quot;Nike&quot;, 42)
+ *   n1.toString() ==&gt; &quot;Nike (size 42)&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">SneakerUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Sneaker n1 = new Sneaker(\&quot;Nike\&quot;, 42)&quot;</span>);
+        <span class="j-type">Sneaker</span> n1 = <span class="j-kw">new</span> <span class="j-type">Sneaker</span>(<span class="j-str">&quot;Nike&quot;</span>, <span class="j-num">42</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;n1.toString() ==&gt; \&quot;Nike (size 42)\&quot;    Actual: &quot;</span> + n1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (n1.toString().equals(<span class="j-str">&quot;Nike (size 42)&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Sneaker n2 = new Sneaker(\&quot;Adidas\&quot;, 37)&quot;</span>);
+        <span class="j-type">Sneaker</span> n2 = <span class="j-kw">new</span> <span class="j-type">Sneaker</span>(<span class="j-str">&quot;Adidas&quot;</span>, <span class="j-num">37</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;n2.toString() ==&gt; \&quot;Adidas (size 37)\&quot;    Actual: &quot;</span> + n2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (n2.toString().equals(<span class="j-str">&quot;Adidas (size 37)&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;n1.toString() ==&gt; \&quot;Nike (size 42)\&quot;    Actual: &quot;</span> + n1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (n1.toString().equals(<span class="j-str">&quot;Nike (size 42)&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="level-divider" style="background:#e67e22;">רמה 2 – ביניים</div>
+<div class="question-card" id="q6">
+  <div class="card-header">
+    <div class="q-badge">6</div>
+    <div class="card-titles">
+      <h3>שאלה 6 – מחלקות ואובייקטים – נקודה בלוח<span class="story-tag">סיפור: Point</span></h3>
+      <span class="q-en">Q6 – Classes and Objects – Point</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p class="story-note">מחלקה זו תמשיך איתנו גם בפרקים הבאים, ובהם נוסיף לה שיטות.</p>
+<p>המחלקה <code dir="ltr">Point</code> מייצגת נקודה בלוח משבצות.</p>
+<p>נקודה בלוח משבצות מוגדרת לפי שתי קואורדינטות שלמות, <code dir="ltr">x</code> ו-<code dir="ltr">y</code>.</p>
+<p>השלימו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>הגדירו את התכונות.</li>
+<li>בנאי המקבל שתי קואורדינטות, <code dir="ltr">x</code> ו-<code dir="ltr">y</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה את הנקודה בסוגריים: <code dir="ltr">(3, 7)</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public Point(int x, int y)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>Point p1 = new Point(3, 7)
+p1.toString() ==&gt; &quot;(3, 7)&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-10" download="Point.java" style="text-decoration: underline;">Point.java</a></strong>, <strong><a href="#dl-11" download="PointUser.java" style="text-decoration: underline;">PointUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">Point</code> והריצו את <code dir="ltr">PointUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">Point.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">Point</span> {
+    <span class="j-kw">public</span> <span class="j-type">Point</span>(<span class="j-kw">int</span> x, <span class="j-kw">int</span> y) {
+        <span class="j-cm">// TODO: write your code here</span>
+    }
+
+    <span class="j-kw">public</span> <span class="j-type">String</span> toString() {
+        <span class="j-cm">// TODO: write your code here</span>
+        <span class="j-kw">return</span> <span class="j-str">&quot;&quot;</span>;
+    }
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">PointUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Point
+ *
+ * The class Point represents a point on a grid.
+ *
+ * A point on a grid is defined by two whole coordinates, x and y.
+ *
+ * Complete the class according to the following requirements:
+ * 1. Define the fields.
+ * 2. A constructor that gets two coordinates, x and y, and initializes the fields of
+ *    the object.
+ * 3. The method toString, which returns the point in parentheses: (3, 7)
+ *
+ * Interface:
+ *   public Point(int x, int y)
+ *   public String toString()
+ *
+ * Examples:
+ *   Point p1 = new Point(3, 7)
+ *   p1.toString() ==&gt; &quot;(3, 7)&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">PointUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Point p1 = new Point(3, 7)&quot;</span>);
+        <span class="j-type">Point</span> p1 = <span class="j-kw">new</span> <span class="j-type">Point</span>(<span class="j-num">3</span>, <span class="j-num">7</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;p1.toString() ==&gt; \&quot;(3, 7)\&quot;    Actual: &quot;</span> + p1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (p1.toString().equals(<span class="j-str">&quot;(3, 7)&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Point p2 = new Point(0, 100)&quot;</span>);
+        <span class="j-type">Point</span> p2 = <span class="j-kw">new</span> <span class="j-type">Point</span>(<span class="j-num">0</span>, <span class="j-num">100</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;p2.toString() ==&gt; \&quot;(0, 100)\&quot;    Actual: &quot;</span> + p2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (p2.toString().equals(<span class="j-str">&quot;(0, 100)&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;p1.toString() ==&gt; \&quot;(3, 7)\&quot;    Actual: &quot;</span> + p1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (p1.toString().equals(<span class="j-str">&quot;(3, 7)&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q7">
+  <div class="card-header">
+    <div class="q-badge">7</div>
+    <div class="card-titles">
+      <h3>שאלה 7 – מחלקות ואובייקטים – גרסת תוכנה<span class="story-tag">סיפור: Version</span></h3>
+      <span class="q-en">Q7 – Classes and Objects – Version</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p class="story-note">מחלקה זו תמשיך איתנו גם בפרקים הבאים, ובהם נוסיף לה שיטות.</p>
+<p>המחלקה <code dir="ltr">Version</code> מייצגת גרסת תוכנה.</p>
+<p>גרסת תוכנה מורכבת משלושה מספרים שלמים: ראשי, משני ותיקון.</p>
+<p>השלימו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>הגדירו את התכונות.</li>
+<li>בנאי המקבל מספר ראשי <code dir="ltr">major</code>, מספר משני <code dir="ltr">minor</code> ומספר תיקון <code dir="ltr">patch</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה את שלושת המספרים עם נקודה ביניהם: <code dir="ltr">2.10.3</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public Version(int major, int minor, int patch)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>Version v1 = new Version(2, 10, 3)
+v1.toString() ==&gt; &quot;2.10.3&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-12" download="Version.java" style="text-decoration: underline;">Version.java</a></strong>, <strong><a href="#dl-13" download="VersionUser.java" style="text-decoration: underline;">VersionUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">Version</code> והריצו את <code dir="ltr">VersionUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">Version.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">Version</span> {
+    <span class="j-kw">public</span> <span class="j-type">Version</span>(<span class="j-kw">int</span> major, <span class="j-kw">int</span> minor, <span class="j-kw">int</span> patch) {
+        <span class="j-cm">// TODO: write your code here</span>
+    }
+
+    <span class="j-kw">public</span> <span class="j-type">String</span> toString() {
+        <span class="j-cm">// TODO: write your code here</span>
+        <span class="j-kw">return</span> <span class="j-str">&quot;&quot;</span>;
+    }
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">VersionUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Version
+ *
+ * The class Version represents a software version.
+ *
+ * A software version has three whole numbers: major, minor and patch.
+ *
+ * Complete the class according to the following requirements:
+ * 1. Define the fields.
+ * 2. A constructor that gets a major number (major), a minor number (minor) and a patch
+ *    number (patch), and initializes the fields of the object.
+ * 3. The method toString, which returns the three numbers with a point between them:
+ *    2.10.3
+ *
+ * Interface:
+ *   public Version(int major, int minor, int patch)
+ *   public String toString()
+ *
+ * Examples:
+ *   Version v1 = new Version(2, 10, 3)
+ *   v1.toString() ==&gt; &quot;2.10.3&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">VersionUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Version v1 = new Version(2, 10, 3)&quot;</span>);
+        <span class="j-type">Version</span> v1 = <span class="j-kw">new</span> <span class="j-type">Version</span>(<span class="j-num">2</span>, <span class="j-num">10</span>, <span class="j-num">3</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;v1.toString() ==&gt; \&quot;2.10.3\&quot;    Actual: &quot;</span> + v1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (v1.toString().equals(<span class="j-str">&quot;2.10.3&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Version v2 = new Version(1, 0, 0)&quot;</span>);
+        <span class="j-type">Version</span> v2 = <span class="j-kw">new</span> <span class="j-type">Version</span>(<span class="j-num">1</span>, <span class="j-num">0</span>, <span class="j-num">0</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;v2.toString() ==&gt; \&quot;1.0.0\&quot;    Actual: &quot;</span> + v2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (v2.toString().equals(<span class="j-str">&quot;1.0.0&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;v1.toString() ==&gt; \&quot;2.10.3\&quot;    Actual: &quot;</span> + v1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (v1.toString().equals(<span class="j-str">&quot;2.10.3&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q8">
+  <div class="card-header">
+    <div class="q-badge">8</div>
+    <div class="card-titles">
+      <h3>שאלה 8 – מחלקות ואובייקטים – תאריך<span class="story-tag">סיפור: CalDate</span></h3>
+      <span class="q-en">Q8 – Classes and Objects – Calendar Date</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p class="story-note">מחלקה זו תמשיך איתנו גם בפרקים הבאים, ובהם נוסיף לה שיטות.</p>
+<p>המחלקה <code dir="ltr">CalDate</code> מייצגת תאריך בלוח השנה.</p>
+<p>תאריך מורכב מיום, חודש ושנה.</p>
+<p>השלימו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>הגדירו את התכונות.</li>
+<li>בנאי המקבל יום <code dir="ltr">day</code>, חודש <code dir="ltr">month</code> ושנה <code dir="ltr">year</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה את התאריך עם קו נטוי בין החלקים, והיום והחודש תמיד בשתי ספרות: <code dir="ltr">05/03/2027</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public CalDate(int day, int month, int year)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>CalDate d1 = new CalDate(5, 3, 2027)
+d1.toString() ==&gt; &quot;05/03/2027&quot;
+CalDate d2 = new CalDate(28, 11, 2026)
+d2.toString() ==&gt; &quot;28/11/2026&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-14" download="CalDate.java" style="text-decoration: underline;">CalDate.java</a></strong>, <strong><a href="#dl-15" download="CalDateUser.java" style="text-decoration: underline;">CalDateUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">CalDate</code> והריצו את <code dir="ltr">CalDateUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">CalDate.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">CalDate</span> {
+    <span class="j-kw">public</span> <span class="j-type">CalDate</span>(<span class="j-kw">int</span> day, <span class="j-kw">int</span> month, <span class="j-kw">int</span> year) {
+        <span class="j-cm">// TODO: write your code here</span>
+    }
+
+    <span class="j-kw">public</span> <span class="j-type">String</span> toString() {
+        <span class="j-cm">// TODO: write your code here</span>
+        <span class="j-kw">return</span> <span class="j-str">&quot;&quot;</span>;
+    }
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">CalDateUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Calendar Date
+ *
+ * The class CalDate represents a date in the calendar.
+ *
+ * A date has a day, a month and a year.
+ *
+ * Complete the class according to the following requirements:
+ * 1. Define the fields.
+ * 2. A constructor that gets a day (day), a month (month) and a year (year), and
+ *    initializes the fields of the object.
+ * 3. The method toString, which returns the date with a slash between the parts, and
+ *    the day and the month always with two digits: 05/03/2027
+ *
+ * Interface:
+ *   public CalDate(int day, int month, int year)
+ *   public String toString()
+ *
+ * Examples:
+ *   CalDate d1 = new CalDate(5, 3, 2027)
+ *   d1.toString() ==&gt; &quot;05/03/2027&quot;
+ *   CalDate d2 = new CalDate(28, 11, 2026)
+ *   d2.toString() ==&gt; &quot;28/11/2026&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">CalDateUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;CalDate d1 = new CalDate(5, 3, 2027)&quot;</span>);
+        <span class="j-type">CalDate</span> d1 = <span class="j-kw">new</span> <span class="j-type">CalDate</span>(<span class="j-num">5</span>, <span class="j-num">3</span>, <span class="j-num">2027</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;d1.toString() ==&gt; \&quot;05/03/2027\&quot;    Actual: &quot;</span> + d1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (d1.toString().equals(<span class="j-str">&quot;05/03/2027&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;CalDate d2 = new CalDate(28, 11, 2026)&quot;</span>);
+        <span class="j-type">CalDate</span> d2 = <span class="j-kw">new</span> <span class="j-type">CalDate</span>(<span class="j-num">28</span>, <span class="j-num">11</span>, <span class="j-num">2026</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;d2.toString() ==&gt; \&quot;28/11/2026\&quot;    Actual: &quot;</span> + d2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (d2.toString().equals(<span class="j-str">&quot;28/11/2026&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;CalDate d3 = new CalDate(1, 12, 2030)&quot;</span>);
+        <span class="j-type">CalDate</span> d3 = <span class="j-kw">new</span> <span class="j-type">CalDate</span>(<span class="j-num">1</span>, <span class="j-num">12</span>, <span class="j-num">2030</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;d3.toString() ==&gt; \&quot;01/12/2030\&quot;    Actual: &quot;</span> + d3.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (d3.toString().equals(<span class="j-str">&quot;01/12/2030&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;CalDate d4 = new CalDate(10, 9, 2028)&quot;</span>);
+        <span class="j-type">CalDate</span> d4 = <span class="j-kw">new</span> <span class="j-type">CalDate</span>(<span class="j-num">10</span>, <span class="j-num">9</span>, <span class="j-num">2028</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;d4.toString() ==&gt; \&quot;10/09/2028\&quot;    Actual: &quot;</span> + d4.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (d4.toString().equals(<span class="j-str">&quot;10/09/2028&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;CalDate d5 = new CalDate(9, 10, 2029)&quot;</span>);
+        <span class="j-type">CalDate</span> d5 = <span class="j-kw">new</span> <span class="j-type">CalDate</span>(<span class="j-num">9</span>, <span class="j-num">10</span>, <span class="j-num">2029</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;d5.toString() ==&gt; \&quot;09/10/2029\&quot;    Actual: &quot;</span> + d5.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (d5.toString().equals(<span class="j-str">&quot;09/10/2029&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;d1.toString() ==&gt; \&quot;05/03/2027\&quot;    Actual: &quot;</span> + d1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (d1.toString().equals(<span class="j-str">&quot;05/03/2027&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q9">
+  <div class="card-header">
+    <div class="q-badge">9</div>
+    <div class="card-titles">
+      <h3>שאלה 9 – מחלקות ואובייקטים – תוצאה בריצה</h3>
+      <span class="q-en">Q9 – Classes and Objects – Race Result</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p>המחלקה <code dir="ltr">RaceResult</code> מייצגת תוצאה של רץ בריצה.</p>
+<p>לתוצאה בריצה יש שם הרץ, ומספר הדקות והשניות שבהן סיים.</p>
+<p>השלימו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>הגדירו את התכונות.</li>
+<li>בנאי המקבל שם רץ <code dir="ltr">runner</code>, דקות <code dir="ltr">minutes</code> ושניות <code dir="ltr">seconds</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה את השם, רווח, ואת הזמן עם נקודתיים. השניות תמיד בשתי ספרות: <code dir="ltr">Dana 4:07</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public RaceResult(String runner, int minutes, int seconds)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>RaceResult r1 = new RaceResult(&quot;Dana&quot;, 4, 7)
+r1.toString() ==&gt; &quot;Dana 4:07&quot;
+RaceResult r2 = new RaceResult(&quot;Omer&quot;, 12, 30)
+r2.toString() ==&gt; &quot;Omer 12:30&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-16" download="RaceResult.java" style="text-decoration: underline;">RaceResult.java</a></strong>, <strong><a href="#dl-17" download="RaceResultUser.java" style="text-decoration: underline;">RaceResultUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">RaceResult</code> והריצו את <code dir="ltr">RaceResultUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">RaceResult.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">RaceResult</span> {
+    <span class="j-kw">public</span> <span class="j-type">RaceResult</span>(<span class="j-type">String</span> runner, <span class="j-kw">int</span> minutes, <span class="j-kw">int</span> seconds) {
+        <span class="j-cm">// TODO: write your code here</span>
+    }
+
+    <span class="j-kw">public</span> <span class="j-type">String</span> toString() {
+        <span class="j-cm">// TODO: write your code here</span>
+        <span class="j-kw">return</span> <span class="j-str">&quot;&quot;</span>;
+    }
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">RaceResultUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Race Result
+ *
+ * The class RaceResult represents the result of a runner in a race.
+ *
+ * A race result has the runner&#x27;s name and the minutes and seconds of the finish.
+ *
+ * Complete the class according to the following requirements:
+ * 1. Define the fields.
+ * 2. A constructor that gets a runner&#x27;s name (runner), minutes (minutes) and seconds
+ *    (seconds), and initializes the fields of the object.
+ * 3. The method toString, which returns the name, a space and the time with a colon.
+ *    The seconds always have two digits: Dana 4:07
+ *
+ * Interface:
+ *   public RaceResult(String runner, int minutes, int seconds)
+ *   public String toString()
+ *
+ * Examples:
+ *   RaceResult r1 = new RaceResult(&quot;Dana&quot;, 4, 7)
+ *   r1.toString() ==&gt; &quot;Dana 4:07&quot;
+ *   RaceResult r2 = new RaceResult(&quot;Omer&quot;, 12, 30)
+ *   r2.toString() ==&gt; &quot;Omer 12:30&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">RaceResultUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;RaceResult r1 = new RaceResult(\&quot;Dana\&quot;, 4, 7)&quot;</span>);
+        <span class="j-type">RaceResult</span> r1 = <span class="j-kw">new</span> <span class="j-type">RaceResult</span>(<span class="j-str">&quot;Dana&quot;</span>, <span class="j-num">4</span>, <span class="j-num">7</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;r1.toString() ==&gt; \&quot;Dana 4:07\&quot;    Actual: &quot;</span> + r1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (r1.toString().equals(<span class="j-str">&quot;Dana 4:07&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;RaceResult r2 = new RaceResult(\&quot;Omer\&quot;, 12, 30)&quot;</span>);
+        <span class="j-type">RaceResult</span> r2 = <span class="j-kw">new</span> <span class="j-type">RaceResult</span>(<span class="j-str">&quot;Omer&quot;</span>, <span class="j-num">12</span>, <span class="j-num">30</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;r2.toString() ==&gt; \&quot;Omer 12:30\&quot;    Actual: &quot;</span> + r2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (r2.toString().equals(<span class="j-str">&quot;Omer 12:30&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;RaceResult r3 = new RaceResult(\&quot;Noa\&quot;, 10, 0)&quot;</span>);
+        <span class="j-type">RaceResult</span> r3 = <span class="j-kw">new</span> <span class="j-type">RaceResult</span>(<span class="j-str">&quot;Noa&quot;</span>, <span class="j-num">10</span>, <span class="j-num">0</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;r3.toString() ==&gt; \&quot;Noa 10:00\&quot;    Actual: &quot;</span> + r3.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (r3.toString().equals(<span class="j-str">&quot;Noa 10:00&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;RaceResult r4 = new RaceResult(\&quot;Adam\&quot;, 5, 10)&quot;</span>);
+        <span class="j-type">RaceResult</span> r4 = <span class="j-kw">new</span> <span class="j-type">RaceResult</span>(<span class="j-str">&quot;Adam&quot;</span>, <span class="j-num">5</span>, <span class="j-num">10</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;r4.toString() ==&gt; \&quot;Adam 5:10\&quot;    Actual: &quot;</span> + r4.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (r4.toString().equals(<span class="j-str">&quot;Adam 5:10&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;RaceResult r5 = new RaceResult(\&quot;Lior\&quot;, 8, 9)&quot;</span>);
+        <span class="j-type">RaceResult</span> r5 = <span class="j-kw">new</span> <span class="j-type">RaceResult</span>(<span class="j-str">&quot;Lior&quot;</span>, <span class="j-num">8</span>, <span class="j-num">9</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;r5.toString() ==&gt; \&quot;Lior 8:09\&quot;    Actual: &quot;</span> + r5.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (r5.toString().equals(<span class="j-str">&quot;Lior 8:09&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;r1.toString() ==&gt; \&quot;Dana 4:07\&quot;    Actual: &quot;</span> + r1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (r1.toString().equals(<span class="j-str">&quot;Dana 4:07&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q10">
+  <div class="card-header">
+    <div class="q-badge">10</div>
+    <div class="card-titles">
+      <h3>שאלה 10 – מחלקות ואובייקטים – נורה</h3>
+      <span class="q-en">Q10 – Classes and Objects – Light Bulb</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p>המחלקה <code dir="ltr">LightBulb</code> מייצגת נורת תאורה.</p>
+<p>לנורה יש סוג, הספק בוואט, ומצב: דולקת או כבויה (<code dir="ltr">boolean</code>).</p>
+<p>השלימו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>הגדירו את התכונות.</li>
+<li>בנאי המקבל סוג <code dir="ltr">type</code>, הספק <code dir="ltr">watts</code> ומצב <code dir="ltr">on</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה מחרוזת כמו <code dir="ltr">LED 9W (on)</code> לנורה דולקת, ו-<code dir="ltr">halogen 40W (off)</code> לנורה כבויה. אפשר להשתמש באופרטור הטרינרי.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public LightBulb(String type, int watts, boolean on)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>LightBulb b1 = new LightBulb(&quot;LED&quot;, 9, true)
+b1.toString() ==&gt; &quot;LED 9W (on)&quot;
+LightBulb b2 = new LightBulb(&quot;halogen&quot;, 40, false)
+b2.toString() ==&gt; &quot;halogen 40W (off)&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-18" download="LightBulb.java" style="text-decoration: underline;">LightBulb.java</a></strong>, <strong><a href="#dl-19" download="LightBulbUser.java" style="text-decoration: underline;">LightBulbUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">LightBulb</code> והריצו את <code dir="ltr">LightBulbUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">LightBulb.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">LightBulb</span> {
+    <span class="j-kw">public</span> <span class="j-type">LightBulb</span>(<span class="j-type">String</span> type, <span class="j-kw">int</span> watts, <span class="j-kw">boolean</span> on) {
+        <span class="j-cm">// TODO: write your code here</span>
+    }
+
+    <span class="j-kw">public</span> <span class="j-type">String</span> toString() {
+        <span class="j-cm">// TODO: write your code here</span>
+        <span class="j-kw">return</span> <span class="j-str">&quot;&quot;</span>;
+    }
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">LightBulbUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Light Bulb
+ *
+ * The class LightBulb represents a light bulb.
+ *
+ * A light bulb has a type, a power in watts and a state: on or off (boolean).
+ *
+ * Complete the class according to the following requirements:
+ * 1. Define the fields.
+ * 2. A constructor that gets a type (type), a power (watts) and a state (on), and
+ *    initializes the fields of the object.
+ * 3. The method toString, which returns a string such as LED 9W (on) for a bulb that is
+ *    on, and halogen 40W (off) for a bulb that is off. You may use the ternary
+ *    operator.
+ *
+ * Interface:
+ *   public LightBulb(String type, int watts, boolean on)
+ *   public String toString()
+ *
+ * Examples:
+ *   LightBulb b1 = new LightBulb(&quot;LED&quot;, 9, true)
+ *   b1.toString() ==&gt; &quot;LED 9W (on)&quot;
+ *   LightBulb b2 = new LightBulb(&quot;halogen&quot;, 40, false)
+ *   b2.toString() ==&gt; &quot;halogen 40W (off)&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">LightBulbUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;LightBulb b1 = new LightBulb(\&quot;LED\&quot;, 9, true)&quot;</span>);
+        <span class="j-type">LightBulb</span> b1 = <span class="j-kw">new</span> <span class="j-type">LightBulb</span>(<span class="j-str">&quot;LED&quot;</span>, <span class="j-num">9</span>, <span class="j-kw">true</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;b1.toString() ==&gt; \&quot;LED 9W (on)\&quot;    Actual: &quot;</span> + b1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (b1.toString().equals(<span class="j-str">&quot;LED 9W (on)&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;LightBulb b2 = new LightBulb(\&quot;halogen\&quot;, 40, false)&quot;</span>);
+        <span class="j-type">LightBulb</span> b2 = <span class="j-kw">new</span> <span class="j-type">LightBulb</span>(<span class="j-str">&quot;halogen&quot;</span>, <span class="j-num">40</span>, <span class="j-kw">false</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;b2.toString() ==&gt; \&quot;halogen 40W (off)\&quot;    Actual: &quot;</span> + b2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (b2.toString().equals(<span class="j-str">&quot;halogen 40W (off)&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;b1.toString() ==&gt; \&quot;LED 9W (on)\&quot;    Actual: &quot;</span> + b1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (b1.toString().equals(<span class="j-str">&quot;LED 9W (on)&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="level-divider" style="background:#c0392b;">רמה 3 – מתקדם</div>
+<div class="question-card" id="q11">
+  <div class="card-header">
+    <div class="q-badge">11</div>
+    <div class="card-titles">
+      <h3>שאלה 11 – מחלקות ואובייקטים – משבצת בלוח שחמט<span class="story-tag">סיפור: Square</span></h3>
+      <span class="q-en">Q11 – Classes and Objects – Chess Square</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p class="story-note">מחלקה זו תמשיך איתנו גם בפרקים הבאים, ובהם נוסיף לה שיטות.</p>
+<p>המחלקה <code dir="ltr">Square</code> מייצגת משבצת בלוח שחמט.</p>
+<p>משבצת מזוהה לפי עמודה, אות בין <code dir="ltr">'a'</code> ל-<code dir="ltr">'h'</code> (מסוג <code dir="ltr">char</code>), ושורה, מספר בין 1 ל-8.</p>
+<p>כתבו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>הגדירו את התכונות.</li>
+<li>בנאי המקבל עמודה <code dir="ltr">column</code> ושורה <code dir="ltr">row</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה את האות ואחריה המספר: <code dir="ltr">e4</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public Square(char column, int row)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>Square q1 = new Square(&#x27;e&#x27;, 4)
+q1.toString() ==&gt; &quot;e4&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-20" download="Square.java" style="text-decoration: underline;">Square.java</a></strong>, <strong><a href="#dl-21" download="SquareUser.java" style="text-decoration: underline;">SquareUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">Square</code> והריצו את <code dir="ltr">SquareUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">Square.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">Square</span> {
+
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">SquareUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Chess Square
+ *
+ * The class Square represents a square on a chess board.
+ *
+ * A square is identified by a column, a letter from &#x27;a&#x27; to &#x27;h&#x27; (char), and a row, a
+ * number from 1 to 8.
+ *
+ * Write the class according to the following requirements:
+ * 1. Define the fields.
+ * 2. A constructor that gets a column (column) and a row (row), and initializes the
+ *    fields of the object.
+ * 3. The method toString, which returns the letter and then the number: e4
+ *
+ * Interface:
+ *   public Square(char column, int row)
+ *   public String toString()
+ *
+ * Examples:
+ *   Square q1 = new Square(&#x27;e&#x27;, 4)
+ *   q1.toString() ==&gt; &quot;e4&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">SquareUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Square q1 = new Square(&#x27;e&#x27;, 4)&quot;</span>);
+        <span class="j-type">Square</span> q1 = <span class="j-kw">new</span> <span class="j-type">Square</span>(<span class="j-str">&#x27;e&#x27;</span>, <span class="j-num">4</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;q1.toString() ==&gt; \&quot;e4\&quot;    Actual: &quot;</span> + q1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (q1.toString().equals(<span class="j-str">&quot;e4&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Square q2 = new Square(&#x27;a&#x27;, 1)&quot;</span>);
+        <span class="j-type">Square</span> q2 = <span class="j-kw">new</span> <span class="j-type">Square</span>(<span class="j-str">&#x27;a&#x27;</span>, <span class="j-num">1</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;q2.toString() ==&gt; \&quot;a1\&quot;    Actual: &quot;</span> + q2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (q2.toString().equals(<span class="j-str">&quot;a1&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;q1.toString() ==&gt; \&quot;e4\&quot;    Actual: &quot;</span> + q1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (q1.toString().equals(<span class="j-str">&quot;e4&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q12">
+  <div class="card-header">
+    <div class="q-badge">12</div>
+    <div class="card-titles">
+      <h3>שאלה 12 – מחלקות ואובייקטים – קלף<span class="story-tag">סיפור: Card</span></h3>
+      <span class="q-en">Q12 – Classes and Objects – Playing Card</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p class="story-note">מחלקה זו תמשיך איתנו גם בפרקים הבאים, ובהם נוסיף לה שיטות.</p>
+<p>המחלקה <code dir="ltr">Card</code> מייצגת קלף משחק.</p>
+<p>לקלף יש ערך, מספר בין 1 ל-13, וצורה, אחד התווים <code dir="ltr">'H'</code>, <code dir="ltr">'D'</code>, <code dir="ltr">'C'</code> או <code dir="ltr">'S'</code>.</p>
+<p>כתבו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>הגדירו את התכונות.</li>
+<li>בנאי המקבל ערך <code dir="ltr">value</code> וצורה <code dir="ltr">suit</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה את הערך, את המילה <code dir="ltr">of</code> ואת הצורה: <code dir="ltr">7 of S</code>. הערכים 11, 12 ו-13 מוצגים באותיות <code dir="ltr">J</code>, <code dir="ltr">Q</code> ו-<code dir="ltr">K</code>: <code dir="ltr">Q of H</code>.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public Card(int value, char suit)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>Card c1 = new Card(12, &#x27;H&#x27;)
+c1.toString() ==&gt; &quot;Q of H&quot;
+Card c2 = new Card(7, &#x27;S&#x27;)
+c2.toString() ==&gt; &quot;7 of S&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-22" download="Card.java" style="text-decoration: underline;">Card.java</a></strong>, <strong><a href="#dl-23" download="CardUser.java" style="text-decoration: underline;">CardUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">Card</code> והריצו את <code dir="ltr">CardUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">Card.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">Card</span> {
+
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">CardUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Playing Card
+ *
+ * The class Card represents a playing card.
+ *
+ * A playing card has a value, a number from 1 to 13, and a suit, one of the chars &#x27;H&#x27;,
+ * &#x27;D&#x27;, &#x27;C&#x27; or &#x27;S&#x27;.
+ *
+ * Write the class according to the following requirements:
+ * 1. Define the fields.
+ * 2. A constructor that gets a value (value) and a suit (suit), and initializes the
+ *    fields of the object.
+ * 3. The method toString, which returns the value, the word of and the suit: 7 of S.
+ *    The values 11, 12 and 13 are shown as J, Q and K: Q of H
+ *
+ * Interface:
+ *   public Card(int value, char suit)
+ *   public String toString()
+ *
+ * Examples:
+ *   Card c1 = new Card(12, &#x27;H&#x27;)
+ *   c1.toString() ==&gt; &quot;Q of H&quot;
+ *   Card c2 = new Card(7, &#x27;S&#x27;)
+ *   c2.toString() ==&gt; &quot;7 of S&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">CardUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Card c1 = new Card(12, &#x27;H&#x27;)&quot;</span>);
+        <span class="j-type">Card</span> c1 = <span class="j-kw">new</span> <span class="j-type">Card</span>(<span class="j-num">12</span>, <span class="j-str">&#x27;H&#x27;</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;c1.toString() ==&gt; \&quot;Q of H\&quot;    Actual: &quot;</span> + c1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (c1.toString().equals(<span class="j-str">&quot;Q of H&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Card c2 = new Card(7, &#x27;S&#x27;)&quot;</span>);
+        <span class="j-type">Card</span> c2 = <span class="j-kw">new</span> <span class="j-type">Card</span>(<span class="j-num">7</span>, <span class="j-str">&#x27;S&#x27;</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;c2.toString() ==&gt; \&quot;7 of S\&quot;    Actual: &quot;</span> + c2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (c2.toString().equals(<span class="j-str">&quot;7 of S&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Card c3 = new Card(11, &#x27;D&#x27;)&quot;</span>);
+        <span class="j-type">Card</span> c3 = <span class="j-kw">new</span> <span class="j-type">Card</span>(<span class="j-num">11</span>, <span class="j-str">&#x27;D&#x27;</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;c3.toString() ==&gt; \&quot;J of D\&quot;    Actual: &quot;</span> + c3.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (c3.toString().equals(<span class="j-str">&quot;J of D&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Card c4 = new Card(13, &#x27;C&#x27;)&quot;</span>);
+        <span class="j-type">Card</span> c4 = <span class="j-kw">new</span> <span class="j-type">Card</span>(<span class="j-num">13</span>, <span class="j-str">&#x27;C&#x27;</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;c4.toString() ==&gt; \&quot;K of C\&quot;    Actual: &quot;</span> + c4.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (c4.toString().equals(<span class="j-str">&quot;K of C&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Card c5 = new Card(10, &#x27;H&#x27;)&quot;</span>);
+        <span class="j-type">Card</span> c5 = <span class="j-kw">new</span> <span class="j-type">Card</span>(<span class="j-num">10</span>, <span class="j-str">&#x27;H&#x27;</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;c5.toString() ==&gt; \&quot;10 of H\&quot;    Actual: &quot;</span> + c5.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (c5.toString().equals(<span class="j-str">&quot;10 of H&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Card c6 = new Card(1, &#x27;S&#x27;)&quot;</span>);
+        <span class="j-type">Card</span> c6 = <span class="j-kw">new</span> <span class="j-type">Card</span>(<span class="j-num">1</span>, <span class="j-str">&#x27;S&#x27;</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;c6.toString() ==&gt; \&quot;1 of S\&quot;    Actual: &quot;</span> + c6.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (c6.toString().equals(<span class="j-str">&quot;1 of S&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;c1.toString() ==&gt; \&quot;Q of H\&quot;    Actual: &quot;</span> + c1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (c1.toString().equals(<span class="j-str">&quot;Q of H&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q13">
+  <div class="card-header">
+    <div class="q-badge">13</div>
+    <div class="card-titles">
+      <h3>שאלה 13 – מחלקות ואובייקטים – שבר</h3>
+      <span class="q-en">Q13 – Classes and Objects – Fraction</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p>המחלקה <code dir="ltr">Fraction</code> מייצגת שבר פשוט.</p>
+<p>לשבר יש מונה ומכנה, שניהם מספרים שלמים חיוביים.</p>
+<p>כתבו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>הגדירו את התכונות.</li>
+<li>בנאי המקבל מונה <code dir="ltr">numerator</code> ומכנה <code dir="ltr">denominator</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה את המונה, קו נטוי והמכנה: <code dir="ltr">3/4</code>. כשהמכנה הוא 1, מוצג רק המונה: <code dir="ltr">5</code>. אין צורך לצמצם את השבר.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public Fraction(int numerator, int denominator)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>Fraction f1 = new Fraction(3, 4)
+f1.toString() ==&gt; &quot;3/4&quot;
+Fraction f2 = new Fraction(5, 1)
+f2.toString() ==&gt; &quot;5&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-24" download="Fraction.java" style="text-decoration: underline;">Fraction.java</a></strong>, <strong><a href="#dl-25" download="FractionUser.java" style="text-decoration: underline;">FractionUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">Fraction</code> והריצו את <code dir="ltr">FractionUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">Fraction.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">Fraction</span> {
+
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">FractionUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – Fraction
+ *
+ * The class Fraction represents a simple fraction.
+ *
+ * A fraction has a numerator and a denominator, both positive whole numbers.
+ *
+ * Write the class according to the following requirements:
+ * 1. Define the fields.
+ * 2. A constructor that gets a numerator (numerator) and a denominator (denominator),
+ *    and initializes the fields of the object.
+ * 3. The method toString, which returns the numerator, a slash and the denominator:
+ *    3/4. When the denominator is 1, only the numerator is shown: 5. There is no need
+ *    to reduce the fraction.
+ *
+ * Interface:
+ *   public Fraction(int numerator, int denominator)
+ *   public String toString()
+ *
+ * Examples:
+ *   Fraction f1 = new Fraction(3, 4)
+ *   f1.toString() ==&gt; &quot;3/4&quot;
+ *   Fraction f2 = new Fraction(5, 1)
+ *   f2.toString() ==&gt; &quot;5&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">FractionUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Fraction f1 = new Fraction(3, 4)&quot;</span>);
+        <span class="j-type">Fraction</span> f1 = <span class="j-kw">new</span> <span class="j-type">Fraction</span>(<span class="j-num">3</span>, <span class="j-num">4</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;f1.toString() ==&gt; \&quot;3/4\&quot;    Actual: &quot;</span> + f1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (f1.toString().equals(<span class="j-str">&quot;3/4&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Fraction f2 = new Fraction(5, 1)&quot;</span>);
+        <span class="j-type">Fraction</span> f2 = <span class="j-kw">new</span> <span class="j-type">Fraction</span>(<span class="j-num">5</span>, <span class="j-num">1</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;f2.toString() ==&gt; \&quot;5\&quot;    Actual: &quot;</span> + f2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (f2.toString().equals(<span class="j-str">&quot;5&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Fraction f3 = new Fraction(7, 2)&quot;</span>);
+        <span class="j-type">Fraction</span> f3 = <span class="j-kw">new</span> <span class="j-type">Fraction</span>(<span class="j-num">7</span>, <span class="j-num">2</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;f3.toString() ==&gt; \&quot;7/2\&quot;    Actual: &quot;</span> + f3.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (f3.toString().equals(<span class="j-str">&quot;7/2&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Fraction f4 = new Fraction(1, 4)&quot;</span>);
+        <span class="j-type">Fraction</span> f4 = <span class="j-kw">new</span> <span class="j-type">Fraction</span>(<span class="j-num">1</span>, <span class="j-num">4</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;f4.toString() ==&gt; \&quot;1/4\&quot;    Actual: &quot;</span> + f4.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (f4.toString().equals(<span class="j-str">&quot;1/4&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;Fraction f5 = new Fraction(6, 3)&quot;</span>);
+        <span class="j-type">Fraction</span> f5 = <span class="j-kw">new</span> <span class="j-type">Fraction</span>(<span class="j-num">6</span>, <span class="j-num">3</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;f5.toString() ==&gt; \&quot;6/3\&quot;    Actual: &quot;</span> + f5.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (f5.toString().equals(<span class="j-str">&quot;6/3&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;f1.toString() ==&gt; \&quot;3/4\&quot;    Actual: &quot;</span> + f1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (f1.toString().equals(<span class="j-str">&quot;3/4&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+<div class="question-card" id="q14">
+  <div class="card-header">
+    <div class="q-badge">14</div>
+    <div class="card-titles">
+      <h3>שאלה 14 – מחלקות ואובייקטים – טמפרטורה בעיר</h3>
+      <span class="q-en">Q14 – Classes and Objects – City Temperature</span>
+    </div>
+  </div>
+  <div class="card-body">
+<p>המחלקה <code dir="ltr">CityTemp</code> מייצגת הטמפרטורה בעיר.</p>
+<p>לטמפרטורה בעיר יש שם עיר וטמפרטורה במעלות צלזיוס (מספר שלם).</p>
+<p>כתבו את המחלקה לפי הדרישות הבאות:</p>
+<ol>
+<li>הגדירו את התכונות.</li>
+<li>בנאי המקבל שם עיר <code dir="ltr">city</code> וטמפרטורה <code dir="ltr">celsius</code>, ומאתחל את תכונות האובייקט.</li>
+<li>השיטה <code dir="ltr">toString</code>, שמחזירה את הטמפרטורה בצלזיוס ובפרנהייט: <code dir="ltr">Haifa: 25C / 77F</code>. ההמרה לפרנהייט: <code dir="ltr">celsius * 9 / 5 + 32</code>, בחשבון של מספרים שלמים.</li>
+</ol>
+<p><strong>הממשק:</strong></p>
+<pre>public CityTemp(String city, int celsius)
+public String toString()</pre>
+<p><strong>דוגמאות ריצה:</strong></p>
+<pre>CityTemp t1 = new CityTemp(&quot;Haifa&quot;, 25)
+t1.toString() ==&gt; &quot;Haifa: 25C / 77F&quot;</pre>
+<p class="download-p">הורידו את הקבצים <strong><a href="#dl-26" download="CityTemp.java" style="text-decoration: underline;">CityTemp.java</a></strong>, <strong><a href="#dl-27" download="CityTempUser.java" style="text-decoration: underline;">CityTempUser.java</a></strong> לסביבת העבודה, השלימו את המחלקה <code dir="ltr">CityTemp</code> והריצו את <code dir="ltr">CityTempUser</code>.</p>
+    <div class="card-foot">
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">CityTemp.java</span></summary>
+        <pre class="java-src"><span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">CityTemp</span> {
+
+}
+</pre>
+      </details>
+      <details class="code-details">
+        <summary>הצגת שלד הקוד – <span dir="ltr">CityTempUser.java</span></summary>
+        <pre class="java-src">/**
+ * Exercise: Classes and Objects – City Temperature
+ *
+ * The class CityTemp represents the temperature in a city.
+ *
+ * A city temperature has a city name and a temperature in Celsius (a whole number).
+ *
+ * Write the class according to the following requirements:
+ * 1. Define the fields.
+ * 2. A constructor that gets a city name (city) and a temperature (celsius), and
+ *    initializes the fields of the object.
+ * 3. The method toString, which returns the temperature in Celsius and in Fahrenheit:
+ *    Haifa: 25C / 77F. The conversion to Fahrenheit: celsius * 9 / 5 + 32, in
+ *    whole-number arithmetic.
+ *
+ * Interface:
+ *   public CityTemp(String city, int celsius)
+ *   public String toString()
+ *
+ * Examples:
+ *   CityTemp t1 = new CityTemp(&quot;Haifa&quot;, 25)
+ *   t1.toString() ==&gt; &quot;Haifa: 25C / 77F&quot;
+ */
+<span class="j-kw">public</span> <span class="j-kw">class</span> <span class="j-type">CityTempUser</span> {
+    <span class="j-kw">public</span> <span class="j-kw">static</span> <span class="j-kw">void</span> main(<span class="j-type">String</span> [] args) {
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;CityTemp t1 = new CityTemp(\&quot;Haifa\&quot;, 25)&quot;</span>);
+        <span class="j-type">CityTemp</span> t1 = <span class="j-kw">new</span> <span class="j-type">CityTemp</span>(<span class="j-str">&quot;Haifa&quot;</span>, <span class="j-num">25</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;t1.toString() ==&gt; \&quot;Haifa: 25C / 77F\&quot;    Actual: &quot;</span> + t1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (t1.toString().equals(<span class="j-str">&quot;Haifa: 25C / 77F&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;CityTemp t2 = new CityTemp(\&quot;Eilat\&quot;, 30)&quot;</span>);
+        <span class="j-type">CityTemp</span> t2 = <span class="j-kw">new</span> <span class="j-type">CityTemp</span>(<span class="j-str">&quot;Eilat&quot;</span>, <span class="j-num">30</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;t2.toString() ==&gt; \&quot;Eilat: 30C / 86F\&quot;    Actual: &quot;</span> + t2.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (t2.toString().equals(<span class="j-str">&quot;Eilat: 30C / 86F&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;CityTemp t3 = new CityTemp(\&quot;Safed\&quot;, 0)&quot;</span>);
+        <span class="j-type">CityTemp</span> t3 = <span class="j-kw">new</span> <span class="j-type">CityTemp</span>(<span class="j-str">&quot;Safed&quot;</span>, <span class="j-num">0</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;t3.toString() ==&gt; \&quot;Safed: 0C / 32F\&quot;    Actual: &quot;</span> + t3.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (t3.toString().equals(<span class="j-str">&quot;Safed: 0C / 32F&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;CityTemp t4 = new CityTemp(\&quot;Arad\&quot;, 22)&quot;</span>);
+        <span class="j-type">CityTemp</span> t4 = <span class="j-kw">new</span> <span class="j-type">CityTemp</span>(<span class="j-str">&quot;Arad&quot;</span>, <span class="j-num">22</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;t4.toString() ==&gt; \&quot;Arad: 22C / 71F\&quot;    Actual: &quot;</span> + t4.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (t4.toString().equals(<span class="j-str">&quot;Arad: 22C / 71F&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;CityTemp t5 = new CityTemp(\&quot;Hermon\&quot;, 4)&quot;</span>);
+        <span class="j-type">CityTemp</span> t5 = <span class="j-kw">new</span> <span class="j-type">CityTemp</span>(<span class="j-str">&quot;Hermon&quot;</span>, <span class="j-num">4</span>);
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;t5.toString() ==&gt; \&quot;Hermon: 4C / 39F\&quot;    Actual: &quot;</span> + t5.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (t5.toString().equals(<span class="j-str">&quot;Hermon: 4C / 39F&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+        <span class="j-type">System</span>.out.println(<span class="j-str">&quot;t1.toString() ==&gt; \&quot;Haifa: 25C / 77F\&quot;    Actual: &quot;</span> + t1.toString()
+            + <span class="j-str">&quot;    &quot;</span> + (t1.toString().equals(<span class="j-str">&quot;Haifa: 25C / 77F&quot;</span>) ? <span class="j-str">&quot;V PASS&quot;</span> : <span class="j-str">&quot;X FAIL&quot;</span>));
+    }
+}
+</pre>
+      </details>
+      <a class="to-top" href="#top">↑ חזרה לתוכן העניינים</a>
+    </div>
+  </div>
+</div>
+
+</main>
+<footer>הקבצים מוטמעים בדף — ההורדה פועלת גם ללא חיבור לאינטרנט</footer>
+
+<script id="embedded-files" type="application/json">[{"n": "Seat.java", "b": "cHVibGljIGNsYXNzIFNlYXQgewogICAgcHJpdmF0ZSBpbnQgX3JvdzsKICAgIHByaXZhdGUgaW50IF9udW1iZXI7CgogICAgcHVibGljIFNlYXQoaW50IHJvdywgaW50IG51bWJlcikgewogICAgICAgIC8vIFRPRE86IHdyaXRlIHlvdXIgY29kZSBoZXJlCiAgICB9CgogICAgcHVibGljIFN0cmluZyB0b1N0cmluZygpIHsKICAgICAgICAvLyBUT0RPOiB3cml0ZSB5b3VyIGNvZGUgaGVyZQogICAgICAgIHJldHVybiAiIjsKICAgIH0KfQo="}, {"n": "SeatUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBTZWF0CiAqCiAqIFRoZSBjbGFzcyBTZWF0IHJlcHJlc2VudHMgYSBzZWF0IGluIGEgdGhlYXRyZSBoYWxsLgogKgogKiBBIHNlYXQgaW4gYSBoYWxsIGlzIGlkZW50aWZpZWQgYnkgaXRzIHJvdyBudW1iZXIgYW5kIGl0cyBzZWF0IG51bWJlciBpbiB0aGUgcm93LgogKgogKiBDb21wbGV0ZSB0aGUgY2xhc3MgYWNjb3JkaW5nIHRvIHRoZSBmb2xsb3dpbmcgcmVxdWlyZW1lbnRzOgogKiAxLiBBIGNvbnN0cnVjdG9yIHRoYXQgZ2V0cyBhIHJvdyBudW1iZXIgKHJvdykgYW5kIGEgc2VhdCBudW1iZXIgKG51bWJlciksIGFuZAogKiAgICBpbml0aWFsaXplcyB0aGUgZmllbGRzIG9mIHRoZSBvYmplY3QuCiAqIDIuIFRoZSBtZXRob2QgdG9TdHJpbmcsIHdoaWNoIHJldHVybnMgYSBzdHJpbmcgc3VjaCBhczogcm93IDUgc2VhdCAxMgogKgogKiBJbnRlcmZhY2U6CiAqICAgcHVibGljIFNlYXQoaW50IHJvdywgaW50IG51bWJlcikKICogICBwdWJsaWMgU3RyaW5nIHRvU3RyaW5nKCkKICoKICogRXhhbXBsZXM6CiAqICAgU2VhdCBzMSA9IG5ldyBTZWF0KDUsIDEyKQogKiAgIHMxLnRvU3RyaW5nKCkgPT0+ICJyb3cgNSBzZWF0IDEyIgogKi8KcHVibGljIGNsYXNzIFNlYXRVc2VyIHsKICAgIHB1YmxpYyBzdGF0aWMgdm9pZCBtYWluKFN0cmluZyBbXSBhcmdzKSB7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJTZWF0IHMxID0gbmV3IFNlYXQoNSwgMTIpIik7CiAgICAgICAgU2VhdCBzMSA9IG5ldyBTZWF0KDUsIDEyKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInMxLnRvU3RyaW5nKCkgPT0+IFwicm93IDUgc2VhdCAxMlwiICAgIEFjdHVhbDogIiArIHMxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoczEudG9TdHJpbmcoKS5lcXVhbHMoInJvdyA1IHNlYXQgMTIiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIlNlYXQgczIgPSBuZXcgU2VhdCgxLCAzKSIpOwogICAgICAgIFNlYXQgczIgPSBuZXcgU2VhdCgxLCAzKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInMyLnRvU3RyaW5nKCkgPT0+IFwicm93IDEgc2VhdCAzXCIgICAgQWN0dWFsOiAiICsgczIudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChzMi50b1N0cmluZygpLmVxdWFscygicm93IDEgc2VhdCAzIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJzMS50b1N0cmluZygpID09PiBcInJvdyA1IHNlYXQgMTJcIiAgICBBY3R1YWw6ICIgKyBzMS50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKHMxLnRvU3RyaW5nKCkuZXF1YWxzKCJyb3cgNSBzZWF0IDEyIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICB9Cn0K"}, {"n": "Money.java", "b": "cHVibGljIGNsYXNzIE1vbmV5IHsKICAgIHByaXZhdGUgaW50IF9zaGVrZWxzOwogICAgcHJpdmF0ZSBpbnQgX2Fnb3JvdDsKCiAgICBwdWJsaWMgTW9uZXkoaW50IHNoZWtlbHMsIGludCBhZ29yb3QpIHsKICAgICAgICAvLyBUT0RPOiB3cml0ZSB5b3VyIGNvZGUgaGVyZQogICAgfQoKICAgIHB1YmxpYyBTdHJpbmcgdG9TdHJpbmcoKSB7CiAgICAgICAgLy8gVE9ETzogd3JpdGUgeW91ciBjb2RlIGhlcmUKICAgICAgICByZXR1cm4gIiI7CiAgICB9Cn0K"}, {"n": "MoneyUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBNb25leQogKgogKiBUaGUgY2xhc3MgTW9uZXkgcmVwcmVzZW50cyBhbiBhbW91bnQgb2YgbW9uZXkuCiAqCiAqIEFuIGFtb3VudCBvZiBtb25leSBpcyBrZXB0IGFzIHNoZWtlbHMgYW5kIGFnb3JvdCAoMCB0byA5OSkuCiAqCiAqIENvbXBsZXRlIHRoZSBjbGFzcyBhY2NvcmRpbmcgdG8gdGhlIGZvbGxvd2luZyByZXF1aXJlbWVudHM6CiAqIDEuIEEgY29uc3RydWN0b3IgdGhhdCBnZXRzIGEgbnVtYmVyIG9mIHNoZWtlbHMgKHNoZWtlbHMpIGFuZCBhIG51bWJlciBvZiBhZ29yb3QKICogICAgKGFnb3JvdCksIGFuZCBpbml0aWFsaXplcyB0aGUgZmllbGRzIG9mIHRoZSBvYmplY3QuCiAqIDIuIFRoZSBtZXRob2QgdG9TdHJpbmcsIHdoaWNoIHJldHVybnMgdGhlIGFtb3VudCB3aXRoIGEgcG9pbnQgYmV0d2VlbiB0aGUgc2hla2VscyBhbmQKICogICAgdGhlIGFnb3JvdCwgYWx3YXlzIHdpdGggdHdvIGRpZ2l0cyBhZnRlciB0aGUgcG9pbnQ6IDEyIHNoZWtlbHMgYW5kIDUgYWdvcm90IGFyZQogKiAgICAxMi4wNQogKgogKiBJbnRlcmZhY2U6CiAqICAgcHVibGljIE1vbmV5KGludCBzaGVrZWxzLCBpbnQgYWdvcm90KQogKiAgIHB1YmxpYyBTdHJpbmcgdG9TdHJpbmcoKQogKgogKiBFeGFtcGxlczoKICogICBNb25leSBtMSA9IG5ldyBNb25leSgxMiwgNSkKICogICBtMS50b1N0cmluZygpID09PiAiMTIuMDUiCiAqICAgTW9uZXkgbTIgPSBuZXcgTW9uZXkoNywgMzApCiAqICAgbTIudG9TdHJpbmcoKSA9PT4gIjcuMzAiCiAqLwpwdWJsaWMgY2xhc3MgTW9uZXlVc2VyIHsKICAgIHB1YmxpYyBzdGF0aWMgdm9pZCBtYWluKFN0cmluZyBbXSBhcmdzKSB7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJNb25leSBtMSA9IG5ldyBNb25leSgxMiwgNSkiKTsKICAgICAgICBNb25leSBtMSA9IG5ldyBNb25leSgxMiwgNSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJtMS50b1N0cmluZygpID09PiBcIjEyLjA1XCIgICAgQWN0dWFsOiAiICsgbTEudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChtMS50b1N0cmluZygpLmVxdWFscygiMTIuMDUiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIk1vbmV5IG0yID0gbmV3IE1vbmV5KDcsIDMwKSIpOwogICAgICAgIE1vbmV5IG0yID0gbmV3IE1vbmV5KDcsIDMwKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIm0yLnRvU3RyaW5nKCkgPT0+IFwiNy4zMFwiICAgIEFjdHVhbDogIiArIG0yLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAobTIudG9TdHJpbmcoKS5lcXVhbHMoIjcuMzAiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIk1vbmV5IG0zID0gbmV3IE1vbmV5KDAsIDk5KSIpOwogICAgICAgIE1vbmV5IG0zID0gbmV3IE1vbmV5KDAsIDk5KTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIm0zLnRvU3RyaW5nKCkgPT0+IFwiMC45OVwiICAgIEFjdHVhbDogIiArIG0zLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAobTMudG9TdHJpbmcoKS5lcXVhbHMoIjAuOTkiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIk1vbmV5IG00ID0gbmV3IE1vbmV5KDIwLCAxMCkiKTsKICAgICAgICBNb25leSBtNCA9IG5ldyBNb25leSgyMCwgMTApOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigibTQudG9TdHJpbmcoKSA9PT4gXCIyMC4xMFwiICAgIEFjdHVhbDogIiArIG00LnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAobTQudG9TdHJpbmcoKS5lcXVhbHMoIjIwLjEwIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJNb25leSBtNSA9IG5ldyBNb25leSgzLCA5KSIpOwogICAgICAgIE1vbmV5IG01ID0gbmV3IE1vbmV5KDMsIDkpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigibTUudG9TdHJpbmcoKSA9PT4gXCIzLjA5XCIgICAgQWN0dWFsOiAiICsgbTUudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChtNS50b1N0cmluZygpLmVxdWFscygiMy4wOSIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigibTEudG9TdHJpbmcoKSA9PT4gXCIxMi4wNVwiICAgIEFjdHVhbDogIiArIG0xLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAobTEudG9TdHJpbmcoKS5lcXVhbHMoIjEyLjA1IikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICB9Cn0K"}, {"n": "Planet.java", "b": "cHVibGljIGNsYXNzIFBsYW5ldCB7CiAgICBwcml2YXRlIFN0cmluZyBfbmFtZTsKICAgIHByaXZhdGUgZG91YmxlIF9kaXN0YW5jZTsKICAgIHByaXZhdGUgaW50IF9tb29uczsKCiAgICBwdWJsaWMgUGxhbmV0KFN0cmluZyBuYW1lLCBkb3VibGUgZGlzdGFuY2UsIGludCBtb29ucykgewogICAgICAgIC8vIFRPRE86IHdyaXRlIHlvdXIgY29kZSBoZXJlCiAgICB9CgogICAgcHVibGljIFN0cmluZyB0b1N0cmluZygpIHsKICAgICAgICAvLyBUT0RPOiB3cml0ZSB5b3VyIGNvZGUgaGVyZQogICAgICAgIHJldHVybiAiIjsKICAgIH0KfQo="}, {"n": "PlanetUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBQbGFuZXQKICoKICogVGhlIGNsYXNzIFBsYW5ldCByZXByZXNlbnRzIGEgcGxhbmV0LgogKgogKiBBIHBsYW5ldCBoYXMgYSBuYW1lLCBhIGRpc3RhbmNlIGZyb20gdGhlIHN1biBpbiBtaWxsaW9ucyBvZiBrbSAoYSByZWFsIG51bWJlcikgYW5kIGEKICogbnVtYmVyIG9mIG1vb25zLgogKgogKiBDb21wbGV0ZSB0aGUgY2xhc3MgYWNjb3JkaW5nIHRvIHRoZSBmb2xsb3dpbmcgcmVxdWlyZW1lbnRzOgogKiAxLiBBIGNvbnN0cnVjdG9yIHRoYXQgZ2V0cyBhIG5hbWUgKG5hbWUpLCBhIGRpc3RhbmNlIGZyb20gdGhlIHN1biAoZGlzdGFuY2UpIGFuZCBhCiAqICAgIG51bWJlciBvZiBtb29ucyAobW9vbnMpLCBhbmQgaW5pdGlhbGl6ZXMgdGhlIGZpZWxkcyBvZiB0aGUgb2JqZWN0LgogKiAyLiBUaGUgbWV0aG9kIHRvU3RyaW5nLCB3aGljaCByZXR1cm5zIGEgc3RyaW5nIHN1Y2ggYXM6IE1hcnM6IDIyNy45IG1pbGxpb24ga20sIDIKICogICAgbW9vbnMKICoKICogSW50ZXJmYWNlOgogKiAgIHB1YmxpYyBQbGFuZXQoU3RyaW5nIG5hbWUsIGRvdWJsZSBkaXN0YW5jZSwgaW50IG1vb25zKQogKiAgIHB1YmxpYyBTdHJpbmcgdG9TdHJpbmcoKQogKgogKiBFeGFtcGxlczoKICogICBQbGFuZXQgcDEgPSBuZXcgUGxhbmV0KCJNYXJzIiwgMjI3LjksIDIpCiAqICAgcDEudG9TdHJpbmcoKSA9PT4gIk1hcnM6IDIyNy45IG1pbGxpb24ga20sIDIgbW9vbnMiCiAqLwpwdWJsaWMgY2xhc3MgUGxhbmV0VXNlciB7CiAgICBwdWJsaWMgc3RhdGljIHZvaWQgbWFpbihTdHJpbmcgW10gYXJncykgewogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiUGxhbmV0IHAxID0gbmV3IFBsYW5ldChcIk1hcnNcIiwgMjI3LjksIDIpIik7CiAgICAgICAgUGxhbmV0IHAxID0gbmV3IFBsYW5ldCgiTWFycyIsIDIyNy45LCAyKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInAxLnRvU3RyaW5nKCkgPT0+IFwiTWFyczogMjI3LjkgbWlsbGlvbiBrbSwgMiBtb29uc1wiICAgIEFjdHVhbDogIiArIHAxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAocDEudG9TdHJpbmcoKS5lcXVhbHMoIk1hcnM6IDIyNy45IG1pbGxpb24ga20sIDIgbW9vbnMiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIlBsYW5ldCBwMiA9IG5ldyBQbGFuZXQoXCJKdXBpdGVyXCIsIDc3OC41LCA5NSkiKTsKICAgICAgICBQbGFuZXQgcDIgPSBuZXcgUGxhbmV0KCJKdXBpdGVyIiwgNzc4LjUsIDk1KTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInAyLnRvU3RyaW5nKCkgPT0+IFwiSnVwaXRlcjogNzc4LjUgbWlsbGlvbiBrbSwgOTUgbW9vbnNcIiAgICBBY3R1YWw6ICIgKyBwMi50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKHAyLnRvU3RyaW5nKCkuZXF1YWxzKCJKdXBpdGVyOiA3NzguNSBtaWxsaW9uIGttLCA5NSBtb29ucyIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigicDEudG9TdHJpbmcoKSA9PT4gXCJNYXJzOiAyMjcuOSBtaWxsaW9uIGttLCAyIG1vb25zXCIgICAgQWN0dWFsOiAiICsgcDEudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChwMS50b1N0cmluZygpLmVxdWFscygiTWFyczogMjI3LjkgbWlsbGlvbiBrbSwgMiBtb29ucyIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgfQp9Cg=="}, {"n": "Smoothie.java", "b": "cHVibGljIGNsYXNzIFNtb290aGllIHsKICAgIHByaXZhdGUgU3RyaW5nIF9mcnVpdDsKICAgIHByaXZhdGUgaW50IF92b2x1bWU7CiAgICBwcml2YXRlIGRvdWJsZSBfcHJpY2U7CgogICAgcHVibGljIFNtb290aGllKFN0cmluZyBmcnVpdCwgaW50IHZvbHVtZSwgZG91YmxlIHByaWNlKSB7CiAgICAgICAgLy8gVE9ETzogd3JpdGUgeW91ciBjb2RlIGhlcmUKICAgIH0KCiAgICBwdWJsaWMgU3RyaW5nIHRvU3RyaW5nKCkgewogICAgICAgIC8vIFRPRE86IHdyaXRlIHlvdXIgY29kZSBoZXJlCiAgICAgICAgcmV0dXJuICIiOwogICAgfQp9Cg=="}, {"n": "SmoothieUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBTbW9vdGhpZQogKgogKiBUaGUgY2xhc3MgU21vb3RoaWUgcmVwcmVzZW50cyBhIGZydWl0IHNtb290aGllLgogKgogKiBBIHNtb290aGllIGhhcyBhIGZydWl0LCBhIHZvbHVtZSBpbiBtbCBhbmQgYSBwcmljZSBpbiBzaGVrZWxzIChhIHJlYWwgbnVtYmVyKS4KICoKICogQ29tcGxldGUgdGhlIGNsYXNzIGFjY29yZGluZyB0byB0aGUgZm9sbG93aW5nIHJlcXVpcmVtZW50czoKICogMS4gQSBjb25zdHJ1Y3RvciB0aGF0IGdldHMgYSBmcnVpdCAoZnJ1aXQpLCBhIHZvbHVtZSAodm9sdW1lKSBhbmQgYSBwcmljZSAocHJpY2UpLAogKiAgICBhbmQgaW5pdGlhbGl6ZXMgdGhlIGZpZWxkcyBvZiB0aGUgb2JqZWN0LgogKiAyLiBUaGUgbWV0aG9kIHRvU3RyaW5nLCB3aGljaCByZXR1cm5zIGEgc3RyaW5nIHN1Y2ggYXM6IGJhbmFuYSAzNTAgbWwgLSAxOC41IE5JUwogKgogKiBJbnRlcmZhY2U6CiAqICAgcHVibGljIFNtb290aGllKFN0cmluZyBmcnVpdCwgaW50IHZvbHVtZSwgZG91YmxlIHByaWNlKQogKiAgIHB1YmxpYyBTdHJpbmcgdG9TdHJpbmcoKQogKgogKiBFeGFtcGxlczoKICogICBTbW9vdGhpZSBzMSA9IG5ldyBTbW9vdGhpZSgiYmFuYW5hIiwgMzUwLCAxOC41KQogKiAgIHMxLnRvU3RyaW5nKCkgPT0+ICJiYW5hbmEgMzUwIG1sIC0gMTguNSBOSVMiCiAqLwpwdWJsaWMgY2xhc3MgU21vb3RoaWVVc2VyIHsKICAgIHB1YmxpYyBzdGF0aWMgdm9pZCBtYWluKFN0cmluZyBbXSBhcmdzKSB7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJTbW9vdGhpZSBzMSA9IG5ldyBTbW9vdGhpZShcImJhbmFuYVwiLCAzNTAsIDE4LjUpIik7CiAgICAgICAgU21vb3RoaWUgczEgPSBuZXcgU21vb3RoaWUoImJhbmFuYSIsIDM1MCwgMTguNSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJzMS50b1N0cmluZygpID09PiBcImJhbmFuYSAzNTAgbWwgLSAxOC41IE5JU1wiICAgIEFjdHVhbDogIiArIHMxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoczEudG9TdHJpbmcoKS5lcXVhbHMoImJhbmFuYSAzNTAgbWwgLSAxOC41IE5JUyIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiU21vb3RoaWUgczIgPSBuZXcgU21vb3RoaWUoXCJtYW5nb1wiLCA1MDAsIDI0LjkpIik7CiAgICAgICAgU21vb3RoaWUgczIgPSBuZXcgU21vb3RoaWUoIm1hbmdvIiwgNTAwLCAyNC45KTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInMyLnRvU3RyaW5nKCkgPT0+IFwibWFuZ28gNTAwIG1sIC0gMjQuOSBOSVNcIiAgICBBY3R1YWw6ICIgKyBzMi50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKHMyLnRvU3RyaW5nKCkuZXF1YWxzKCJtYW5nbyA1MDAgbWwgLSAyNC45IE5JUyIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiczEudG9TdHJpbmcoKSA9PT4gXCJiYW5hbmEgMzUwIG1sIC0gMTguNSBOSVNcIiAgICBBY3R1YWw6ICIgKyBzMS50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKHMxLnRvU3RyaW5nKCkuZXF1YWxzKCJiYW5hbmEgMzUwIG1sIC0gMTguNSBOSVMiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgIH0KfQo="}, {"n": "Sneaker.java", "b": "cHVibGljIGNsYXNzIFNuZWFrZXIgewogICAgcHJpdmF0ZSBTdHJpbmcgX2JyYW5kOwogICAgcHJpdmF0ZSBpbnQgX3NpemU7CgogICAgcHVibGljIFNuZWFrZXIoU3RyaW5nIGJyYW5kLCBpbnQgc2l6ZSkgewogICAgICAgIC8vIFRPRE86IHdyaXRlIHlvdXIgY29kZSBoZXJlCiAgICB9CgogICAgcHVibGljIFN0cmluZyB0b1N0cmluZygpIHsKICAgICAgICAvLyBUT0RPOiB3cml0ZSB5b3VyIGNvZGUgaGVyZQogICAgICAgIHJldHVybiAiIjsKICAgIH0KfQo="}, {"n": "SneakerUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBTbmVha2VyCiAqCiAqIFRoZSBjbGFzcyBTbmVha2VyIHJlcHJlc2VudHMgYSBzbmVha2VyLgogKgogKiBBIHNuZWFrZXIgaGFzIGEgYnJhbmQgYW5kIGEgc2l6ZS4KICoKICogQ29tcGxldGUgdGhlIGNsYXNzIGFjY29yZGluZyB0byB0aGUgZm9sbG93aW5nIHJlcXVpcmVtZW50czoKICogMS4gQSBjb25zdHJ1Y3RvciB0aGF0IGdldHMgYSBicmFuZCAoYnJhbmQpIGFuZCBhIHNpemUgKHNpemUpLCBhbmQgaW5pdGlhbGl6ZXMgdGhlCiAqICAgIGZpZWxkcyBvZiB0aGUgb2JqZWN0LgogKiAyLiBUaGUgbWV0aG9kIHRvU3RyaW5nLCB3aGljaCByZXR1cm5zIHRoZSBicmFuZCBhbmQgdGhlbiB0aGUgc2l6ZSBpbiBwYXJlbnRoZXNlczoKICogICAgTmlrZSAoc2l6ZSA0MikKICoKICogSW50ZXJmYWNlOgogKiAgIHB1YmxpYyBTbmVha2VyKFN0cmluZyBicmFuZCwgaW50IHNpemUpCiAqICAgcHVibGljIFN0cmluZyB0b1N0cmluZygpCiAqCiAqIEV4YW1wbGVzOgogKiAgIFNuZWFrZXIgbjEgPSBuZXcgU25lYWtlcigiTmlrZSIsIDQyKQogKiAgIG4xLnRvU3RyaW5nKCkgPT0+ICJOaWtlIChzaXplIDQyKSIKICovCnB1YmxpYyBjbGFzcyBTbmVha2VyVXNlciB7CiAgICBwdWJsaWMgc3RhdGljIHZvaWQgbWFpbihTdHJpbmcgW10gYXJncykgewogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiU25lYWtlciBuMSA9IG5ldyBTbmVha2VyKFwiTmlrZVwiLCA0MikiKTsKICAgICAgICBTbmVha2VyIG4xID0gbmV3IFNuZWFrZXIoIk5pa2UiLCA0Mik7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJuMS50b1N0cmluZygpID09PiBcIk5pa2UgKHNpemUgNDIpXCIgICAgQWN0dWFsOiAiICsgbjEudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChuMS50b1N0cmluZygpLmVxdWFscygiTmlrZSAoc2l6ZSA0MikiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIlNuZWFrZXIgbjIgPSBuZXcgU25lYWtlcihcIkFkaWRhc1wiLCAzNykiKTsKICAgICAgICBTbmVha2VyIG4yID0gbmV3IFNuZWFrZXIoIkFkaWRhcyIsIDM3KTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIm4yLnRvU3RyaW5nKCkgPT0+IFwiQWRpZGFzIChzaXplIDM3KVwiICAgIEFjdHVhbDogIiArIG4yLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAobjIudG9TdHJpbmcoKS5lcXVhbHMoIkFkaWRhcyAoc2l6ZSAzNykiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIm4xLnRvU3RyaW5nKCkgPT0+IFwiTmlrZSAoc2l6ZSA0MilcIiAgICBBY3R1YWw6ICIgKyBuMS50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKG4xLnRvU3RyaW5nKCkuZXF1YWxzKCJOaWtlIChzaXplIDQyKSIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgfQp9Cg=="}, {"n": "Point.java", "b": "cHVibGljIGNsYXNzIFBvaW50IHsKICAgIHB1YmxpYyBQb2ludChpbnQgeCwgaW50IHkpIHsKICAgICAgICAvLyBUT0RPOiB3cml0ZSB5b3VyIGNvZGUgaGVyZQogICAgfQoKICAgIHB1YmxpYyBTdHJpbmcgdG9TdHJpbmcoKSB7CiAgICAgICAgLy8gVE9ETzogd3JpdGUgeW91ciBjb2RlIGhlcmUKICAgICAgICByZXR1cm4gIiI7CiAgICB9Cn0K"}, {"n": "PointUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBQb2ludAogKgogKiBUaGUgY2xhc3MgUG9pbnQgcmVwcmVzZW50cyBhIHBvaW50IG9uIGEgZ3JpZC4KICoKICogQSBwb2ludCBvbiBhIGdyaWQgaXMgZGVmaW5lZCBieSB0d28gd2hvbGUgY29vcmRpbmF0ZXMsIHggYW5kIHkuCiAqCiAqIENvbXBsZXRlIHRoZSBjbGFzcyBhY2NvcmRpbmcgdG8gdGhlIGZvbGxvd2luZyByZXF1aXJlbWVudHM6CiAqIDEuIERlZmluZSB0aGUgZmllbGRzLgogKiAyLiBBIGNvbnN0cnVjdG9yIHRoYXQgZ2V0cyB0d28gY29vcmRpbmF0ZXMsIHggYW5kIHksIGFuZCBpbml0aWFsaXplcyB0aGUgZmllbGRzIG9mCiAqICAgIHRoZSBvYmplY3QuCiAqIDMuIFRoZSBtZXRob2QgdG9TdHJpbmcsIHdoaWNoIHJldHVybnMgdGhlIHBvaW50IGluIHBhcmVudGhlc2VzOiAoMywgNykKICoKICogSW50ZXJmYWNlOgogKiAgIHB1YmxpYyBQb2ludChpbnQgeCwgaW50IHkpCiAqICAgcHVibGljIFN0cmluZyB0b1N0cmluZygpCiAqCiAqIEV4YW1wbGVzOgogKiAgIFBvaW50IHAxID0gbmV3IFBvaW50KDMsIDcpCiAqICAgcDEudG9TdHJpbmcoKSA9PT4gIigzLCA3KSIKICovCnB1YmxpYyBjbGFzcyBQb2ludFVzZXIgewogICAgcHVibGljIHN0YXRpYyB2b2lkIG1haW4oU3RyaW5nIFtdIGFyZ3MpIHsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIlBvaW50IHAxID0gbmV3IFBvaW50KDMsIDcpIik7CiAgICAgICAgUG9pbnQgcDEgPSBuZXcgUG9pbnQoMywgNyk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJwMS50b1N0cmluZygpID09PiBcIigzLCA3KVwiICAgIEFjdHVhbDogIiArIHAxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAocDEudG9TdHJpbmcoKS5lcXVhbHMoIigzLCA3KSIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiUG9pbnQgcDIgPSBuZXcgUG9pbnQoMCwgMTAwKSIpOwogICAgICAgIFBvaW50IHAyID0gbmV3IFBvaW50KDAsIDEwMCk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJwMi50b1N0cmluZygpID09PiBcIigwLCAxMDApXCIgICAgQWN0dWFsOiAiICsgcDIudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChwMi50b1N0cmluZygpLmVxdWFscygiKDAsIDEwMCkiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInAxLnRvU3RyaW5nKCkgPT0+IFwiKDMsIDcpXCIgICAgQWN0dWFsOiAiICsgcDEudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChwMS50b1N0cmluZygpLmVxdWFscygiKDMsIDcpIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICB9Cn0K"}, {"n": "Version.java", "b": "cHVibGljIGNsYXNzIFZlcnNpb24gewogICAgcHVibGljIFZlcnNpb24oaW50IG1ham9yLCBpbnQgbWlub3IsIGludCBwYXRjaCkgewogICAgICAgIC8vIFRPRE86IHdyaXRlIHlvdXIgY29kZSBoZXJlCiAgICB9CgogICAgcHVibGljIFN0cmluZyB0b1N0cmluZygpIHsKICAgICAgICAvLyBUT0RPOiB3cml0ZSB5b3VyIGNvZGUgaGVyZQogICAgICAgIHJldHVybiAiIjsKICAgIH0KfQo="}, {"n": "VersionUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBWZXJzaW9uCiAqCiAqIFRoZSBjbGFzcyBWZXJzaW9uIHJlcHJlc2VudHMgYSBzb2Z0d2FyZSB2ZXJzaW9uLgogKgogKiBBIHNvZnR3YXJlIHZlcnNpb24gaGFzIHRocmVlIHdob2xlIG51bWJlcnM6IG1ham9yLCBtaW5vciBhbmQgcGF0Y2guCiAqCiAqIENvbXBsZXRlIHRoZSBjbGFzcyBhY2NvcmRpbmcgdG8gdGhlIGZvbGxvd2luZyByZXF1aXJlbWVudHM6CiAqIDEuIERlZmluZSB0aGUgZmllbGRzLgogKiAyLiBBIGNvbnN0cnVjdG9yIHRoYXQgZ2V0cyBhIG1ham9yIG51bWJlciAobWFqb3IpLCBhIG1pbm9yIG51bWJlciAobWlub3IpIGFuZCBhIHBhdGNoCiAqICAgIG51bWJlciAocGF0Y2gpLCBhbmQgaW5pdGlhbGl6ZXMgdGhlIGZpZWxkcyBvZiB0aGUgb2JqZWN0LgogKiAzLiBUaGUgbWV0aG9kIHRvU3RyaW5nLCB3aGljaCByZXR1cm5zIHRoZSB0aHJlZSBudW1iZXJzIHdpdGggYSBwb2ludCBiZXR3ZWVuIHRoZW06CiAqICAgIDIuMTAuMwogKgogKiBJbnRlcmZhY2U6CiAqICAgcHVibGljIFZlcnNpb24oaW50IG1ham9yLCBpbnQgbWlub3IsIGludCBwYXRjaCkKICogICBwdWJsaWMgU3RyaW5nIHRvU3RyaW5nKCkKICoKICogRXhhbXBsZXM6CiAqICAgVmVyc2lvbiB2MSA9IG5ldyBWZXJzaW9uKDIsIDEwLCAzKQogKiAgIHYxLnRvU3RyaW5nKCkgPT0+ICIyLjEwLjMiCiAqLwpwdWJsaWMgY2xhc3MgVmVyc2lvblVzZXIgewogICAgcHVibGljIHN0YXRpYyB2b2lkIG1haW4oU3RyaW5nIFtdIGFyZ3MpIHsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIlZlcnNpb24gdjEgPSBuZXcgVmVyc2lvbigyLCAxMCwgMykiKTsKICAgICAgICBWZXJzaW9uIHYxID0gbmV3IFZlcnNpb24oMiwgMTAsIDMpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigidjEudG9TdHJpbmcoKSA9PT4gXCIyLjEwLjNcIiAgICBBY3R1YWw6ICIgKyB2MS50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKHYxLnRvU3RyaW5nKCkuZXF1YWxzKCIyLjEwLjMiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIlZlcnNpb24gdjIgPSBuZXcgVmVyc2lvbigxLCAwLCAwKSIpOwogICAgICAgIFZlcnNpb24gdjIgPSBuZXcgVmVyc2lvbigxLCAwLCAwKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInYyLnRvU3RyaW5nKCkgPT0+IFwiMS4wLjBcIiAgICBBY3R1YWw6ICIgKyB2Mi50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKHYyLnRvU3RyaW5nKCkuZXF1YWxzKCIxLjAuMCIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigidjEudG9TdHJpbmcoKSA9PT4gXCIyLjEwLjNcIiAgICBBY3R1YWw6ICIgKyB2MS50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKHYxLnRvU3RyaW5nKCkuZXF1YWxzKCIyLjEwLjMiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgIH0KfQo="}, {"n": "CalDate.java", "b": "cHVibGljIGNsYXNzIENhbERhdGUgewogICAgcHVibGljIENhbERhdGUoaW50IGRheSwgaW50IG1vbnRoLCBpbnQgeWVhcikgewogICAgICAgIC8vIFRPRE86IHdyaXRlIHlvdXIgY29kZSBoZXJlCiAgICB9CgogICAgcHVibGljIFN0cmluZyB0b1N0cmluZygpIHsKICAgICAgICAvLyBUT0RPOiB3cml0ZSB5b3VyIGNvZGUgaGVyZQogICAgICAgIHJldHVybiAiIjsKICAgIH0KfQo="}, {"n": "CalDateUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBDYWxlbmRhciBEYXRlCiAqCiAqIFRoZSBjbGFzcyBDYWxEYXRlIHJlcHJlc2VudHMgYSBkYXRlIGluIHRoZSBjYWxlbmRhci4KICoKICogQSBkYXRlIGhhcyBhIGRheSwgYSBtb250aCBhbmQgYSB5ZWFyLgogKgogKiBDb21wbGV0ZSB0aGUgY2xhc3MgYWNjb3JkaW5nIHRvIHRoZSBmb2xsb3dpbmcgcmVxdWlyZW1lbnRzOgogKiAxLiBEZWZpbmUgdGhlIGZpZWxkcy4KICogMi4gQSBjb25zdHJ1Y3RvciB0aGF0IGdldHMgYSBkYXkgKGRheSksIGEgbW9udGggKG1vbnRoKSBhbmQgYSB5ZWFyICh5ZWFyKSwgYW5kCiAqICAgIGluaXRpYWxpemVzIHRoZSBmaWVsZHMgb2YgdGhlIG9iamVjdC4KICogMy4gVGhlIG1ldGhvZCB0b1N0cmluZywgd2hpY2ggcmV0dXJucyB0aGUgZGF0ZSB3aXRoIGEgc2xhc2ggYmV0d2VlbiB0aGUgcGFydHMsIGFuZAogKiAgICB0aGUgZGF5IGFuZCB0aGUgbW9udGggYWx3YXlzIHdpdGggdHdvIGRpZ2l0czogMDUvMDMvMjAyNwogKgogKiBJbnRlcmZhY2U6CiAqICAgcHVibGljIENhbERhdGUoaW50IGRheSwgaW50IG1vbnRoLCBpbnQgeWVhcikKICogICBwdWJsaWMgU3RyaW5nIHRvU3RyaW5nKCkKICoKICogRXhhbXBsZXM6CiAqICAgQ2FsRGF0ZSBkMSA9IG5ldyBDYWxEYXRlKDUsIDMsIDIwMjcpCiAqICAgZDEudG9TdHJpbmcoKSA9PT4gIjA1LzAzLzIwMjciCiAqICAgQ2FsRGF0ZSBkMiA9IG5ldyBDYWxEYXRlKDI4LCAxMSwgMjAyNikKICogICBkMi50b1N0cmluZygpID09PiAiMjgvMTEvMjAyNiIKICovCnB1YmxpYyBjbGFzcyBDYWxEYXRlVXNlciB7CiAgICBwdWJsaWMgc3RhdGljIHZvaWQgbWFpbihTdHJpbmcgW10gYXJncykgewogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiQ2FsRGF0ZSBkMSA9IG5ldyBDYWxEYXRlKDUsIDMsIDIwMjcpIik7CiAgICAgICAgQ2FsRGF0ZSBkMSA9IG5ldyBDYWxEYXRlKDUsIDMsIDIwMjcpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiZDEudG9TdHJpbmcoKSA9PT4gXCIwNS8wMy8yMDI3XCIgICAgQWN0dWFsOiAiICsgZDEudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChkMS50b1N0cmluZygpLmVxdWFscygiMDUvMDMvMjAyNyIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiQ2FsRGF0ZSBkMiA9IG5ldyBDYWxEYXRlKDI4LCAxMSwgMjAyNikiKTsKICAgICAgICBDYWxEYXRlIGQyID0gbmV3IENhbERhdGUoMjgsIDExLCAyMDI2KTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oImQyLnRvU3RyaW5nKCkgPT0+IFwiMjgvMTEvMjAyNlwiICAgIEFjdHVhbDogIiArIGQyLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoZDIudG9TdHJpbmcoKS5lcXVhbHMoIjI4LzExLzIwMjYiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIkNhbERhdGUgZDMgPSBuZXcgQ2FsRGF0ZSgxLCAxMiwgMjAzMCkiKTsKICAgICAgICBDYWxEYXRlIGQzID0gbmV3IENhbERhdGUoMSwgMTIsIDIwMzApOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiZDMudG9TdHJpbmcoKSA9PT4gXCIwMS8xMi8yMDMwXCIgICAgQWN0dWFsOiAiICsgZDMudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChkMy50b1N0cmluZygpLmVxdWFscygiMDEvMTIvMjAzMCIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiQ2FsRGF0ZSBkNCA9IG5ldyBDYWxEYXRlKDEwLCA5LCAyMDI4KSIpOwogICAgICAgIENhbERhdGUgZDQgPSBuZXcgQ2FsRGF0ZSgxMCwgOSwgMjAyOCk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJkNC50b1N0cmluZygpID09PiBcIjEwLzA5LzIwMjhcIiAgICBBY3R1YWw6ICIgKyBkNC50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKGQ0LnRvU3RyaW5nKCkuZXF1YWxzKCIxMC8wOS8yMDI4IikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJDYWxEYXRlIGQ1ID0gbmV3IENhbERhdGUoOSwgMTAsIDIwMjkpIik7CiAgICAgICAgQ2FsRGF0ZSBkNSA9IG5ldyBDYWxEYXRlKDksIDEwLCAyMDI5KTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oImQ1LnRvU3RyaW5nKCkgPT0+IFwiMDkvMTAvMjAyOVwiICAgIEFjdHVhbDogIiArIGQ1LnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoZDUudG9TdHJpbmcoKS5lcXVhbHMoIjA5LzEwLzIwMjkiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oImQxLnRvU3RyaW5nKCkgPT0+IFwiMDUvMDMvMjAyN1wiICAgIEFjdHVhbDogIiArIGQxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoZDEudG9TdHJpbmcoKS5lcXVhbHMoIjA1LzAzLzIwMjciKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgIH0KfQo="}, {"n": "RaceResult.java", "b": "cHVibGljIGNsYXNzIFJhY2VSZXN1bHQgewogICAgcHVibGljIFJhY2VSZXN1bHQoU3RyaW5nIHJ1bm5lciwgaW50IG1pbnV0ZXMsIGludCBzZWNvbmRzKSB7CiAgICAgICAgLy8gVE9ETzogd3JpdGUgeW91ciBjb2RlIGhlcmUKICAgIH0KCiAgICBwdWJsaWMgU3RyaW5nIHRvU3RyaW5nKCkgewogICAgICAgIC8vIFRPRE86IHdyaXRlIHlvdXIgY29kZSBoZXJlCiAgICAgICAgcmV0dXJuICIiOwogICAgfQp9Cg=="}, {"n": "RaceResultUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBSYWNlIFJlc3VsdAogKgogKiBUaGUgY2xhc3MgUmFjZVJlc3VsdCByZXByZXNlbnRzIHRoZSByZXN1bHQgb2YgYSBydW5uZXIgaW4gYSByYWNlLgogKgogKiBBIHJhY2UgcmVzdWx0IGhhcyB0aGUgcnVubmVyJ3MgbmFtZSBhbmQgdGhlIG1pbnV0ZXMgYW5kIHNlY29uZHMgb2YgdGhlIGZpbmlzaC4KICoKICogQ29tcGxldGUgdGhlIGNsYXNzIGFjY29yZGluZyB0byB0aGUgZm9sbG93aW5nIHJlcXVpcmVtZW50czoKICogMS4gRGVmaW5lIHRoZSBmaWVsZHMuCiAqIDIuIEEgY29uc3RydWN0b3IgdGhhdCBnZXRzIGEgcnVubmVyJ3MgbmFtZSAocnVubmVyKSwgbWludXRlcyAobWludXRlcykgYW5kIHNlY29uZHMKICogICAgKHNlY29uZHMpLCBhbmQgaW5pdGlhbGl6ZXMgdGhlIGZpZWxkcyBvZiB0aGUgb2JqZWN0LgogKiAzLiBUaGUgbWV0aG9kIHRvU3RyaW5nLCB3aGljaCByZXR1cm5zIHRoZSBuYW1lLCBhIHNwYWNlIGFuZCB0aGUgdGltZSB3aXRoIGEgY29sb24uCiAqICAgIFRoZSBzZWNvbmRzIGFsd2F5cyBoYXZlIHR3byBkaWdpdHM6IERhbmEgNDowNwogKgogKiBJbnRlcmZhY2U6CiAqICAgcHVibGljIFJhY2VSZXN1bHQoU3RyaW5nIHJ1bm5lciwgaW50IG1pbnV0ZXMsIGludCBzZWNvbmRzKQogKiAgIHB1YmxpYyBTdHJpbmcgdG9TdHJpbmcoKQogKgogKiBFeGFtcGxlczoKICogICBSYWNlUmVzdWx0IHIxID0gbmV3IFJhY2VSZXN1bHQoIkRhbmEiLCA0LCA3KQogKiAgIHIxLnRvU3RyaW5nKCkgPT0+ICJEYW5hIDQ6MDciCiAqICAgUmFjZVJlc3VsdCByMiA9IG5ldyBSYWNlUmVzdWx0KCJPbWVyIiwgMTIsIDMwKQogKiAgIHIyLnRvU3RyaW5nKCkgPT0+ICJPbWVyIDEyOjMwIgogKi8KcHVibGljIGNsYXNzIFJhY2VSZXN1bHRVc2VyIHsKICAgIHB1YmxpYyBzdGF0aWMgdm9pZCBtYWluKFN0cmluZyBbXSBhcmdzKSB7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJSYWNlUmVzdWx0IHIxID0gbmV3IFJhY2VSZXN1bHQoXCJEYW5hXCIsIDQsIDcpIik7CiAgICAgICAgUmFjZVJlc3VsdCByMSA9IG5ldyBSYWNlUmVzdWx0KCJEYW5hIiwgNCwgNyk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJyMS50b1N0cmluZygpID09PiBcIkRhbmEgNDowN1wiICAgIEFjdHVhbDogIiArIHIxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAocjEudG9TdHJpbmcoKS5lcXVhbHMoIkRhbmEgNDowNyIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiUmFjZVJlc3VsdCByMiA9IG5ldyBSYWNlUmVzdWx0KFwiT21lclwiLCAxMiwgMzApIik7CiAgICAgICAgUmFjZVJlc3VsdCByMiA9IG5ldyBSYWNlUmVzdWx0KCJPbWVyIiwgMTIsIDMwKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInIyLnRvU3RyaW5nKCkgPT0+IFwiT21lciAxMjozMFwiICAgIEFjdHVhbDogIiArIHIyLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAocjIudG9TdHJpbmcoKS5lcXVhbHMoIk9tZXIgMTI6MzAiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIlJhY2VSZXN1bHQgcjMgPSBuZXcgUmFjZVJlc3VsdChcIk5vYVwiLCAxMCwgMCkiKTsKICAgICAgICBSYWNlUmVzdWx0IHIzID0gbmV3IFJhY2VSZXN1bHQoIk5vYSIsIDEwLCAwKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInIzLnRvU3RyaW5nKCkgPT0+IFwiTm9hIDEwOjAwXCIgICAgQWN0dWFsOiAiICsgcjMudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChyMy50b1N0cmluZygpLmVxdWFscygiTm9hIDEwOjAwIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJSYWNlUmVzdWx0IHI0ID0gbmV3IFJhY2VSZXN1bHQoXCJBZGFtXCIsIDUsIDEwKSIpOwogICAgICAgIFJhY2VSZXN1bHQgcjQgPSBuZXcgUmFjZVJlc3VsdCgiQWRhbSIsIDUsIDEwKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInI0LnRvU3RyaW5nKCkgPT0+IFwiQWRhbSA1OjEwXCIgICAgQWN0dWFsOiAiICsgcjQudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChyNC50b1N0cmluZygpLmVxdWFscygiQWRhbSA1OjEwIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJSYWNlUmVzdWx0IHI1ID0gbmV3IFJhY2VSZXN1bHQoXCJMaW9yXCIsIDgsIDkpIik7CiAgICAgICAgUmFjZVJlc3VsdCByNSA9IG5ldyBSYWNlUmVzdWx0KCJMaW9yIiwgOCwgOSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJyNS50b1N0cmluZygpID09PiBcIkxpb3IgODowOVwiICAgIEFjdHVhbDogIiArIHI1LnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAocjUudG9TdHJpbmcoKS5lcXVhbHMoIkxpb3IgODowOSIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigicjEudG9TdHJpbmcoKSA9PT4gXCJEYW5hIDQ6MDdcIiAgICBBY3R1YWw6ICIgKyByMS50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKHIxLnRvU3RyaW5nKCkuZXF1YWxzKCJEYW5hIDQ6MDciKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgIH0KfQo="}, {"n": "LightBulb.java", "b": "cHVibGljIGNsYXNzIExpZ2h0QnVsYiB7CiAgICBwdWJsaWMgTGlnaHRCdWxiKFN0cmluZyB0eXBlLCBpbnQgd2F0dHMsIGJvb2xlYW4gb24pIHsKICAgICAgICAvLyBUT0RPOiB3cml0ZSB5b3VyIGNvZGUgaGVyZQogICAgfQoKICAgIHB1YmxpYyBTdHJpbmcgdG9TdHJpbmcoKSB7CiAgICAgICAgLy8gVE9ETzogd3JpdGUgeW91ciBjb2RlIGhlcmUKICAgICAgICByZXR1cm4gIiI7CiAgICB9Cn0K"}, {"n": "LightBulbUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBMaWdodCBCdWxiCiAqCiAqIFRoZSBjbGFzcyBMaWdodEJ1bGIgcmVwcmVzZW50cyBhIGxpZ2h0IGJ1bGIuCiAqCiAqIEEgbGlnaHQgYnVsYiBoYXMgYSB0eXBlLCBhIHBvd2VyIGluIHdhdHRzIGFuZCBhIHN0YXRlOiBvbiBvciBvZmYgKGJvb2xlYW4pLgogKgogKiBDb21wbGV0ZSB0aGUgY2xhc3MgYWNjb3JkaW5nIHRvIHRoZSBmb2xsb3dpbmcgcmVxdWlyZW1lbnRzOgogKiAxLiBEZWZpbmUgdGhlIGZpZWxkcy4KICogMi4gQSBjb25zdHJ1Y3RvciB0aGF0IGdldHMgYSB0eXBlICh0eXBlKSwgYSBwb3dlciAod2F0dHMpIGFuZCBhIHN0YXRlIChvbiksIGFuZAogKiAgICBpbml0aWFsaXplcyB0aGUgZmllbGRzIG9mIHRoZSBvYmplY3QuCiAqIDMuIFRoZSBtZXRob2QgdG9TdHJpbmcsIHdoaWNoIHJldHVybnMgYSBzdHJpbmcgc3VjaCBhcyBMRUQgOVcgKG9uKSBmb3IgYSBidWxiIHRoYXQgaXMKICogICAgb24sIGFuZCBoYWxvZ2VuIDQwVyAob2ZmKSBmb3IgYSBidWxiIHRoYXQgaXMgb2ZmLiBZb3UgbWF5IHVzZSB0aGUgdGVybmFyeQogKiAgICBvcGVyYXRvci4KICoKICogSW50ZXJmYWNlOgogKiAgIHB1YmxpYyBMaWdodEJ1bGIoU3RyaW5nIHR5cGUsIGludCB3YXR0cywgYm9vbGVhbiBvbikKICogICBwdWJsaWMgU3RyaW5nIHRvU3RyaW5nKCkKICoKICogRXhhbXBsZXM6CiAqICAgTGlnaHRCdWxiIGIxID0gbmV3IExpZ2h0QnVsYigiTEVEIiwgOSwgdHJ1ZSkKICogICBiMS50b1N0cmluZygpID09PiAiTEVEIDlXIChvbikiCiAqICAgTGlnaHRCdWxiIGIyID0gbmV3IExpZ2h0QnVsYigiaGFsb2dlbiIsIDQwLCBmYWxzZSkKICogICBiMi50b1N0cmluZygpID09PiAiaGFsb2dlbiA0MFcgKG9mZikiCiAqLwpwdWJsaWMgY2xhc3MgTGlnaHRCdWxiVXNlciB7CiAgICBwdWJsaWMgc3RhdGljIHZvaWQgbWFpbihTdHJpbmcgW10gYXJncykgewogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiTGlnaHRCdWxiIGIxID0gbmV3IExpZ2h0QnVsYihcIkxFRFwiLCA5LCB0cnVlKSIpOwogICAgICAgIExpZ2h0QnVsYiBiMSA9IG5ldyBMaWdodEJ1bGIoIkxFRCIsIDksIHRydWUpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiYjEudG9TdHJpbmcoKSA9PT4gXCJMRUQgOVcgKG9uKVwiICAgIEFjdHVhbDogIiArIGIxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoYjEudG9TdHJpbmcoKS5lcXVhbHMoIkxFRCA5VyAob24pIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJMaWdodEJ1bGIgYjIgPSBuZXcgTGlnaHRCdWxiKFwiaGFsb2dlblwiLCA0MCwgZmFsc2UpIik7CiAgICAgICAgTGlnaHRCdWxiIGIyID0gbmV3IExpZ2h0QnVsYigiaGFsb2dlbiIsIDQwLCBmYWxzZSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJiMi50b1N0cmluZygpID09PiBcImhhbG9nZW4gNDBXIChvZmYpXCIgICAgQWN0dWFsOiAiICsgYjIudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChiMi50b1N0cmluZygpLmVxdWFscygiaGFsb2dlbiA0MFcgKG9mZikiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oImIxLnRvU3RyaW5nKCkgPT0+IFwiTEVEIDlXIChvbilcIiAgICBBY3R1YWw6ICIgKyBiMS50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKGIxLnRvU3RyaW5nKCkuZXF1YWxzKCJMRUQgOVcgKG9uKSIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgfQp9Cg=="}, {"n": "Square.java", "b": "cHVibGljIGNsYXNzIFNxdWFyZSB7Cgp9Cg=="}, {"n": "SquareUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBDaGVzcyBTcXVhcmUKICoKICogVGhlIGNsYXNzIFNxdWFyZSByZXByZXNlbnRzIGEgc3F1YXJlIG9uIGEgY2hlc3MgYm9hcmQuCiAqCiAqIEEgc3F1YXJlIGlzIGlkZW50aWZpZWQgYnkgYSBjb2x1bW4sIGEgbGV0dGVyIGZyb20gJ2EnIHRvICdoJyAoY2hhciksIGFuZCBhIHJvdywgYQogKiBudW1iZXIgZnJvbSAxIHRvIDguCiAqCiAqIFdyaXRlIHRoZSBjbGFzcyBhY2NvcmRpbmcgdG8gdGhlIGZvbGxvd2luZyByZXF1aXJlbWVudHM6CiAqIDEuIERlZmluZSB0aGUgZmllbGRzLgogKiAyLiBBIGNvbnN0cnVjdG9yIHRoYXQgZ2V0cyBhIGNvbHVtbiAoY29sdW1uKSBhbmQgYSByb3cgKHJvdyksIGFuZCBpbml0aWFsaXplcyB0aGUKICogICAgZmllbGRzIG9mIHRoZSBvYmplY3QuCiAqIDMuIFRoZSBtZXRob2QgdG9TdHJpbmcsIHdoaWNoIHJldHVybnMgdGhlIGxldHRlciBhbmQgdGhlbiB0aGUgbnVtYmVyOiBlNAogKgogKiBJbnRlcmZhY2U6CiAqICAgcHVibGljIFNxdWFyZShjaGFyIGNvbHVtbiwgaW50IHJvdykKICogICBwdWJsaWMgU3RyaW5nIHRvU3RyaW5nKCkKICoKICogRXhhbXBsZXM6CiAqICAgU3F1YXJlIHExID0gbmV3IFNxdWFyZSgnZScsIDQpCiAqICAgcTEudG9TdHJpbmcoKSA9PT4gImU0IgogKi8KcHVibGljIGNsYXNzIFNxdWFyZVVzZXIgewogICAgcHVibGljIHN0YXRpYyB2b2lkIG1haW4oU3RyaW5nIFtdIGFyZ3MpIHsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIlNxdWFyZSBxMSA9IG5ldyBTcXVhcmUoJ2UnLCA0KSIpOwogICAgICAgIFNxdWFyZSBxMSA9IG5ldyBTcXVhcmUoJ2UnLCA0KTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInExLnRvU3RyaW5nKCkgPT0+IFwiZTRcIiAgICBBY3R1YWw6ICIgKyBxMS50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKHExLnRvU3RyaW5nKCkuZXF1YWxzKCJlNCIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiU3F1YXJlIHEyID0gbmV3IFNxdWFyZSgnYScsIDEpIik7CiAgICAgICAgU3F1YXJlIHEyID0gbmV3IFNxdWFyZSgnYScsIDEpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigicTIudG9TdHJpbmcoKSA9PT4gXCJhMVwiICAgIEFjdHVhbDogIiArIHEyLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAocTIudG9TdHJpbmcoKS5lcXVhbHMoImExIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJxMS50b1N0cmluZygpID09PiBcImU0XCIgICAgQWN0dWFsOiAiICsgcTEudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChxMS50b1N0cmluZygpLmVxdWFscygiZTQiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgIH0KfQo="}, {"n": "Card.java", "b": "cHVibGljIGNsYXNzIENhcmQgewoKfQo="}, {"n": "CardUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBQbGF5aW5nIENhcmQKICoKICogVGhlIGNsYXNzIENhcmQgcmVwcmVzZW50cyBhIHBsYXlpbmcgY2FyZC4KICoKICogQSBwbGF5aW5nIGNhcmQgaGFzIGEgdmFsdWUsIGEgbnVtYmVyIGZyb20gMSB0byAxMywgYW5kIGEgc3VpdCwgb25lIG9mIHRoZSBjaGFycyAnSCcsCiAqICdEJywgJ0MnIG9yICdTJy4KICoKICogV3JpdGUgdGhlIGNsYXNzIGFjY29yZGluZyB0byB0aGUgZm9sbG93aW5nIHJlcXVpcmVtZW50czoKICogMS4gRGVmaW5lIHRoZSBmaWVsZHMuCiAqIDIuIEEgY29uc3RydWN0b3IgdGhhdCBnZXRzIGEgdmFsdWUgKHZhbHVlKSBhbmQgYSBzdWl0IChzdWl0KSwgYW5kIGluaXRpYWxpemVzIHRoZQogKiAgICBmaWVsZHMgb2YgdGhlIG9iamVjdC4KICogMy4gVGhlIG1ldGhvZCB0b1N0cmluZywgd2hpY2ggcmV0dXJucyB0aGUgdmFsdWUsIHRoZSB3b3JkIG9mIGFuZCB0aGUgc3VpdDogNyBvZiBTLgogKiAgICBUaGUgdmFsdWVzIDExLCAxMiBhbmQgMTMgYXJlIHNob3duIGFzIEosIFEgYW5kIEs6IFEgb2YgSAogKgogKiBJbnRlcmZhY2U6CiAqICAgcHVibGljIENhcmQoaW50IHZhbHVlLCBjaGFyIHN1aXQpCiAqICAgcHVibGljIFN0cmluZyB0b1N0cmluZygpCiAqCiAqIEV4YW1wbGVzOgogKiAgIENhcmQgYzEgPSBuZXcgQ2FyZCgxMiwgJ0gnKQogKiAgIGMxLnRvU3RyaW5nKCkgPT0+ICJRIG9mIEgiCiAqICAgQ2FyZCBjMiA9IG5ldyBDYXJkKDcsICdTJykKICogICBjMi50b1N0cmluZygpID09PiAiNyBvZiBTIgogKi8KcHVibGljIGNsYXNzIENhcmRVc2VyIHsKICAgIHB1YmxpYyBzdGF0aWMgdm9pZCBtYWluKFN0cmluZyBbXSBhcmdzKSB7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJDYXJkIGMxID0gbmV3IENhcmQoMTIsICdIJykiKTsKICAgICAgICBDYXJkIGMxID0gbmV3IENhcmQoMTIsICdIJyk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJjMS50b1N0cmluZygpID09PiBcIlEgb2YgSFwiICAgIEFjdHVhbDogIiArIGMxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoYzEudG9TdHJpbmcoKS5lcXVhbHMoIlEgb2YgSCIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiQ2FyZCBjMiA9IG5ldyBDYXJkKDcsICdTJykiKTsKICAgICAgICBDYXJkIGMyID0gbmV3IENhcmQoNywgJ1MnKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oImMyLnRvU3RyaW5nKCkgPT0+IFwiNyBvZiBTXCIgICAgQWN0dWFsOiAiICsgYzIudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChjMi50b1N0cmluZygpLmVxdWFscygiNyBvZiBTIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJDYXJkIGMzID0gbmV3IENhcmQoMTEsICdEJykiKTsKICAgICAgICBDYXJkIGMzID0gbmV3IENhcmQoMTEsICdEJyk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJjMy50b1N0cmluZygpID09PiBcIkogb2YgRFwiICAgIEFjdHVhbDogIiArIGMzLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoYzMudG9TdHJpbmcoKS5lcXVhbHMoIkogb2YgRCIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiQ2FyZCBjNCA9IG5ldyBDYXJkKDEzLCAnQycpIik7CiAgICAgICAgQ2FyZCBjNCA9IG5ldyBDYXJkKDEzLCAnQycpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiYzQudG9TdHJpbmcoKSA9PT4gXCJLIG9mIENcIiAgICBBY3R1YWw6ICIgKyBjNC50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKGM0LnRvU3RyaW5nKCkuZXF1YWxzKCJLIG9mIEMiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIkNhcmQgYzUgPSBuZXcgQ2FyZCgxMCwgJ0gnKSIpOwogICAgICAgIENhcmQgYzUgPSBuZXcgQ2FyZCgxMCwgJ0gnKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oImM1LnRvU3RyaW5nKCkgPT0+IFwiMTAgb2YgSFwiICAgIEFjdHVhbDogIiArIGM1LnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoYzUudG9TdHJpbmcoKS5lcXVhbHMoIjEwIG9mIEgiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIkNhcmQgYzYgPSBuZXcgQ2FyZCgxLCAnUycpIik7CiAgICAgICAgQ2FyZCBjNiA9IG5ldyBDYXJkKDEsICdTJyk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJjNi50b1N0cmluZygpID09PiBcIjEgb2YgU1wiICAgIEFjdHVhbDogIiArIGM2LnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoYzYudG9TdHJpbmcoKS5lcXVhbHMoIjEgb2YgUyIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiYzEudG9TdHJpbmcoKSA9PT4gXCJRIG9mIEhcIiAgICBBY3R1YWw6ICIgKyBjMS50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKGMxLnRvU3RyaW5nKCkuZXF1YWxzKCJRIG9mIEgiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgIH0KfQo="}, {"n": "Fraction.java", "b": "cHVibGljIGNsYXNzIEZyYWN0aW9uIHsKCn0K"}, {"n": "FractionUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBGcmFjdGlvbgogKgogKiBUaGUgY2xhc3MgRnJhY3Rpb24gcmVwcmVzZW50cyBhIHNpbXBsZSBmcmFjdGlvbi4KICoKICogQSBmcmFjdGlvbiBoYXMgYSBudW1lcmF0b3IgYW5kIGEgZGVub21pbmF0b3IsIGJvdGggcG9zaXRpdmUgd2hvbGUgbnVtYmVycy4KICoKICogV3JpdGUgdGhlIGNsYXNzIGFjY29yZGluZyB0byB0aGUgZm9sbG93aW5nIHJlcXVpcmVtZW50czoKICogMS4gRGVmaW5lIHRoZSBmaWVsZHMuCiAqIDIuIEEgY29uc3RydWN0b3IgdGhhdCBnZXRzIGEgbnVtZXJhdG9yIChudW1lcmF0b3IpIGFuZCBhIGRlbm9taW5hdG9yIChkZW5vbWluYXRvciksCiAqICAgIGFuZCBpbml0aWFsaXplcyB0aGUgZmllbGRzIG9mIHRoZSBvYmplY3QuCiAqIDMuIFRoZSBtZXRob2QgdG9TdHJpbmcsIHdoaWNoIHJldHVybnMgdGhlIG51bWVyYXRvciwgYSBzbGFzaCBhbmQgdGhlIGRlbm9taW5hdG9yOgogKiAgICAzLzQuIFdoZW4gdGhlIGRlbm9taW5hdG9yIGlzIDEsIG9ubHkgdGhlIG51bWVyYXRvciBpcyBzaG93bjogNS4gVGhlcmUgaXMgbm8gbmVlZAogKiAgICB0byByZWR1Y2UgdGhlIGZyYWN0aW9uLgogKgogKiBJbnRlcmZhY2U6CiAqICAgcHVibGljIEZyYWN0aW9uKGludCBudW1lcmF0b3IsIGludCBkZW5vbWluYXRvcikKICogICBwdWJsaWMgU3RyaW5nIHRvU3RyaW5nKCkKICoKICogRXhhbXBsZXM6CiAqICAgRnJhY3Rpb24gZjEgPSBuZXcgRnJhY3Rpb24oMywgNCkKICogICBmMS50b1N0cmluZygpID09PiAiMy80IgogKiAgIEZyYWN0aW9uIGYyID0gbmV3IEZyYWN0aW9uKDUsIDEpCiAqICAgZjIudG9TdHJpbmcoKSA9PT4gIjUiCiAqLwpwdWJsaWMgY2xhc3MgRnJhY3Rpb25Vc2VyIHsKICAgIHB1YmxpYyBzdGF0aWMgdm9pZCBtYWluKFN0cmluZyBbXSBhcmdzKSB7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJGcmFjdGlvbiBmMSA9IG5ldyBGcmFjdGlvbigzLCA0KSIpOwogICAgICAgIEZyYWN0aW9uIGYxID0gbmV3IEZyYWN0aW9uKDMsIDQpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiZjEudG9TdHJpbmcoKSA9PT4gXCIzLzRcIiAgICBBY3R1YWw6ICIgKyBmMS50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKGYxLnRvU3RyaW5nKCkuZXF1YWxzKCIzLzQiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIkZyYWN0aW9uIGYyID0gbmV3IEZyYWN0aW9uKDUsIDEpIik7CiAgICAgICAgRnJhY3Rpb24gZjIgPSBuZXcgRnJhY3Rpb24oNSwgMSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJmMi50b1N0cmluZygpID09PiBcIjVcIiAgICBBY3R1YWw6ICIgKyBmMi50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKGYyLnRvU3RyaW5nKCkuZXF1YWxzKCI1IikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJGcmFjdGlvbiBmMyA9IG5ldyBGcmFjdGlvbig3LCAyKSIpOwogICAgICAgIEZyYWN0aW9uIGYzID0gbmV3IEZyYWN0aW9uKDcsIDIpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiZjMudG9TdHJpbmcoKSA9PT4gXCI3LzJcIiAgICBBY3R1YWw6ICIgKyBmMy50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKGYzLnRvU3RyaW5nKCkuZXF1YWxzKCI3LzIiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIkZyYWN0aW9uIGY0ID0gbmV3IEZyYWN0aW9uKDEsIDQpIik7CiAgICAgICAgRnJhY3Rpb24gZjQgPSBuZXcgRnJhY3Rpb24oMSwgNCk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJmNC50b1N0cmluZygpID09PiBcIjEvNFwiICAgIEFjdHVhbDogIiArIGY0LnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoZjQudG9TdHJpbmcoKS5lcXVhbHMoIjEvNCIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiRnJhY3Rpb24gZjUgPSBuZXcgRnJhY3Rpb24oNiwgMykiKTsKICAgICAgICBGcmFjdGlvbiBmNSA9IG5ldyBGcmFjdGlvbig2LCAzKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oImY1LnRvU3RyaW5nKCkgPT0+IFwiNi8zXCIgICAgQWN0dWFsOiAiICsgZjUudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArIChmNS50b1N0cmluZygpLmVxdWFscygiNi8zIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJmMS50b1N0cmluZygpID09PiBcIjMvNFwiICAgIEFjdHVhbDogIiArIGYxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAoZjEudG9TdHJpbmcoKS5lcXVhbHMoIjMvNCIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgfQp9Cg=="}, {"n": "CityTemp.java", "b": "cHVibGljIGNsYXNzIENpdHlUZW1wIHsKCn0K"}, {"n": "CityTempUser.java", "b": "LyoqCiAqIEV4ZXJjaXNlOiBDbGFzc2VzIGFuZCBPYmplY3RzIOKAkyBDaXR5IFRlbXBlcmF0dXJlCiAqCiAqIFRoZSBjbGFzcyBDaXR5VGVtcCByZXByZXNlbnRzIHRoZSB0ZW1wZXJhdHVyZSBpbiBhIGNpdHkuCiAqCiAqIEEgY2l0eSB0ZW1wZXJhdHVyZSBoYXMgYSBjaXR5IG5hbWUgYW5kIGEgdGVtcGVyYXR1cmUgaW4gQ2Vsc2l1cyAoYSB3aG9sZSBudW1iZXIpLgogKgogKiBXcml0ZSB0aGUgY2xhc3MgYWNjb3JkaW5nIHRvIHRoZSBmb2xsb3dpbmcgcmVxdWlyZW1lbnRzOgogKiAxLiBEZWZpbmUgdGhlIGZpZWxkcy4KICogMi4gQSBjb25zdHJ1Y3RvciB0aGF0IGdldHMgYSBjaXR5IG5hbWUgKGNpdHkpIGFuZCBhIHRlbXBlcmF0dXJlIChjZWxzaXVzKSwgYW5kCiAqICAgIGluaXRpYWxpemVzIHRoZSBmaWVsZHMgb2YgdGhlIG9iamVjdC4KICogMy4gVGhlIG1ldGhvZCB0b1N0cmluZywgd2hpY2ggcmV0dXJucyB0aGUgdGVtcGVyYXR1cmUgaW4gQ2Vsc2l1cyBhbmQgaW4gRmFocmVuaGVpdDoKICogICAgSGFpZmE6IDI1QyAvIDc3Ri4gVGhlIGNvbnZlcnNpb24gdG8gRmFocmVuaGVpdDogY2Vsc2l1cyAqIDkgLyA1ICsgMzIsIGluCiAqICAgIHdob2xlLW51bWJlciBhcml0aG1ldGljLgogKgogKiBJbnRlcmZhY2U6CiAqICAgcHVibGljIENpdHlUZW1wKFN0cmluZyBjaXR5LCBpbnQgY2Vsc2l1cykKICogICBwdWJsaWMgU3RyaW5nIHRvU3RyaW5nKCkKICoKICogRXhhbXBsZXM6CiAqICAgQ2l0eVRlbXAgdDEgPSBuZXcgQ2l0eVRlbXAoIkhhaWZhIiwgMjUpCiAqICAgdDEudG9TdHJpbmcoKSA9PT4gIkhhaWZhOiAyNUMgLyA3N0YiCiAqLwpwdWJsaWMgY2xhc3MgQ2l0eVRlbXBVc2VyIHsKICAgIHB1YmxpYyBzdGF0aWMgdm9pZCBtYWluKFN0cmluZyBbXSBhcmdzKSB7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJDaXR5VGVtcCB0MSA9IG5ldyBDaXR5VGVtcChcIkhhaWZhXCIsIDI1KSIpOwogICAgICAgIENpdHlUZW1wIHQxID0gbmV3IENpdHlUZW1wKCJIYWlmYSIsIDI1KTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInQxLnRvU3RyaW5nKCkgPT0+IFwiSGFpZmE6IDI1QyAvIDc3RlwiICAgIEFjdHVhbDogIiArIHQxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAodDEudG9TdHJpbmcoKS5lcXVhbHMoIkhhaWZhOiAyNUMgLyA3N0YiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIkNpdHlUZW1wIHQyID0gbmV3IENpdHlUZW1wKFwiRWlsYXRcIiwgMzApIik7CiAgICAgICAgQ2l0eVRlbXAgdDIgPSBuZXcgQ2l0eVRlbXAoIkVpbGF0IiwgMzApOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigidDIudG9TdHJpbmcoKSA9PT4gXCJFaWxhdDogMzBDIC8gODZGXCIgICAgQWN0dWFsOiAiICsgdDIudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArICh0Mi50b1N0cmluZygpLmVxdWFscygiRWlsYXQ6IDMwQyAvIDg2RiIpID8gIlYgUEFTUyIgOiAiWCBGQUlMIikpOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigiQ2l0eVRlbXAgdDMgPSBuZXcgQ2l0eVRlbXAoXCJTYWZlZFwiLCAwKSIpOwogICAgICAgIENpdHlUZW1wIHQzID0gbmV3IENpdHlUZW1wKCJTYWZlZCIsIDApOwogICAgICAgIFN5c3RlbS5vdXQucHJpbnRsbigidDMudG9TdHJpbmcoKSA9PT4gXCJTYWZlZDogMEMgLyAzMkZcIiAgICBBY3R1YWw6ICIgKyB0My50b1N0cmluZygpCiAgICAgICAgICAgICsgIiAgICAiICsgKHQzLnRvU3RyaW5nKCkuZXF1YWxzKCJTYWZlZDogMEMgLyAzMkYiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oIkNpdHlUZW1wIHQ0ID0gbmV3IENpdHlUZW1wKFwiQXJhZFwiLCAyMikiKTsKICAgICAgICBDaXR5VGVtcCB0NCA9IG5ldyBDaXR5VGVtcCgiQXJhZCIsIDIyKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInQ0LnRvU3RyaW5nKCkgPT0+IFwiQXJhZDogMjJDIC8gNzFGXCIgICAgQWN0dWFsOiAiICsgdDQudG9TdHJpbmcoKQogICAgICAgICAgICArICIgICAgIiArICh0NC50b1N0cmluZygpLmVxdWFscygiQXJhZDogMjJDIC8gNzFGIikgPyAiViBQQVNTIiA6ICJYIEZBSUwiKSk7CiAgICAgICAgU3lzdGVtLm91dC5wcmludGxuKCJDaXR5VGVtcCB0NSA9IG5ldyBDaXR5VGVtcChcIkhlcm1vblwiLCA0KSIpOwogICAgICAgIENpdHlUZW1wIHQ1ID0gbmV3IENpdHlUZW1wKCJIZXJtb24iLCA0KTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInQ1LnRvU3RyaW5nKCkgPT0+IFwiSGVybW9uOiA0QyAvIDM5RlwiICAgIEFjdHVhbDogIiArIHQ1LnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAodDUudG9TdHJpbmcoKS5lcXVhbHMoIkhlcm1vbjogNEMgLyAzOUYiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgICAgICBTeXN0ZW0ub3V0LnByaW50bG4oInQxLnRvU3RyaW5nKCkgPT0+IFwiSGFpZmE6IDI1QyAvIDc3RlwiICAgIEFjdHVhbDogIiArIHQxLnRvU3RyaW5nKCkKICAgICAgICAgICAgKyAiICAgICIgKyAodDEudG9TdHJpbmcoKS5lcXVhbHMoIkhhaWZhOiAyNUMgLyA3N0YiKSA/ICJWIFBBU1MiIDogIlggRkFJTCIpKTsKICAgIH0KfQo="}]</script>
+<script>
+(function () {
+  var files = JSON.parse(document.getElementById('embedded-files').textContent);
+  files.forEach(function (f, i) {
+    if (!f.b) return;
+    var bin = atob(f.b.replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+    var url = URL.createObjectURL(new Blob([bytes], { type: 'text/plain;charset=utf-8' }));
+    document.querySelectorAll('a[href="#dl-' + i + '"]').forEach(function (a) {
+      a.href = url;
+      if (!a.getAttribute('download')) a.setAttribute('download', f.n);
+    });
+  });
+})();
+
+/* סרגל התאמה אישית — רוחב עמוד וערכת צבעים לקוד */
+(function () {
+  var KEY = 'javaExercisesViewPrefs';
+  var DEFAULT_WIDTH = '980';
+  var DEFAULT_LIGHT = false;
+  var PREVIEW = false;   // בתצוגה המקדימה של הכלי — ההגדרות שבלוח קובעות
+
+  function read() {
+    if (PREVIEW) return {};
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+  }
+  function save(p) {
+    if (PREVIEW) return;
+    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* לא זמין — לא נורא */ }
+  }
+
+  var prefs = read();
+  var width = prefs.width || DEFAULT_WIDTH;
+  var light = typeof prefs.light === 'boolean' ? prefs.light : DEFAULT_LIGHT;
+
+  var widthBtns = document.querySelectorAll('.view-controls button[data-w]');
+  var themeBtns = document.querySelectorAll('.view-controls button[data-theme]');
+
+  function applyWidth(w) {
+    width = w;
+    document.documentElement.style.setProperty('--page-max', w === '100%' ? '100%' : w + 'px');
+    widthBtns.forEach(function (b) { b.classList.toggle('on', b.dataset.w === w); });
+  }
+  function applyTheme(isLight) {
+    light = isLight;
+    document.body.classList.toggle('code-light', isLight);
+    themeBtns.forEach(function (b) {
+      var active = (b.dataset.theme === 'light') === isLight;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  widthBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      applyWidth(b.dataset.w);
+      save({ width: width, light: light });
+    });
+  });
+  themeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      applyTheme(b.dataset.theme === 'light');
+      save({ width: width, light: light });
+    });
+  });
+
+  applyWidth(width);
+  applyTheme(light);
+})();
+</script>
+</body>
+</html>
